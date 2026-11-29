@@ -49,6 +49,7 @@ const STATUS_BADGE: Record<LeadRecord["status"], { label: string; cls: string }>
   contacted: { label: "Đã gọi", cls: "bg-amber-50 text-amber-700 border-amber-200" },
   surveyed: { label: "Đã khảo sát", cls: "bg-blue-50 text-blue-700 border-blue-200" },
   completed: { label: "Đã ký HĐ", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+  cskh: { label: "CSKH (đang dùng FPT)", cls: "bg-purple-50 text-purple-700 border-purple-200" },
   cancelled: { label: "Hủy", cls: "bg-slate-100 text-slate-600 border-slate-200" },
 };
 

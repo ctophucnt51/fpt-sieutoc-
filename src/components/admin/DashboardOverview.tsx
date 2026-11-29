@@ -11,6 +11,7 @@ interface LeadStats {
     contacted: number;
     surveyed: number;
     completed: number;
+    cskh?: number;
     cancelled: number;
   };
   conversionRate: number;
@@ -109,7 +110,7 @@ export default function DashboardOverview({
         <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">
           Quy Trình Xử Lý Khách Hàng (Funnel)
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div
             onClick={() => onNavigateToLeads("new")}
             className="p-3.5 rounded-2xl bg-red-50/80 border border-red-200 cursor-pointer hover:bg-red-100/70 transition-all"
@@ -147,8 +148,17 @@ export default function DashboardOverview({
           </div>
 
           <div
+            onClick={() => onNavigateToLeads("cskh")}
+            className="p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200 cursor-pointer hover:bg-purple-100/70 transition-all"
+          >
+            <span className="text-xs font-bold text-purple-700 block">CSKH (Đang dùng FPT)</span>
+            <span className="text-xl font-black text-purple-800 mt-0.5 block">{stats.statusCount.cskh ?? 0}</span>
+            <span className="text-[11px] text-purple-600/80">Hỗ trợ khách cũ</span>
+          </div>
+
+          <div
             onClick={() => onNavigateToLeads("cancelled")}
-            className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition-all col-span-2 sm:col-span-1"
+            className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition-all"
           >
             <span className="text-xs font-bold text-slate-500 block">Hủy / Trùng</span>
             <span className="text-xl font-black text-slate-700 mt-0.5 block">{stats.statusCount.cancelled}</span>
@@ -285,6 +295,8 @@ export default function DashboardOverview({
                         ? "bg-amber-100 text-amber-800"
                         : lead.status === "surveyed"
                         ? "bg-blue-100 text-blue-800"
+                        : lead.status === "cskh"
+                        ? "bg-purple-100 text-purple-800"
                         : lead.status === "cancelled"
                         ? "bg-slate-100 text-slate-700"
                         : "bg-red-100 text-red-700 animate-pulse"
@@ -296,6 +308,8 @@ export default function DashboardOverview({
                       ? "Đang Gọi"
                       : lead.status === "surveyed"
                       ? "Đã Khảo Sát"
+                      : lead.status === "cskh"
+                      ? "CSKH (đang dùng FPT)"
                       : lead.status === "cancelled"
                       ? "Đã Hủy"
                       : "Mới"}

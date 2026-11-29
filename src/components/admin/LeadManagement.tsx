@@ -133,6 +133,7 @@ export default function LeadManagement({
       contacted: "Đang liên hệ",
       surveyed: "Đã khảo sát",
       completed: "Đã chốt HĐ",
+      cskh: "CSKH (đang dùng FPT)",
       cancelled: "Đã hủy",
     };
 
@@ -220,6 +221,7 @@ export default function LeadManagement({
             { id: "contacted", label: "Đang Gọi", count: leads.filter((l) => l.status === "contacted").length, color: "text-amber-600" },
             { id: "surveyed", label: "Đã Khảo Sát", count: leads.filter((l) => l.status === "surveyed").length, color: "text-blue-600" },
             { id: "completed", label: "Đã Chốt HĐ", count: leads.filter((l) => l.status === "completed").length, color: "text-emerald-600" },
+            { id: "cskh", label: "CSKH (đang dùng FPT)", count: leads.filter((l) => l.status === "cskh").length, color: "text-purple-600" },
             { id: "cancelled", label: "Đã Hủy", count: leads.filter((l) => l.status === "cancelled").length, color: "text-slate-500" },
           ].map((item) => (
             <button
@@ -278,6 +280,8 @@ export default function LeadManagement({
                         ? "bg-amber-50 text-amber-800 border-amber-300"
                         : lead.status === "surveyed"
                         ? "bg-blue-50 text-blue-800 border-blue-300"
+                        : lead.status === "cskh"
+                        ? "bg-purple-50 text-purple-800 border-purple-300"
                         : lead.status === "cancelled"
                         ? "bg-slate-100 text-slate-600 border-slate-300"
                         : "bg-red-50 text-red-700 border-red-300 font-extrabold animate-pulse"
@@ -287,6 +291,7 @@ export default function LeadManagement({
                     <option value="contacted">Đang gọi</option>
                     <option value="surveyed">Đã khảo sát</option>
                     <option value="completed">Đã chốt HĐ</option>
+                    <option value="cskh">CSKH (đang dùng FPT)</option>
                     <option value="cancelled">Đã hủy</option>
                   </select>
                 </div>
@@ -479,6 +484,8 @@ export default function LeadManagement({
                               ? "bg-amber-50 text-amber-800 border-amber-200"
                               : lead.status === "surveyed"
                               ? "bg-blue-50 text-blue-800 border-blue-200"
+                              : lead.status === "cskh"
+                              ? "bg-purple-50 text-purple-800 border-purple-200"
                               : lead.status === "cancelled"
                               ? "bg-slate-50 text-slate-600 border-slate-200"
                               : "bg-red-50 text-red-700 border-red-300 animate-pulse"
@@ -488,6 +495,7 @@ export default function LeadManagement({
                           <option value="contacted">Đang gọi</option>
                           <option value="surveyed">Đã khảo sát</option>
                           <option value="completed">Đã chốt HĐ</option>
+                          <option value="cskh">CSKH (đang dùng FPT)</option>
                           <option value="cancelled">Đã hủy</option>
                         </select>
                       </td>

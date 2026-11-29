@@ -255,6 +255,7 @@ export function getLeadStats() {
     contacted: 0,
     surveyed: 0,
     completed: 0,
+    cskh: 0,
     cancelled: 0,
   };
 

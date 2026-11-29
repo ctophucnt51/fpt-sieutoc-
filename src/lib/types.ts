@@ -28,7 +28,7 @@ export interface LeadRecord extends LeadPayload {
   createdAt: string;
   clientIp: string;
   userAgent: string;
-  status: "new" | "contacted" | "surveyed" | "completed" | "cancelled";
+  status: "new" | "contacted" | "surveyed" | "completed" | "cskh" | "cancelled";
   salesNotes?: string;
   updatedAt?: string;
 }
