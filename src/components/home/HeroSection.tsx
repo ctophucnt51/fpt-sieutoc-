@@ -109,15 +109,15 @@ export default function HeroSection({
                           0đ
                         </span>
                       </div>
-                      <div className="w-full h-16 flex items-center justify-center my-1">
+                      <div className="w-full h-20 flex items-center justify-center my-0.5">
                         <img
                           src="/images/products/camera-ai-clean.png"
                           alt="Camera FPT AI"
-                          width={100}
+                          width={120}
                           height={150}
                           loading="eager"
                           decoding="async"
-                          className="h-full w-auto max-w-[85%] object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
+                          className="h-full w-auto max-w-[95%] object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
                         />
                       </div>
                       <div className="w-full flex flex-col items-center">
@@ -137,7 +137,7 @@ export default function HeroSection({
                           24h
                         </span>
                       </div>
-                      <div className="w-full h-16 flex items-center justify-center my-1">
+                      <div className="w-full h-20 flex items-center justify-center my-0.5">
                         <img
                           src="/images/banners/vietnam-map-clean.png"
                           alt="Hạ tầng FPT 34 tỉnh thành"
@@ -145,7 +145,7 @@ export default function HeroSection({
                           height={150}
                           loading="eager"
                           decoding="async"
-                          className="h-full w-auto max-w-[90%] object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
+                          className="h-full w-auto max-w-[95%] object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
                         />
                       </div>
                       <div className="w-full flex flex-col items-center">
@@ -224,12 +224,12 @@ export default function HeroSection({
 
                   {/* Hardware 2: Camera FPT AI */}
                   <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-orange-300 transition-all flex flex-col items-center">
-                    <div className="w-full h-16 sm:h-20 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1.5">
+                    <div className="w-full h-20 sm:h-24 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1">
                       <img
                         src="/images/products/camera-ai-clean.png"
                         alt="Camera FPT AI"
-                        width={90}
-                        height={120}
+                        width={120}
+                        height={140}
                         loading="lazy"
                         decoding="async"
                         className="max-h-full w-auto object-contain drop-shadow-sm"
@@ -245,12 +245,12 @@ export default function HeroSection({
 
                   {/* Infrastructure 3: Vietnam Fiber Coverage */}
                   <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-blue-300 transition-all flex flex-col items-center">
-                    <div className="w-full h-16 sm:h-20 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1.5">
+                    <div className="w-full h-20 sm:h-24 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1">
                       <img
                         src="/images/banners/vietnam-map-clean.png"
                         alt="Hạ tầng FPT Phủ Sóng Toàn Quốc"
-                        width={90}
-                        height={120}
+                        width={120}
+                        height={140}
                         loading="lazy"
                         decoding="async"
                         className="max-h-full w-auto object-contain drop-shadow-sm"
