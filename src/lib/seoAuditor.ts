@@ -47,6 +47,20 @@ export const PROHIBITED_ADS_PATTERNS = [
   /100%\s*(không\s*giật|miễn\s*phí\s*mãi)/i,
 ];
 
+export const AI_SLOP_PATTERNS: { regex: RegExp; label: string }[] = [
+  { regex: /trong\s+(thời\s*đại|kỷ\s*nguyên)\s*(công\s*nghệ\s*)?(4\.0|số)/i, label: "trong thời đại/kỷ nguyên 4.0/số" },
+  { regex: /đóng\s*vai\s*trò\s*(vô\s*cùng\s*)?(quan\s*trọng|thiết\s*yếu)/i, label: "đóng vai trò quan trọng/thiết yếu" },
+  { regex: /không\s*thể\s*phủ\s*nhận\s*rằng/i, label: "không thể phủ nhận rằng" },
+  { regex: /còn\s*chần\s*chừ\s*gì\s*nữa/i, label: "còn chần chừ gì nữa" },
+  { regex: /hy\s*vọng\s*bài\s*viết\s*(trên|này)\s*(đã|sẽ)/i, label: "hy vọng bài viết trên..." },
+  { regex: /với\s*những\s*ưu\s*điểm\s*vượt\s*trội/i, label: "với những ưu điểm vượt trội" },
+  { regex: /trải\s*nghiệm\s*đỉnh\s*cao/i, label: "trải nghiệm đỉnh cao" },
+  { regex: /nâng\s*tầm\s*cuộc\s*sống/i, label: "nâng tầm cuộc sống" },
+  { regex: /một\s*cách\s*hoàn\s*hảo/i, label: "một cách hoàn hảo" },
+  { regex: /đột\s*phá\s*vượt\s*bậc/i, label: "đột phá vượt bậc" },
+  { regex: /hãy\s*để\s*chúng\s*tôi\s*đồng\s*hành/i, label: "hãy để chúng tôi đồng hành" },
+];
+
 export interface QaCheckResult {
   passed: boolean;
   googleAdsSafe: boolean;
@@ -74,6 +88,13 @@ export function runQaSafetyCheck(input: {
 
   if (/hotro@lapmangfpt-sieutoc\.vn|118\s*Đường\s*30\/4/i.test(combined)) {
     violations.push("Phát hiện thông tin liên hệ cũ (email hoặc địa chỉ sai quy chuẩn cố định).");
+  }
+
+  if (input.contentHtml) {
+    const aiSlopHits = AI_SLOP_PATTERNS.filter((p) => p.regex.test(combined)).map((p) => p.label);
+    if (aiSlopHits.length > 0) {
+      violations.push(`Phát hiện văn phong AI rập khuôn (${aiSlopHits.join(", ")}).`);
+    }
   }
 
   return {

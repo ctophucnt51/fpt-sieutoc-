@@ -253,6 +253,12 @@ const ADMIN_UNIT_RULE_07_2025 = `Quy chuẩn địa giới hành chính BẮT BU
 - Thành phố Cần Thơ mới (sau hợp nhất Cần Thơ, Hậu Giang, Sóc Trăng từ 07/2025) áp dụng mô hình chính quyền 2 cấp: KHÔNG còn cấp Quận/Huyện. Toàn TP. Cần Thơ gồm 31 Phường và 72 Xã (tổng 103 xã/phường).
 - TUYỆT ĐỐI KHÔNG dùng "Quận", "Huyện" (vd: cấm viết "Quận Ninh Kiều", "Huyện Phong Điền", "Tỉnh Sóc Trăng", "Tỉnh Hậu Giang"). Phải gọi đúng tên Xã/Phường thuộc TP. Cần Thơ (vd: Phường Ninh Kiều, Phường Cái Khế, Phường Tân An, Phường An Bình, Phường Bình Thủy, Phường Long Tuyền, Phường Thới An Đông, Phường Cái Răng, Phường Hưng Phú, Phường Ô Môn, Phường Phước Thới, Phường Thới Long, Phường Thốt Nốt, Phường Thuận Hưng, Phường Tân Lộc, Phường Sóc Trăng, Phường Vĩnh Châu, Phường Vị Thanh, Phường Ngã Bảy, Xã Phong Điền, Xã Nhơn Ái, Xã Thới Lai, Xã Đông Thuận, Xã Cờ Đỏ, Xã Vĩnh Thạnh, Xã Thạnh Lộc...).`;
 
+const ANTI_AI_SLOP_STYLE_RULE = `Quy tắc CHỐNG VĂN PHONG AI (Viết tự nhiên như nhân viên tư vấn FPT tại Cần Thơ):
+- CẤM mở bài sáo rỗng: "Trong thời đại công nghệ 4.0...", "Trong kỷ nguyên số...", "Trong bối cảnh hiện nay...", "Internet đóng vai trò vô cùng quan trọng...", "Không thể phủ nhận rằng...". Hãy đi thẳng vào nhu cầu thực tế của người dân tại khu vực (giá gói, kéo dây, tốc độ, xem bóng đá, lắp đặt trong 24h).
+- CẤM kết bài/chuyển đoạn rập khuôn: "Tóm lại", "Nhìn chung", "Hy vọng bài viết trên...", "Với những ưu điểm vượt trội...", "Còn chần chừ gì nữa...", "Hãy để chúng tôi đồng hành...".
+- CẤM từ ngữ tâng bốc dịch thô: "trải nghiệm đỉnh cao", "nâng tầm cuộc sống", "đột phá vượt bậc", "một cách hoàn hảo", "giải pháp tối ưu toàn diện".
+- Cách viết giống người thật: xen kẽ câu ngắn (7-12 chữ) và câu giải thích (15-22 chữ), dùng ngôn ngữ đời thường ("kéo cáp", "đặt modem phòng khách", "nhà 2 tầng", "đóng trước 6 tháng"), đưa tình huống cụ thể (hộ gia đình 4-5 người, quán cafe nhỏ, sinh viên thuê trọ).`;
+
 export async function generateMetaOptimizationProposal(params: {
   route: string;
   query: string;
@@ -349,10 +355,11 @@ ${lessonsBlock}
 
 Quy tắc BẮT BUỘC:
 1. Tuân thủ 100% Google Ads: CẤM dùng "số 1", "tốt nhất", "nhanh nhất", "rẻ nhất", "duy nhất", "tuyệt đối", "trọn đời", "100% miễn phí", "giảm 99%", "hoàn hảo".
-2. Dùng HTML sạch: <h2>, <h3><span class="text-fpt-orange">2.1.</span> ...</h3>, <p>, <ul><li>, 1 bảng giá dùng class "not-prose my-5 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs", khối FAQ dùng "not-prose my-4 space-y-3", khối liên hệ dùng "not-prose my-4 p-4 sm:p-5 rounded-2xl bg-orange-50/70 border border-orange-200".
-3. Chèn internal link tới "/lap-mang-fpt" và "/combo-ngoai-hang-anh".
-4. Không nhồi nhét từ khóa. Viết ngắn gọn, súc tích khoảng 350-500 từ để phản hồi nhanh.
-5. Trường "category": chọn "huong-dan" cho bài hướng dẫn/kỹ thuật, "tin-tuc" cho bài tin tức/sự kiện, "khuyen-mai" cho bài khuyến mãi/giá.
+2. ${ANTI_AI_SLOP_STYLE_RULE}
+3. Dùng HTML sạch: <h2>, <h3><span class="text-fpt-orange">2.1.</span> ...</h3>, <p>, <ul><li>, 1 bảng giá dùng class "not-prose my-5 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs", khối FAQ dùng "not-prose my-4 space-y-3", khối liên hệ dùng "not-prose my-4 p-4 sm:p-5 rounded-2xl bg-orange-50/70 border border-orange-200".
+4. Chèn internal link tới "/lap-mang-fpt" và "/combo-ngoai-hang-anh".
+5. Không nhồi nhét từ khóa. Viết ngắn gọn, súc tích khoảng 350-500 từ để phản hồi nhanh.
+6. Trường "category": chọn "huong-dan" cho bài hướng dẫn/kỹ thuật, "tin-tuc" cho bài tin tức/sự kiện, "khuyen-mai" cho bài khuyến mãi/giá.
 
 Trả về JSON đúng schema:
 {
@@ -364,16 +371,35 @@ Trả về JSON đúng schema:
   "content": "string (HTML đầy đủ của bài viết)"
 }`;
 
-  const res = await callAiJson(prompt);
+  let res = await callAiJson(prompt);
   if (!res.ok || !res.data?.title || !res.data?.content) {
     return { success: false, error: res.error || "AI không trả về bản nháp bài viết hợp lệ." };
   }
 
-  const qa = runQaSafetyCheck({
+  let qa = runQaSafetyCheck({
     title: String(res.data.title),
     description: String(res.data.excerpt || ""),
     contentHtml: String(res.data.content),
   });
+
+  // Self-rewrite once if QA rejects due to AI-slop clichés or unsafe phrases
+  if (!qa.passed) {
+    const rewritePrompt = `${prompt}
+
+LƯU Ý SỬA LỖI BẢN NHÁP TRƯỚC (BẮT BUỘC KHẮC PHỤC):
+Bản nháp trước bị từ chối vì: ${qa.violations.join(" ")}
+Hãy viết lại hoàn toàn tự nhiên như nhân viên tư vấn người thật, KHÔNG chứa bất kỳ cụm từ bị từ chối nào ở trên.`;
+    const retryRes = await callAiJson(rewritePrompt);
+    if (retryRes.ok && retryRes.data?.title && retryRes.data?.content) {
+      res = retryRes;
+      qa = runQaSafetyCheck({
+        title: String(res.data.title),
+        description: String(res.data.excerpt || ""),
+        contentHtml: String(res.data.content),
+      });
+    }
+  }
+
   if (!qa.passed) {
     return { success: false, error: `QA Gate từ chối bản nháp AI: ${qa.violations.join(" ")}` };
   }
