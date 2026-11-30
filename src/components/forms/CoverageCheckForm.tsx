@@ -15,6 +15,8 @@ export interface CoverageCheckFormProps {
   selectedPackageId?: string | null;
   /** Alias for compatibility with LeadForm callers */
   defaultPackage?: string;
+  /** When true (e.g. opened from a package card), locks the package display without a dropdown */
+  lockPackage?: boolean;
   /** Layout variant: "split" (2 columns with modem on desktop) or "compact" (single column for Hero/Modal) */
   layout?: "split" | "compact";
   /** Preview mode: simulates submission without calling /api/leads or firing tracking pixels */
@@ -69,10 +71,28 @@ function markPhoneSubmitted(cleaned: string): void {
   }
 }
 
+const GENERAL_SERVICE_OPTIONS = [
+  "Internet",
+  "Combo Ngoại Hạng Anh",
+  "Combo Tặng Camera",
+] as const;
+
+function resolveGeneralOption(input: string | null | undefined): string {
+  if (!input) return "Combo Ngoại Hạng Anh";
+  if (/camera/i.test(input)) return "Combo Tặng Camera";
+  if (/ngoại hạng anh|combo|play/i.test(input)) return "Combo Ngoại Hạng Anh";
+  if (/internet|chỉ|sky|giga|game|meta/i.test(input)) return "Internet";
+  return "Combo Ngoại Hạng Anh";
+}
+
 function resolveInitialPackageKey(
   input: string | null | undefined,
-  allPackages: PackageItem[]
+  allPackages: PackageItem[],
+  lockPackage: boolean
 ): string {
+  if (!lockPackage) {
+    return resolveGeneralOption(input);
+  }
   if (!input || /kiểm tra hạ tầng|yêu cầu tư vấn/i.test(input)) {
     return "";
   }
@@ -87,6 +107,7 @@ function resolveInitialPackageKey(
 export default function CoverageCheckForm({
   selectedPackageId,
   defaultPackage,
+  lockPackage = false,
   layout = "split",
   previewMode = false,
   simulateError = false,
@@ -120,7 +141,7 @@ export default function CoverageCheckForm({
   const [step, setStep] = useState<1 | 2>(1);
   const [address, setAddress] = useState("");
   const [chosenPkgKey, setChosenPkgKey] = useState<string>(() =>
-    resolveInitialPackageKey(effectivePkgInput, allPackages)
+    resolveInitialPackageKey(effectivePkgInput, allPackages, lockPackage)
   );
   const [phone, setPhone] = useState("");
   const [fullName, setFullName] = useState("");
@@ -136,19 +157,20 @@ export default function CoverageCheckForm({
 
   // Sync when caller changes selectedPackageId / defaultPackage
   useEffect(() => {
-    setChosenPkgKey(resolveInitialPackageKey(effectivePkgInput, allPackages));
+    setChosenPkgKey(resolveInitialPackageKey(effectivePkgInput, allPackages, lockPackage));
     setIsSuccess(false);
     setSubmitError(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [effectivePkgInput]);
+  }, [effectivePkgInput, lockPackage]);
 
-  const matchedPackage = chosenPkgKey
-    ? allPackages.find(
-        (p) =>
-          p.id.toLowerCase() === chosenPkgKey.toLowerCase() ||
-          p.name.toLowerCase() === chosenPkgKey.toLowerCase()
-      )
-    : undefined;
+  const matchedPackage =
+    lockPackage && chosenPkgKey
+      ? allPackages.find(
+          (p) =>
+            p.id.toLowerCase() === chosenPkgKey.toLowerCase() ||
+            p.name.toLowerCase() === chosenPkgKey.toLowerCase()
+        )
+      : undefined;
 
   const packageDisplayLabel = matchedPackage
     ? matchedPackage.name
@@ -420,15 +442,15 @@ export default function CoverageCheckForm({
           </div>
 
           {isSplit && (
-            <div className="hidden lg:flex items-end justify-center mt-5 pt-2">
+            <div className="hidden lg:flex items-end justify-center mt-4 pt-1">
               <img
                 src="/images/products/modem-fpt-wifi6-real.png"
                 alt="Modem Wi-Fi 6 FPT"
-                width={260}
-                height={260}
+                width={320}
+                height={320}
                 loading="eager"
                 decoding="async"
-                className="w-full max-w-[240px] h-auto object-contain drop-shadow-[0_12px_18px_rgba(243,112,33,0.18)]"
+                className="w-full max-w-[300px] h-auto object-contain drop-shadow-[0_14px_22px_rgba(243,112,33,0.18)]"
               />
             </div>
           )}
@@ -564,27 +586,37 @@ export default function CoverageCheckForm({
 
               <div>
                 <label
-                  htmlFor={packageSelectId}
+                  htmlFor={lockPackage ? undefined : packageSelectId}
                   className="block text-sm font-bold text-[#1E2433] mb-1.5"
                 >
                   Gói quan tâm
                 </label>
-                <div className="relative">
-                  <select
-                    id={packageSelectId}
-                    value={chosenPkgKey}
-                    onChange={(e) => setChosenPkgKey(e.target.value)}
-                    className="w-full min-h-[46px] pl-4 pr-10 py-2.5 rounded-xl bg-[#FFEFE3] hover:bg-[#FFE6D4] border border-[#FFD4B8] text-[#1E2433] font-bold text-base sm:text-[15px] outline-none focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20 appearance-none cursor-pointer transition-colors"
-                  >
-                    <option value="">Chưa chọn gói · Nhờ tư vấn</option>
-                    {allPackages.map((pkg) => (
-                      <option key={pkg.id} value={pkg.id}>
-                        {pkg.name} ({pkg.speed}) — {pkg.priceDisplay}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-4 h-4 text-[#D95D14] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
-                </div>
+                {lockPackage ? (
+                  <div className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#FFEFE3] border border-[#FFD4B8] text-[#1E2433] font-bold text-base sm:text-[15px] flex items-center justify-between gap-2">
+                    <span>{packageDisplayLabel}</span>
+                    {matchedPackage?.priceDisplay && (
+                      <span className="text-xs font-extrabold text-[#D95D14] shrink-0">
+                        {matchedPackage.priceDisplay}
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <div className="relative">
+                    <select
+                      id={packageSelectId}
+                      value={chosenPkgKey}
+                      onChange={(e) => setChosenPkgKey(e.target.value)}
+                      className="w-full min-h-[46px] pl-4 pr-10 py-2.5 rounded-xl bg-[#FFEFE3] hover:bg-[#FFE6D4] border border-[#FFD4B8] text-[#1E2433] font-bold text-base sm:text-[15px] outline-none focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20 appearance-none cursor-pointer transition-colors"
+                    >
+                      {GENERAL_SERVICE_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-[#D95D14] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                  </div>
+                )}
               </div>
 
               <button

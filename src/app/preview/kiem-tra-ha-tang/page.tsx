@@ -88,6 +88,7 @@ export default function CoverageCheckPreviewPage() {
         {/* Form 2 bước ở chế độ preview */}
         <CoverageCheckForm
           id="coverage-check-form"
+          lockPackage={true}
           selectedPackageId={selectedPackageId}
           previewMode={true}
           simulateError={simulateError}

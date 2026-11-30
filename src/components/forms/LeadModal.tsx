@@ -41,6 +41,7 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
         <CoverageCheckForm
           id="modal-lead-form"
           layout="compact"
+          lockPackage={true}
           defaultPackage={selectedPackage || "Combo GIGA"}
           formLocation="lead-modal-form"
           onSuccess={onClose}
