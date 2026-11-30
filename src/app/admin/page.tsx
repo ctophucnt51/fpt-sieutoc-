@@ -82,9 +82,13 @@ export default function AdminPage() {
   const [config, setConfig] = useState<SiteConfigType | null>(null);
   const [isLoadingData, setIsLoadingData] = useState(false);
 
-  // Sync state
+  // Sync & Rollback state
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isRollingBack, setIsRollingBack] = useState(false);
   const [commitInfo, setCommitInfo] = useState<string>("");
+  const [recentCommits, setRecentCommits] = useState<
+    { hash: string; subject: string; relativeDate: string }[]
+  >([]);
 
   // Toast notification
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -143,6 +147,7 @@ export default function AdminPage() {
         if (syncRes.ok) {
           const syncData = await syncRes.json();
           if (syncData.commit) setCommitInfo(syncData.commit);
+          if (Array.isArray(syncData.recentCommits)) setRecentCommits(syncData.recentCommits);
         }
       } catch {}
     } catch (err) {
@@ -280,6 +285,40 @@ export default function AdminPage() {
       showToast("Lỗi kết nối khi đồng bộ.", "error");
     } finally {
       setIsSyncing(false);
+    }
+  };
+
+  // 8B. Rollback to Previous Commit Action
+  const handleRollbackCommit = async (targetCommit = "HEAD~1") => {
+    if (isRollingBack || isSyncing) return;
+    const label = targetCommit === "HEAD~1" ? "phiên bản ngay trước đó" : `phiên bản ${targetCommit}`;
+    const confirmed = window.confirm(
+      `Hệ thống sẽ khôi phục mã nguồn về ${label} và khởi động lại ứng dụng.\nDữ liệu Lead, Cấu hình & Bài viết vẫn được giữ nguyên 100%.\n\nBạn có chắc chắn muốn quay lại không?`
+    );
+    if (!confirmed) return;
+
+    setIsRollingBack(true);
+    showToast(`Đang quay về ${label}...`, "success");
+
+    try {
+      const res = await fetch("/api/admin/sync", {
+        method: "POST",
+        headers: getAdminHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ action: "rollback", targetCommit }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        showToast(data.message || `Đã quay về ${label}! Ứng dụng đang khởi động lại.`, "success");
+        if (data.commit) setCommitInfo(data.commit);
+        setTimeout(() => fetchData(), 2000);
+      } else {
+        showToast(data.message || "Không thể quay về phiên bản trước.", "error");
+      }
+    } catch {
+      showToast("Lỗi kết nối khi khôi phục phiên bản.", "error");
+    } finally {
+      setIsRollingBack(false);
     }
   };
 
@@ -681,6 +720,9 @@ export default function AdminPage() {
             showToast={showToast}
             onSyncGithub={handleSyncGithub}
             isSyncing={isSyncing}
+            onRollbackCommit={handleRollbackCommit}
+            isRollingBack={isRollingBack}
+            recentCommits={recentCommits}
             onCleanupProcesses={handleCleanupProcesses}
             isCleaningProcesses={isCleaningProcesses}
             commitInfo={commitInfo}

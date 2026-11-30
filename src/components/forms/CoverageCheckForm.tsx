@@ -8,7 +8,7 @@ import { PackageItem } from "@/config/siteConfig";
 import { captureAttribution } from "@/lib/trackingUtils";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
-import { CheckCircle2, AlertCircle, Loader2, Pencil } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, Pencil, ChevronDown } from "lucide-react";
 
 export interface CoverageCheckFormProps {
   /** Package ID or name (e.g. "combo-giga" or "Combo GIGA") or null for "Chưa chọn gói · Nhờ tư vấn" */
@@ -69,6 +69,21 @@ function markPhoneSubmitted(cleaned: string): void {
   }
 }
 
+function resolveInitialPackageKey(
+  input: string | null | undefined,
+  allPackages: PackageItem[]
+): string {
+  if (!input || /kiểm tra hạ tầng|yêu cầu tư vấn/i.test(input)) {
+    return "";
+  }
+  const found = allPackages.find(
+    (p) =>
+      p.id.toLowerCase() === input.toLowerCase() ||
+      p.name.toLowerCase() === input.toLowerCase()
+  );
+  return found ? found.id : input;
+}
+
 export default function CoverageCheckForm({
   selectedPackageId,
   defaultPackage,
@@ -86,6 +101,7 @@ export default function CoverageCheckForm({
   const pathname = usePathname();
   const uid = useId();
   const addressInputId = `${uid}-address`;
+  const packageSelectId = `${uid}-package`;
   const phoneInputId = `${uid}-phone`;
   const fullNameInputId = `${uid}-fullname`;
 
@@ -93,8 +109,19 @@ export default function CoverageCheckForm({
   const phoneRef = useRef<HTMLInputElement>(null);
   const fullNameRef = useRef<HTMLInputElement>(null);
 
+  const allPackages: PackageItem[] = [
+    ...(siteConfig.packages?.internet || []),
+    ...(siteConfig.packages?.combo || []),
+  ];
+
+  const effectivePkgInput =
+    selectedPackageId !== undefined ? selectedPackageId : defaultPackage || null;
+
   const [step, setStep] = useState<1 | 2>(1);
   const [address, setAddress] = useState("");
+  const [chosenPkgKey, setChosenPkgKey] = useState<string>(() =>
+    resolveInitialPackageKey(effectivePkgInput, allPackages)
+  );
   const [phone, setPhone] = useState("");
   const [fullName, setFullName] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -107,32 +134,27 @@ export default function CoverageCheckForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const effectivePkgInput =
-    selectedPackageId !== undefined ? selectedPackageId : defaultPackage || null;
+  // Sync when caller changes selectedPackageId / defaultPackage
+  useEffect(() => {
+    setChosenPkgKey(resolveInitialPackageKey(effectivePkgInput, allPackages));
+    setIsSuccess(false);
+    setSubmitError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [effectivePkgInput]);
 
-  // Resolve package from project data (siteConfig.packages)
-  const allPackages: PackageItem[] = [
-    ...(siteConfig.packages?.internet || []),
-    ...(siteConfig.packages?.combo || []),
-  ];
-  const matchedPackage = effectivePkgInput
+  const matchedPackage = chosenPkgKey
     ? allPackages.find(
         (p) =>
-          p.id.toLowerCase() === effectivePkgInput.toLowerCase() ||
-          p.name.toLowerCase() === effectivePkgInput.toLowerCase()
+          p.id.toLowerCase() === chosenPkgKey.toLowerCase() ||
+          p.name.toLowerCase() === chosenPkgKey.toLowerCase()
       )
     : undefined;
 
   const packageDisplayLabel = matchedPackage
     ? matchedPackage.name
-    : effectivePkgInput && !/kiểm tra hạ tầng|yêu cầu tư vấn/i.test(effectivePkgInput)
-    ? effectivePkgInput
+    : chosenPkgKey
+    ? chosenPkgKey
     : "Chưa chọn gói · Nhờ tư vấn";
-
-  useEffect(() => {
-    setIsSuccess(false);
-    setSubmitError(null);
-  }, [effectivePkgInput]);
 
   const handleContinueStep1 = (e: React.FormEvent) => {
     e.preventDefault();
@@ -344,7 +366,7 @@ export default function CoverageCheckForm({
       className={`w-full ${isSplit ? "max-w-[920px] mx-auto" : ""} ${className}`}
     >
       <div
-        className={`rounded-[24px] overflow-hidden border border-[#EED9CB] shadow-[0_14px_40px_rgba(15,23,42,0.08)] bg-[#FFFCF9] relative ${
+        className={`rounded-[24px] overflow-hidden border border-[#FFD8BF] shadow-[0_14px_40px_rgba(243,112,33,0.10)] bg-[#FFFCF9] relative ${
           isSplit ? "grid grid-cols-1 lg:grid-cols-12" : "flex flex-col"
         }`}
       >
@@ -359,13 +381,13 @@ export default function CoverageCheckForm({
           </button>
         )}
 
-        {/* CỘT TRÁI (Split desktop) hoặc HEADER (Compact/Mobile): Nền cam đào nhạt, Logo Header, Tiêu đề, Ảnh modem */}
+        {/* CỘT TRÁI (Split desktop) hoặc HEADER (Compact/Mobile): Nền cam đào sáng, Logo Header, Tiêu đề, Ảnh modem xoá nền */}
         <div
           className={`${
             isSplit
               ? "lg:col-span-5 px-6 pt-6 pb-5 lg:p-8 flex flex-col justify-between"
               : "px-5 pt-5 pb-4 flex flex-col items-center text-center"
-          } bg-[#FADAC7]`}
+          } bg-gradient-to-br from-[#FFE8D6] to-[#FFDCC2]`}
         >
           <div
             className={`flex flex-col ${
@@ -382,9 +404,9 @@ export default function CoverageCheckForm({
                 decoding="async"
                 className="h-7 lg:h-8 w-auto object-contain shrink-0"
               />
-              <div className="h-5 w-px bg-[#D9B6A0]" />
+              <div className="h-5 w-px bg-[#E5B89B]" />
               <span className="font-black text-sm lg:text-base tracking-tight text-[#1E2433] whitespace-nowrap">
-                FPT <span className="text-[#C2410C]">Siêu Tốc</span>
+                FPT <span className="text-[#F37021]">Siêu Tốc</span>
               </span>
             </Link>
 
@@ -400,13 +422,13 @@ export default function CoverageCheckForm({
           {isSplit && (
             <div className="hidden lg:flex items-end justify-center mt-5 pt-2">
               <img
-                src="/images/products/modem-fpt-wifi6-real.jpg"
+                src="/images/products/modem-fpt-wifi6-real.png"
                 alt="Modem Wi-Fi 6 FPT"
                 width={260}
                 height={260}
                 loading="eager"
                 decoding="async"
-                className="w-full max-w-[250px] h-auto rounded-2xl object-contain"
+                className="w-full max-w-[240px] h-auto object-contain drop-shadow-[0_12px_18px_rgba(243,112,33,0.18)]"
               />
             </div>
           )}
@@ -418,23 +440,23 @@ export default function CoverageCheckForm({
             isSplit ? "lg:col-span-7 px-5 py-6 sm:px-8 sm:py-8" : "px-5 py-5 sm:px-6 sm:py-6"
           } bg-[#FFFCF9] flex flex-col justify-center`}
         >
-          {/* Thanh tiến trình: Khu vực -> Liên hệ */}
+          {/* Thanh tiến trình: Khu vực -> Liên hệ (Cam sáng #F37021) */}
           <div className="mb-5 max-w-[240px] mx-auto w-full" aria-label="Tiến trình 2 bước">
             <div className="flex items-center justify-between relative">
-              <div className="absolute left-5 right-5 top-2.5 h-[2px] bg-[#D8DEE6]" />
+              <div className="absolute left-5 right-5 top-2.5 h-[2px] bg-[#E2E8F0]" />
               <div
-                className={`absolute left-5 top-2.5 h-[2px] bg-[#B9380C] transition-all duration-300 ${
+                className={`absolute left-5 top-2.5 h-[2px] bg-[#F37021] transition-all duration-300 ${
                   step === 2 || isSuccess ? "right-5" : "right-1/2"
                 }`}
               />
 
               <div className="relative z-10 flex flex-col items-center">
-                <span className="w-5 h-5 rounded-full border-2 flex items-center justify-center bg-[#B9380C] border-[#B9380C]">
+                <span className="w-5 h-5 rounded-full border-2 flex items-center justify-center bg-[#F37021] border-[#F37021]">
                   <span className="w-2 h-2 rounded-full bg-white" />
                 </span>
                 <span
                   className={`mt-1.5 text-xs font-bold ${
-                    step === 1 && !isSuccess ? "text-[#B9380C]" : "text-[#1E2433]"
+                    step === 1 && !isSuccess ? "text-[#F37021]" : "text-[#1E2433]"
                   }`}
                 >
                   Khu vực
@@ -445,7 +467,7 @@ export default function CoverageCheckForm({
                 <span
                   className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
                     step === 2 || isSuccess
-                      ? "bg-[#B9380C] border-[#B9380C]"
+                      ? "bg-[#F37021] border-[#F37021]"
                       : "bg-white border-[#94A3B8]"
                   }`}
                 >
@@ -455,7 +477,7 @@ export default function CoverageCheckForm({
                 </span>
                 <span
                   className={`mt-1.5 text-xs font-bold ${
-                    step === 2 || isSuccess ? "text-[#B9380C]" : "text-[#64748B]"
+                    step === 2 || isSuccess ? "text-[#F37021]" : "text-[#64748B]"
                   }`}
                 >
                   Liên hệ
@@ -465,9 +487,9 @@ export default function CoverageCheckForm({
           </div>
 
           {isSuccess ? (
-            <div className="rounded-2xl bg-[#FFF6F0] border border-[#F3C9B0] p-5 space-y-3 text-center">
+            <div className="rounded-2xl bg-[#FFF6F0] border border-[#FFD4B8] p-5 space-y-3 text-center">
               {previewMode && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#B9380C]/10 text-[#B9380C] text-xs font-extrabold uppercase tracking-wider">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F37021]/15 text-[#D95D14] text-xs font-extrabold uppercase tracking-wider">
                   Chế độ thử nghiệm
                 </span>
               )}
@@ -477,7 +499,7 @@ export default function CoverageCheckForm({
               <p className="text-sm sm:text-base font-bold text-[#1E2433] leading-relaxed">
                 Đã nhận yêu cầu. Tư vấn viên sẽ liên hệ để kiểm tra hạ tầng và xác nhận giá tại địa chỉ lắp đặt.
               </p>
-              <div className="text-xs text-[#475569] bg-white rounded-xl p-3 border border-[#EED9CB] text-left space-y-1">
+              <div className="text-xs text-[#475569] bg-white rounded-xl p-3 border border-[#FFE0CC] text-left space-y-1">
                 <div>
                   <span className="font-semibold">Địa chỉ:</span> {address}
                 </div>
@@ -491,7 +513,7 @@ export default function CoverageCheckForm({
               <button
                 type="button"
                 onClick={handleResetDemo}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-[#D8C2B4] bg-white hover:bg-slate-50 text-[#1E2433] text-sm font-bold cursor-pointer transition-colors"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-[#FFD4B8] bg-white hover:bg-orange-50/50 text-[#1E2433] text-sm font-bold cursor-pointer transition-colors"
               >
                 Thử lại từ đầu
               </button>
@@ -513,7 +535,7 @@ export default function CoverageCheckForm({
                   htmlFor={addressInputId}
                   className="block text-sm font-bold text-[#1E2433] mb-1.5"
                 >
-                  Địa chỉ lắp đặt <span className="text-[#B9380C]">*</span>
+                  Địa chỉ lắp đặt <span className="text-[#F37021]">*</span>
                 </label>
                 <input
                   ref={addressRef}
@@ -530,7 +552,7 @@ export default function CoverageCheckForm({
                   className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white text-[#1E2433] text-base placeholder:text-[#64748B] outline-none border transition-all ${
                     addressError
                       ? "border-red-600 ring-2 ring-red-600/15"
-                      : "border-[#CBD5E1] focus:border-[#B9380C] focus:ring-2 focus:ring-[#B9380C]/20"
+                      : "border-[#CBD5E1] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20"
                   }`}
                 />
                 {addressError && (
@@ -541,35 +563,47 @@ export default function CoverageCheckForm({
               </div>
 
               <div>
-                <span className="block text-sm font-bold text-[#1E2433] mb-1.5">
+                <label
+                  htmlFor={packageSelectId}
+                  className="block text-sm font-bold text-[#1E2433] mb-1.5"
+                >
                   Gói quan tâm
-                </span>
-                <div className="w-full min-h-[44px] px-4 py-3 rounded-xl bg-[#FCE7DA] text-[#1E2433] font-bold text-base sm:text-[15px] flex items-center justify-between gap-2">
-                  <span>{packageDisplayLabel}</span>
-                  {matchedPackage?.priceDisplay && (
-                    <span className="text-xs font-extrabold text-[#B9380C] shrink-0">
-                      {matchedPackage.priceDisplay}
-                    </span>
-                  )}
+                </label>
+                <div className="relative">
+                  <select
+                    id={packageSelectId}
+                    value={chosenPkgKey}
+                    onChange={(e) => setChosenPkgKey(e.target.value)}
+                    className="w-full min-h-[46px] pl-4 pr-10 py-2.5 rounded-xl bg-[#FFEFE3] hover:bg-[#FFE6D4] border border-[#FFD4B8] text-[#1E2433] font-bold text-base sm:text-[15px] outline-none focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20 appearance-none cursor-pointer transition-colors"
+                  >
+                    <option value="">Chưa chọn gói · Nhờ tư vấn</option>
+                    {allPackages.map((pkg) => (
+                      <option key={pkg.id} value={pkg.id}>
+                        {pkg.name} ({pkg.speed}) — {pkg.priceDisplay}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-[#D95D14] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#B9380C] hover:bg-[#9E2F0A] active:scale-[0.99] text-white font-bold text-base shadow-[0_4px_14px_rgba(185,56,12,0.28)] transition-all cursor-pointer"
+                className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] active:scale-[0.99] text-white font-bold text-base shadow-[0_6px_18px_rgba(243,112,33,0.30)] transition-all cursor-pointer"
               >
                 Tiếp tục
               </button>
             </form>
           ) : (
             <form onSubmit={handleSubmitStep2} noValidate className="space-y-4">
-              <div className="rounded-xl bg-[#FCE7DA]/75 border border-[#F3C9B0] p-3.5 flex items-start justify-between gap-3">
+              <div className="rounded-xl bg-[#FFEFE3] border border-[#FFD4B8] p-3.5 flex items-start justify-between gap-3">
                 <div className="space-y-1 text-xs sm:text-sm text-[#1E2433] min-w-0">
                   <div className="break-words">
                     <span className="font-bold">Địa chỉ:</span> {address}
                   </div>
                   <div>
                     <span className="font-bold">Gói quan tâm:</span> {packageDisplayLabel}
+                    {matchedPackage?.priceDisplay ? ` (${matchedPackage.priceDisplay})` : ""}
                   </div>
                 </div>
                 <button
@@ -578,7 +612,7 @@ export default function CoverageCheckForm({
                     setSubmitError(null);
                     setStep(1);
                   }}
-                  className="inline-flex items-center gap-1 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#B9380C] hover:bg-white/70 shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#D95D14] hover:bg-white/80 shrink-0 cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   <span>Sửa</span>
@@ -600,7 +634,7 @@ export default function CoverageCheckForm({
                   htmlFor={phoneInputId}
                   className="block text-sm font-bold text-[#1E2433] mb-1.5"
                 >
-                  Số điện thoại <span className="text-[#B9380C]">*</span>
+                  Số điện thoại <span className="text-[#F37021]">*</span>
                 </label>
                 <input
                   ref={phoneRef}
@@ -620,7 +654,7 @@ export default function CoverageCheckForm({
                   className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white text-[#1E2433] text-base placeholder:text-[#64748B] outline-none border transition-all ${
                     phoneError
                       ? "border-red-600 ring-2 ring-red-600/15"
-                      : "border-[#CBD5E1] focus:border-[#B9380C] focus:ring-2 focus:ring-[#B9380C]/20"
+                      : "border-[#CBD5E1] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20"
                   }`}
                 />
                 {phoneError && (
@@ -635,7 +669,7 @@ export default function CoverageCheckForm({
                   htmlFor={fullNameInputId}
                   className="block text-sm font-bold text-[#1E2433] mb-1.5"
                 >
-                  Họ và tên <span className="text-[#B9380C]">*</span>
+                  Họ và tên <span className="text-[#F37021]">*</span>
                 </label>
                 <input
                   ref={fullNameRef}
@@ -652,7 +686,7 @@ export default function CoverageCheckForm({
                   className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white text-[#1E2433] text-base placeholder:text-[#64748B] outline-none border transition-all ${
                     fullNameError
                       ? "border-red-600 ring-2 ring-red-600/15"
-                      : "border-[#CBD5E1] focus:border-[#B9380C] focus:ring-2 focus:ring-[#B9380C]/20"
+                      : "border-[#CBD5E1] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20"
                   }`}
                 />
                 {fullNameError && (
@@ -665,7 +699,7 @@ export default function CoverageCheckForm({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-[#B9380C] hover:bg-[#9E2F0A] disabled:opacity-70 disabled:cursor-not-allowed active:scale-[0.99] text-white font-bold text-base shadow-[0_4px_14px_rgba(185,56,12,0.28)] transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] disabled:opacity-70 disabled:cursor-not-allowed active:scale-[0.99] text-white font-bold text-base shadow-[0_6px_18px_rgba(243,112,33,0.30)] transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                 <span>{isSubmitting ? "Đang gửi…" : "Gửi yêu cầu tư vấn"}</span>
@@ -675,14 +709,14 @@ export default function CoverageCheckForm({
                 Khi gửi yêu cầu, bạn đồng ý với{" "}
                 <Link
                   href="/chinh-sach-bao-mat"
-                  className="font-semibold text-[#1E2433] underline hover:text-[#B9380C]"
+                  className="font-semibold text-[#1E2433] underline hover:text-[#F37021]"
                 >
                   Chính sách bảo mật
                 </Link>{" "}
                 và{" "}
                 <Link
                   href="/dieu-khoan"
-                  className="font-semibold text-[#1E2433] underline hover:text-[#B9380C]"
+                  className="font-semibold text-[#1E2433] underline hover:text-[#F37021]"
                 >
                   Điều khoản dịch vụ
                 </Link>

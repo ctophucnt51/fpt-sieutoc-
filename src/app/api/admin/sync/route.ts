@@ -104,17 +104,37 @@ export async function GET(request: NextRequest) {
       rootDir
     );
     const { stdout: branch } = await runGit(["rev-parse", "--abbrev-ref", "HEAD"], rootDir);
+    const { stdout: logList } = await runGit(
+      ["log", "-n", "6", "--pretty=format:%h|%s|%cd", "--date=relative"],
+      rootDir
+    );
+
+    const recentCommits = logList
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => {
+        const [hash, subject, relativeDate] = line.split("|");
+        return {
+          hash: hash?.trim() || "",
+          subject: subject?.trim() || "",
+          relativeDate: relativeDate?.trim() || "",
+        };
+      })
+      .filter((c) => c.hash);
 
     return NextResponse.json({
       success: true,
       commit: commitInfo.trim(),
       branch: branch.trim(),
+      recentCommits,
     });
   } catch (error: any) {
     return NextResponse.json({
       success: true,
       commit: "Không thể lấy thông tin git (môi trường sản xuất)",
       branch: "main",
+      recentCommits: [],
       error: error?.message,
     });
   }
@@ -129,7 +149,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Kiểm tra nếu là yêu cầu dọn dẹp tiến trình độc lập (Manual Cleanup)
+  // Kiểm tra hành động yêu cầu (cleanup | rollback | sync mặc định)
+  let action: "sync" | "rollback" | "cleanup" = "sync";
+  let targetCommit = "";
   try {
     const body = await request.json().catch(() => ({}));
     if (body?.action === "cleanup") {
@@ -139,6 +161,17 @@ export async function POST(request: NextRequest) {
         message: "Đã quét và giải phóng thành công các tiến trình treo trên hosting cPanel!",
         data: cleanResult,
       });
+    }
+    if (body?.action === "rollback") {
+      action = "rollback";
+      const rawTarget = typeof body?.targetCommit === "string" ? body.targetCommit.trim() : "";
+      if (rawTarget && !/^[a-f0-9]{7,40}$/i.test(rawTarget) && rawTarget !== "HEAD~1") {
+        return NextResponse.json(
+          { success: false, message: "Mã phiên bản (commit hash) không hợp lệ." },
+          { status: 400 }
+        );
+      }
+      targetCommit = rawTarget || "HEAD~1";
     }
   } catch {}
 
@@ -191,17 +224,23 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // BƯỚC 3: Chạy Git fetch & reset đè code mới nhất từ GitHub
+    // BƯỚC 3: Chạy Git reset (đồng bộ mới nhất hoặc rollback về phiên bản trước)
     let stdout = "";
     let stderr = "";
     try {
-      const fetchRes = await runGit(["fetch", "origin", "main"], rootDir);
-      stdout += fetchRes.stdout + "\n";
-      stderr += fetchRes.stderr + "\n";
+      if (action === "rollback") {
+        const resetRes = await runGit(["reset", "--hard", targetCommit], rootDir);
+        stdout += resetRes.stdout;
+        stderr += resetRes.stderr;
+      } else {
+        const fetchRes = await runGit(["fetch", "origin", "main"], rootDir);
+        stdout += fetchRes.stdout + "\n";
+        stderr += fetchRes.stderr + "\n";
 
-      const resetRes = await runGit(["reset", "--hard", "origin/main"], rootDir);
-      stdout += resetRes.stdout;
-      stderr += resetRes.stderr;
+        const resetRes = await runGit(["reset", "--hard", "origin/main"], rootDir);
+        stdout += resetRes.stdout;
+        stderr += resetRes.stderr;
+      }
     } catch (gitErr: any) {
       // Nếu lỗi do hosting cPanel bị kịch trần 100 tiến trình (EAGAIN / fork retry)
       const isProcessLimit =

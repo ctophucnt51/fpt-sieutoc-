@@ -22,7 +22,7 @@ export default function CoverageCheckPreviewPage() {
         <div className="rounded-2xl bg-white/90 border border-[#EED9CB] p-4 sm:p-5 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#B9380C]/10 text-[#B9380C] text-[11px] font-extrabold uppercase tracking-wider">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#F37021]/15 text-[#D95D14] text-[11px] font-extrabold uppercase tracking-wider">
                 Preview • Chế độ thử nghiệm
               </span>
               <h1 className="text-base sm:text-lg font-black text-[#1E2433] mt-1">
@@ -65,7 +65,7 @@ export default function CoverageCheckPreviewPage() {
               className={`min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
                 selectedPackageId === null
                   ? "bg-[#1E2433] text-white border-[#1E2433]"
-                  : "bg-white text-[#1E2433] border-[#CBD5E1] hover:border-[#B9380C]"
+                  : "bg-white text-[#1E2433] border-[#CBD5E1] hover:border-[#F37021]"
               }`}
             >
               Kiểm tra hạ tầng
@@ -76,8 +76,8 @@ export default function CoverageCheckPreviewPage() {
               onClick={() => jumpToForm("combo-giga")}
               className={`min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 selectedPackageId === "combo-giga"
-                  ? "bg-[#B9380C] text-white shadow-xs"
-                  : "bg-[#FCE7DA] text-[#1E2433] hover:bg-[#FADAC7]"
+                  ? "bg-[#F37021] text-white shadow-xs"
+                  : "bg-[#FFEFE3] text-[#1E2433] hover:bg-[#FFE0CC]"
               }`}
             >
               Đăng ký gói Combo GIGA

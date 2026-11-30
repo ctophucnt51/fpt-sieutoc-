@@ -82,14 +82,14 @@ export default function HeroSection({
                       </div>
                       <div className="w-full h-16 flex items-center justify-center my-1">
                         <img
-                          src="/images/products/modem-fpt-wifi6-real.jpg"
+                          src="/images/products/modem-fpt-wifi6-real.png"
                           alt="Modem Wi-Fi 6 FPT"
                           width={120}
                           height={120}
                           fetchPriority="high"
                           loading="eager"
                           decoding="async"
-                          className="h-full w-auto max-w-[90%] rounded-xl object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
+                          className="h-full w-auto max-w-[90%] object-contain drop-shadow-sm group-hover:scale-105 transition-transform"
                         />
                       </div>
                       <div className="w-full flex flex-col items-center">
@@ -205,13 +205,13 @@ export default function HeroSection({
                   <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-orange-300 transition-all flex flex-col items-center">
                     <div className="w-full h-16 sm:h-20 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1.5">
                       <img
-                        src="/images/products/modem-fpt-wifi6-real.jpg"
+                        src="/images/products/modem-fpt-wifi6-real.png"
                         alt="Modem Wi-Fi 6 FPT"
                         width={120}
                         height={120}
                         loading="lazy"
                         decoding="async"
-                        className="max-h-full w-auto rounded-xl object-contain drop-shadow-sm"
+                        className="max-h-full w-auto object-contain drop-shadow-sm"
                       />
                     </div>
                     <span className="text-[11px] sm:text-xs font-extrabold text-[#0F172A] leading-tight whitespace-nowrap">

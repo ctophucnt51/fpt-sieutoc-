@@ -3,7 +3,13 @@
 import { useState, useRef, useEffect } from "react";
 import { SiteConfigType } from "@/lib/configStorage";
 import { getAdminHeaders } from "@/lib/clientAdminAuth";
-import { Save, RefreshCw, Phone, MessageSquare, ShieldCheck, Globe, Activity, AlertTriangle, Sparkles, Tag, Gift, GitBranch, Download, Upload, Shield, Zap } from "lucide-react";
+import { Save, RefreshCw, Phone, MessageSquare, ShieldCheck, Globe, Activity, AlertTriangle, Sparkles, Tag, Gift, GitBranch, Download, Upload, Shield, Zap, RotateCcw } from "lucide-react";
+
+interface RecentCommitItem {
+  hash: string;
+  subject: string;
+  relativeDate: string;
+}
 
 interface GeneralConfigEditorProps {
   config: SiteConfigType;
@@ -12,6 +18,9 @@ interface GeneralConfigEditorProps {
   showToast: (msg: string, type?: "success" | "error") => void;
   onSyncGithub?: () => void;
   isSyncing?: boolean;
+  onRollbackCommit?: (targetCommit?: string) => void;
+  isRollingBack?: boolean;
+  recentCommits?: RecentCommitItem[];
   onCleanupProcesses?: () => void;
   isCleaningProcesses?: boolean;
   commitInfo?: string;
@@ -24,12 +33,16 @@ export default function GeneralConfigEditor({
   showToast,
   onSyncGithub,
   isSyncing = false,
+  onRollbackCommit,
+  isRollingBack = false,
+  recentCommits = [],
   onCleanupProcesses,
   isCleaningProcesses = false,
   commitInfo,
 }: GeneralConfigEditorProps) {
   const [formData, setFormData] = useState<SiteConfigType>(config);
   const [isSaving, setIsSaving] = useState(false);
+  const [selectedRollbackHash, setSelectedRollbackHash] = useState<string>("HEAD~1");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -161,6 +174,42 @@ export default function GeneralConfigEditor({
               <RefreshCw className={`w-4 h-4 shrink-0 ${isSyncing ? "animate-spin" : ""}`} />
               <span>{isSyncing ? "Đang đồng bộ..." : "Đồng Bộ Code Mới Ngay"}</span>
             </button>
+
+            {onRollbackCommit && (
+              <div className="flex items-center gap-2 bg-slate-950/60 border border-slate-700/70 rounded-2xl p-1.5">
+                {recentCommits.length > 1 && (
+                  <select
+                    value={selectedRollbackHash}
+                    onChange={(e) => setSelectedRollbackHash(e.target.value)}
+                    className="bg-transparent text-slate-200 text-xs font-medium px-2 py-1.5 outline-none max-w-[180px] cursor-pointer"
+                    title="Chọn phiên bản muốn quay lại"
+                  >
+                    <option value="HEAD~1" className="bg-slate-900 text-white">
+                      Bản ngay trước (HEAD~1)
+                    </option>
+                    {recentCommits.slice(1).map((c) => (
+                      <option key={c.hash} value={c.hash} className="bg-slate-900 text-white">
+                        {c.hash} • {c.subject.slice(0, 28)} ({c.relativeDate})
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onRollbackCommit(selectedRollbackHash)}
+                  disabled={isRollingBack || isSyncing}
+                  className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    isRollingBack || isSyncing
+                      ? "bg-slate-800 text-slate-500 cursor-not-allowed"
+                      : "bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 active:scale-95"
+                  }`}
+                  title="Quay về phiên bản trước đó (vẫn giữ nguyên dữ liệu Lead & Cài đặt)"
+                >
+                  <RotateCcw className={`w-3.5 h-3.5 shrink-0 ${isRollingBack ? "animate-spin" : ""}`} />
+                  <span>{isRollingBack ? "Đang khôi phục..." : "Quay Về Bản Trước"}</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
