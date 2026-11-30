@@ -1,6 +1,6 @@
 "use client";
 
-import LeadForm from "@/components/forms/LeadForm";
+import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { Phone, ShieldCheck, ArrowRight } from "lucide-react";
 
@@ -71,10 +71,10 @@ export default function BottomCtaSection({
 
           {/* Right Lead Form */}
           <div className="lg:col-span-6 w-full">
-            <LeadForm
+            <CoverageCheckForm
+              id="bottom-lead-form"
+              layout="compact"
               defaultPackage={defaultPackage}
-              headline="NHẬN TƯ VẤN MIỄN PHÍ"
-              subheadline="Kiểm tra hạ tầng & tư vấn gói cước miễn phí"
               formLocation="bottom-cta-form"
             />
           </div>

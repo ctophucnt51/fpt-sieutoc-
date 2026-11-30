@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import LeadForm from "./LeadForm";
+import CoverageCheckForm from "./CoverageCheckForm";
 
 interface LeadModalProps {
   isOpen: boolean;
@@ -37,8 +37,10 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
       />
 
       {/* Modal Dialog Card Container */}
-      <div className="relative w-full max-w-lg z-10 overflow-hidden my-auto max-h-[96vh] flex flex-col animate-modal-in">
-        <LeadForm
+      <div className="relative w-full max-w-lg z-10 overflow-y-auto my-auto max-h-[96vh] flex flex-col animate-modal-in">
+        <CoverageCheckForm
+          id="modal-lead-form"
+          layout="compact"
           defaultPackage={selectedPackage || "Combo GIGA"}
           formLocation="lead-modal-form"
           onSuccess={onClose}

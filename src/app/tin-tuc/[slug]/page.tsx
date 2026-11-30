@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getArticleBySlug, getAllArticles } from "@/lib/articleStorage";
 import { siteConfig } from "@/config/siteConfig";
-import LeadForm from "@/components/forms/LeadForm";
+import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
 import {
   Calendar,
   Clock,
@@ -273,10 +273,10 @@ export default function ArticleDetailPage({
               <p className="text-[11px] text-slate-500 mb-4 text-center">
                 Chuyên viên FPT sẽ liên hệ tư vấn vị trí lắp đặt và cổng quang gần nhất
               </p>
-              <LeadForm
+              <CoverageCheckForm
+                id="news-lead-form"
+                layout="compact"
                 defaultPackage="SKY"
-                headline="Nhận Báo Giá Ưu Đãi"
-                subheadline="Liên hệ lại sau 5 - 15 phút"
                 formLocation="news-sidebar-form"
               />
             </div>
