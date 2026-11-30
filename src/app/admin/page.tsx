@@ -28,6 +28,7 @@ import {
   PhoneCall,
   Sparkles,
   RefreshCw,
+  RotateCcw,
   GitBranch,
   Zap,
   TrendingUp,
@@ -545,13 +546,13 @@ export default function AdminPage() {
 
         <button
           type="button"
-          onClick={handleCleanupProcesses}
-          disabled={isCleaningProcesses}
-          className="w-full py-2 px-3 rounded-xl bg-emerald-50/80 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
-          title="Quét và tắt các tiến trình Git/Node treo trên cPanel"
+          onClick={() => handleRollbackCommit("HEAD~1")}
+          disabled={isRollingBack || isSyncing}
+          className="w-full py-2 px-3 rounded-xl bg-amber-50/90 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+          title="Phục hồi mã nguồn về phiên bản ngay trước đó (giữ nguyên dữ liệu Lead & Cài đặt)"
         >
-          <Zap className={`w-3.5 h-3.5 ${isCleaningProcesses ? "animate-spin" : "fill-current"}`} />
-          <span>{isCleaningProcesses ? "Đang dọn..." : "Giải Phóng Processes"}</span>
+          <RotateCcw className={`w-3.5 h-3.5 ${isRollingBack ? "animate-spin" : ""}`} />
+          <span>{isRollingBack ? "Đang phục hồi..." : "Quay Về Bản Trước"}</span>
         </button>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
