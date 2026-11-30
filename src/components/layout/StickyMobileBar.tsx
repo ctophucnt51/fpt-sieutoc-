@@ -29,7 +29,7 @@ export default function StickyMobileBar() {
 
   const handleOpenRegister = () => {
     fbTracker.contact("form", "Mobile Bottom Bar - Dang Ky");
-    openLeadModal("Combo GIGA");
+    openLeadModal("GENERAL");
   };
 
   const handleContactClick = () => {

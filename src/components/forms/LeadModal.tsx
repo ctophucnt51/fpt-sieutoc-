@@ -27,6 +27,11 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
 
   if (!isOpen) return null;
 
+  const isGeneralModal =
+    !selectedPackage ||
+    selectedPackage === "GENERAL" ||
+    /top bar|header|kiểm tra hạ tầng|yêu cầu tư vấn/i.test(selectedPackage);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
       {/* Backdrop */}
@@ -41,8 +46,8 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
         <CoverageCheckForm
           id="modal-lead-form"
           layout="compact"
-          lockPackage={true}
-          defaultPackage={selectedPackage || "Combo GIGA"}
+          lockPackage={!isGeneralModal}
+          defaultPackage={isGeneralModal ? "Combo Ngoại Hạng Anh" : selectedPackage}
           formLocation="lead-modal-form"
           onSuccess={onClose}
           onClose={onClose}

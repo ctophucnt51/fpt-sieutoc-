@@ -8,7 +8,7 @@ import { PackageItem } from "@/config/siteConfig";
 import { captureAttribution } from "@/lib/trackingUtils";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
-import { CheckCircle2, AlertCircle, Loader2, Pencil, ChevronDown } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, Pencil } from "lucide-react";
 
 export interface CoverageCheckFormProps {
   /** Package ID or name (e.g. "combo-giga" or "Combo GIGA") or null for "Chưa chọn gói · Nhờ tư vấn" */
@@ -72,9 +72,24 @@ function markPhoneSubmitted(cleaned: string): void {
 }
 
 const GENERAL_SERVICE_OPTIONS = [
-  "Internet",
-  "Combo Ngoại Hạng Anh",
-  "Combo Tặng Camera",
+  {
+    id: "Internet",
+    title: "Internet",
+    subtitle: "Wi-Fi 6 tốc độ cao",
+    icon: "/images/icons/liquid-glass/wifi-6.webp",
+  },
+  {
+    id: "Combo Ngoại Hạng Anh",
+    title: "Combo",
+    subtitle: "Ngoại Hạng Anh",
+    icon: "/images/icons/liquid-glass/ngoai-hang-anh.webp",
+  },
+  {
+    id: "Combo Tặng Camera",
+    title: "Combo",
+    subtitle: "Tặng Camera AI",
+    icon: "/images/icons/liquid-glass/camera-ai.webp",
+  },
 ] as const;
 
 function resolveGeneralOption(input: string | null | undefined): string {
@@ -122,7 +137,6 @@ export default function CoverageCheckForm({
   const pathname = usePathname();
   const uid = useId();
   const addressInputId = `${uid}-address`;
-  const packageSelectId = `${uid}-package`;
   const phoneInputId = `${uid}-phone`;
   const fullNameInputId = `${uid}-fullname`;
 
@@ -585,12 +599,9 @@ export default function CoverageCheckForm({
               </div>
 
               <div>
-                <label
-                  htmlFor={lockPackage ? undefined : packageSelectId}
-                  className="block text-sm font-bold text-[#1E2433] mb-1.5"
-                >
+                <span className="block text-sm font-bold text-[#1E2433] mb-2">
                   Gói quan tâm
-                </label>
+                </span>
                 {lockPackage ? (
                   <div className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#FFEFE3] border border-[#FFD4B8] text-[#1E2433] font-bold text-base sm:text-[15px] flex items-center justify-between gap-2">
                     <span>{packageDisplayLabel}</span>
@@ -601,20 +612,56 @@ export default function CoverageCheckForm({
                     )}
                   </div>
                 ) : (
-                  <div className="relative">
-                    <select
-                      id={packageSelectId}
-                      value={chosenPkgKey}
-                      onChange={(e) => setChosenPkgKey(e.target.value)}
-                      className="w-full min-h-[46px] pl-4 pr-10 py-2.5 rounded-xl bg-[#FFEFE3] hover:bg-[#FFE6D4] border border-[#FFD4B8] text-[#1E2433] font-bold text-base sm:text-[15px] outline-none focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20 appearance-none cursor-pointer transition-colors"
-                    >
-                      {GENERAL_SERVICE_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-[#D95D14] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                  <div
+                    role="radiogroup"
+                    aria-label="Chọn gói quan tâm"
+                    className="grid grid-cols-3 gap-2 sm:gap-2.5"
+                  >
+                    {GENERAL_SERVICE_OPTIONS.map((opt) => {
+                      const isSelected = chosenPkgKey === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => setChosenPkgKey(opt.id)}
+                          className={`relative rounded-2xl p-2 sm:p-2.5 min-h-[92px] sm:min-h-[100px] flex flex-col items-center justify-center text-center transition-all duration-200 cursor-pointer ${
+                            isSelected
+                              ? "border-2 border-[#F37021] bg-[#FFEFE3] shadow-[0_4px_14px_rgba(243,112,33,0.16)] scale-[1.01]"
+                              : "border border-[#E5D5CA] bg-white hover:border-[#F37021]/60 hover:bg-[#FFF8F3]"
+                          }`}
+                        >
+                          <span
+                            className={`absolute top-2 right-2 w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition-colors ${
+                              isSelected
+                                ? "border-[#F37021] bg-[#F37021]"
+                                : "border-slate-300 bg-white"
+                            }`}
+                          >
+                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </span>
+
+                          <img
+                            src={opt.icon}
+                            alt={opt.id}
+                            width={36}
+                            height={36}
+                            className="w-8 h-8 sm:w-9 sm:h-9 object-contain mb-1.5"
+                          />
+                          <span className="text-[11.5px] sm:text-xs font-extrabold text-[#1E2433] leading-tight">
+                            {opt.title}
+                          </span>
+                          <span
+                            className={`text-[10px] sm:text-[10.5px] font-bold leading-tight mt-0.5 ${
+                              isSelected ? "text-[#D95D14]" : "text-[#64748B]"
+                            }`}
+                          >
+                            {opt.subtitle}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
