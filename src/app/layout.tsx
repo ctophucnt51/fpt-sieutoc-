@@ -24,7 +24,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.brand.domain),
   title: {
-    default: `${siteConfig.brand.name} | Đăng Ký Internet Wi-Fi 6, Truyền Hình FPT Play & Thể Thao Ngoại Hạng Anh`,
+    default: `${siteConfig.brand.name} | Internet Wi-Fi 6 & Truyền Hình FPT Play`,
     template: `%s | ${siteConfig.brand.name}`,
   },
   description: siteConfig.brand.description,

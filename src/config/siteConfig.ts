@@ -26,7 +26,7 @@ export const siteConfig = {
     name: "Lắp Mạng FPT Siêu Tốc",
     shortName: "FPT Siêu Tốc",
     tagline: "Đăng ký Internet Wi-Fi 6, Truyền Hình FPT Play & Thể Thao Ngoại Hạng Anh",
-    description: "Kênh tư vấn và tiếp nhận đăng ký lắp đặt Internet FPT tại Thành phố Cần Thơ & toàn quốc. Triển khai nhanh trong 24h, trang bị Modem Wi-Fi 6 và hỗ trợ ưu đãi Camera AI theo gói cước, bảo hành suốt thời gian sử dụng.",
+    description: "Kênh tư vấn đăng ký Internet FPT Wi-Fi 6 & FPT Play. Triển khai nhanh trong 24h, trang bị Modem Wi-Fi 6, ưu đãi Camera AI theo gói cước.",
     domain: process.env.NODE_ENV === "production" ? "https://gofpt.vn" : (process.env.NEXT_PUBLIC_SITE_URL || "https://gofpt.vn"),
   },
   promo: {

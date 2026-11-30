@@ -7,7 +7,7 @@ import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 
 export const metadata: Metadata = {
-  title: "Lắp Mạng Internet FPT Cáp Quang Wi-Fi 6 - Miễn Phí Lắp Đặt 24H",
+  title: "Lắp Mạng Internet FPT Cáp Quang Wi-Fi 6",
   description:
     "Đăng ký Internet cáp quang FPT Wi-Fi 6 tốc độ từ 300 Mbps đến 1 Gbps. Trang bị modem Wi-Fi 6 hai băng tần miễn phí. Khảo sát và ký hợp đồng tận nhà trong 24 giờ.",
   alternates: {
