@@ -5,9 +5,9 @@ import { siteConfig } from "@/config/siteConfig";
 import { Clock, Eye, Calendar, ArrowRight, BookOpen, ChevronRight, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Lắp Mạng FPT Cần Thơ - Bảng Giá Cước & Khuyến Mãi Mới Nhất 2026 | FPT Cần Thơ",
+  title: "Tin Tức & Khuyến Mãi Lắp Mạng FPT",
   description:
-    "Tổng hợp bảng giá lắp mạng FPT Cần Thơ, combo Internet cáp quang Wi-Fi 6 và truyền hình FPT Cần Thơ mới nhất 2026. Đăng ký lắp mạng FPT Cần Thơ nhận ngay modem Wi-Fi 6 và camera AI miễn phí.",
+    "Tổng hợp tin tức, bảng giá lắp mạng FPT Cần Thơ, combo Internet Wi-Fi 6 và truyền hình FPT Play mới nhất, ưu đãi Modem Wi-Fi 6 và Camera AI.",
   keywords: [
     "Lắp mạng FPT Cần Thơ",
     "FPT Cần Thơ",

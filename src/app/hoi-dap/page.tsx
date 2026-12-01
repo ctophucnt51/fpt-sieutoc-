@@ -4,7 +4,7 @@ import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 
 export const metadata: Metadata = {
-  title: "Câu Hỏi Thường Gặp & Hỗ Trợ Lắp Mạng FPT Telecom",
+  title: "Câu Hỏi Thường Gặp Lắp Mạng FPT",
   description:
     "Giải đáp toàn bộ thắc mắc về lắp đặt mạng FPT: Thủ tục nhà thuê, thời gian triển khai, chính sách bảo hành Modem Wi-Fi 6, xem Ngoại Hạng Anh trên Smart TV.",
   alternates: {

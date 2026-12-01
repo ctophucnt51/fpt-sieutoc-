@@ -7,7 +7,7 @@ import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 
 export const metadata: Metadata = {
-  title: "Internet FPT Wi-Fi 6 Chuẩn Mới 802.11ax - Siêu Tốc & Độ Trễ Thấp",
+  title: "Internet FPT Wi-Fi 6 Siêu Tốc Độ Trễ Thấp",
   description:
     "Trải nghiệm công nghệ Internet Wi-Fi 6 đột phá từ FPT. Tốc độ gấp 3 lần, giảm 75% độ trễ, kết nối 30+ thiết bị mượt mà cùng lúc. Trang bị miễn phí modem chuẩn Wi-Fi 6.",
   alternates: {

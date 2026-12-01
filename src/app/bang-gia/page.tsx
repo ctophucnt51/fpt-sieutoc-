@@ -7,7 +7,7 @@ import BottomCtaSection from "@/components/home/BottomCtaSection";
 import { ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Bảng Giá Cước Internet Wi-Fi 6 & Combo Truyền Hình FPT Mới Nhất",
+  title: "Bảng Giá Internet Wi-Fi 6 & Combo FPT",
   description:
     "Tổng hợp bảng giá cước lắp mạng FPT Telecom cập nhật mới nhất: Gói Giga 300Mbps, Sky 1Gbps, Meta đối xứng, Combo Ngoại Hạng Anh 220K/tháng. Đã bao gồm VAT.",
   alternates: {

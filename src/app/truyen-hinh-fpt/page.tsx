@@ -7,9 +7,9 @@ import BottomCtaSection from "@/components/home/BottomCtaSection";
 import { Tv, Sparkles, Film } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Combo Internet + Truyền Hình FPT Play - Gần 200 Kênh & Phim 4K",
+  title: "Combo Internet & Truyền Hình FPT Play",
   description:
-    "Đăng ký Combo Internet Cáp quang và Truyền hình FPT Play. Xem trực tiếp gần 200 kênh truyền hình trong nước & quốc tế, kho phim 4K và Ngoại Hạng Anh trên Smart TV không cần Box.",
+    "Đăng ký Combo Internet & Truyền hình FPT Play. Xem gần 200 kênh trong nước, quốc tế, phim 4K và Ngoại Hạng Anh trên Smart TV không cần Box.",
   alternates: {
     canonical: "/truyen-hinh-fpt",
   },
