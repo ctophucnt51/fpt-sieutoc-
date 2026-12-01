@@ -119,15 +119,13 @@ export default function PricingSection({
                   </div>
 
                   <div className="flex flex-1 flex-col gap-3.5 p-4 sm:p-5">
-                    <dl className="rounded-xl bg-slate-50 px-3 py-2.5 text-xs">
-                      <div className="flex items-center gap-2">
-                        <Gauge aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
-                        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <dt className="text-slate-600">Tốc độ</dt>
-                          <dd className="min-w-0 break-words font-bold text-slate-900">{pkg.speed}</dd>
-                        </div>
+                    <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs">
+                      <Gauge aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
+                      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span className="text-slate-600">Tốc độ</span>
+                        <span className="min-w-0 break-words font-bold text-slate-900">{pkg.speed}</span>
                       </div>
-                    </dl>
+                    </div>
 
                     {coreFeatures.length > 0 && (
                       <ul className="space-y-2 text-sm leading-snug text-slate-700">
