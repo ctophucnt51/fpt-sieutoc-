@@ -15,6 +15,7 @@ module.exports = {
           border: "rgb(var(--fpt-orange-border) / <alpha-value>)",
           dark: "rgb(var(--fpt-orange-dark) / <alpha-value>)",
           action: "rgb(var(--fpt-orange-action) / <alpha-value>)",
+          "action-hover": "rgb(var(--fpt-orange-action-hover) / <alpha-value>)",
           navy: "#0F172A",
           blue: "#0284C7",
           green: "#059669",

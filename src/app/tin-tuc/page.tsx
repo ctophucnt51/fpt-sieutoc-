@@ -223,7 +223,7 @@ export default function TinTucPage({
           <div className="flex items-center gap-3 shrink-0">
             <a
               href={siteConfig.contact.hotlineTel}
-              className="px-5 py-2.5 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-bold text-xs shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95"
+              className="px-5 py-2.5 rounded-full fpt-primary-action font-bold text-xs shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95"
             >
               <Phone className="w-3.5 h-3.5 fill-current" />
               <span>Gọi {siteConfig.contact.hotlineDisplay}</span>

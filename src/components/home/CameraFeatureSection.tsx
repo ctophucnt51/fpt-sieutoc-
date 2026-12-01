@@ -162,7 +162,7 @@ export default function CameraFeatureSection() {
             </div>
             <button
               onClick={() => openLeadModal("FPT Camera IQ 4S")}
-              className="mt-6 w-full py-3.5 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-bold text-xs uppercase shadow-[0_4px_16px_rgba(243,112,33,0.3)] hover:shadow-[0_6px_20px_rgba(243,112,33,0.4)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+              className="mt-6 w-full py-3.5 rounded-xl fpt-primary-action font-bold text-xs uppercase shadow-[0_4px_16px_rgba(243,112,33,0.3)] hover:shadow-[0_6px_20px_rgba(243,112,33,0.4)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
               <span>Đăng Ký Tư Vấn Camera IQ 4S</span>
               <ArrowRight className="w-4 h-4" />

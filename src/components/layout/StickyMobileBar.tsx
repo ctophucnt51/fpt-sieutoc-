@@ -85,7 +85,7 @@ export default function StickyMobileBar() {
           <button
             type="button"
             onClick={handleOpenRegister}
-            className="w-full py-2 px-2 rounded-2xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy shadow-[0_4px_14px_rgba(184,67,0,0.3)] active:scale-95 transition-all flex flex-col items-center justify-center cursor-pointer select-none"
+            className="w-full py-2 px-2 rounded-2xl fpt-primary-action shadow-[0_4px_14px_rgba(184,67,0,0.3)] active:scale-95 transition-all flex flex-col items-center justify-center cursor-pointer select-none"
           >
             <Send className="w-4 h-4 stroke-[2.3]" />
             <span className="text-[10px] font-black leading-tight mt-0.5 whitespace-nowrap">

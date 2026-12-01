@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-form-orange-release.waXQyB/src/app/fpt-hau-giang/page.tsx
+// File: /private/tmp/gofpt-white-cta-release.oa8gZy/src/app/fpt-hau-giang/page.tsx
 import * as entry from '../../../../src/app/fpt-hau-giang/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

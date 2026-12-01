@@ -179,7 +179,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => handleOpenPromoModal("GENERAL")}
-              className="hidden min-[405px]:flex px-3.5 py-2 rounded-2xl bg-fpt-orange hover:bg-fpt-hover active:scale-95 text-fpt-navy font-extrabold text-[11px] shadow-[0_3px_10px_rgba(243,112,33,0.3)] transition-all items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
+              className="hidden min-[405px]:flex px-3.5 py-2 rounded-2xl fpt-primary-action active:scale-95 font-extrabold text-[11px] shadow-[0_3px_10px_rgba(243,112,33,0.3)] transition-all items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
             >
               <Headset className="w-3.5 h-3.5 shrink-0" />
               <span>Tư vấn ngay</span>
@@ -269,7 +269,7 @@ export default function Header() {
                 handleHotlineClick("Header CTA Button");
                 handleOpenPromoModal("Desktop Header CTA");
               }}
-              className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-extrabold text-xs xl:text-sm shadow-[0_4px_14px_rgba(243,112,33,0.3)] active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center px-5 py-2 rounded-full fpt-primary-action font-extrabold text-xs xl:text-sm shadow-[0_4px_14px_rgba(243,112,33,0.3)] active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Đăng Ký Ngay</span>
             </button>
@@ -334,7 +334,7 @@ export default function Header() {
                   closeMobileMenu();
                   handleOpenPromoModal("GENERAL");
                 }}
-                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-fpt-orange px-1 text-xs font-bold text-fpt-navy hover:bg-fpt-hover"
+                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl fpt-primary-action px-1 text-xs font-bold"
               >
                 <MapPin aria-hidden="true" className="size-4 shrink-0" />
                 <span>Kiểm tra lắp đặt</span>

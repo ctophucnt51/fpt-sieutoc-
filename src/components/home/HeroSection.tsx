@@ -83,7 +83,7 @@ export default function HeroSection({
                 <div className="hidden sm:flex lg:hidden items-center justify-center gap-2 pt-0.5">
                   <a
                     href="#lead-form"
-                    className="flex-1 py-2.5 px-3 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-extrabold text-xs text-center shadow-sm active:scale-95 transition-transform whitespace-nowrap"
+                    className="flex-1 py-2.5 px-3 rounded-full fpt-primary-action font-extrabold text-xs text-center shadow-sm active:scale-95 transition-transform whitespace-nowrap"
                   >
                     Kiểm tra lắp đặt ↓
                   </a>
@@ -215,7 +215,7 @@ export default function HeroSection({
 
                     <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                       <span className="hidden sm:inline text-[11px] font-semibold text-[#475569] whitespace-nowrap">Lắp đặt 24h</span>
-                      <button type="button" onClick={() => openLeadModal("Combo GIGA")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
+                      <button type="button" onClick={() => openLeadModal("Combo GIGA")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full fpt-primary-action text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
                         <span>Đăng ký gói này</span>
                         <ArrowRight className="hidden sm:block w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                       </button>
@@ -274,7 +274,7 @@ export default function HeroSection({
 
                     <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                       <span className="hidden sm:inline text-[11px] font-semibold text-[#475569] whitespace-nowrap">Khảo sát 0đ</span>
-                      <button type="button" onClick={() => openLeadModal("SKY")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full bg-[#0F172A] group-hover:bg-fpt-orange group-hover:text-fpt-navy text-white text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
+                      <button type="button" onClick={() => openLeadModal("SKY")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full fpt-primary-action text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
                         <span>Đăng ký gói này</span>
                         <ArrowRight className="hidden sm:block w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                       </button>
@@ -287,7 +287,7 @@ export default function HeroSection({
                   <div className="grid grid-cols-5 gap-2">
                     <a
                       href="#lead-form"
-                      className="col-span-3 py-2.5 px-3 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(184,67,0,0.25)] active:scale-[0.98] transition-transform whitespace-nowrap"
+                      className="col-span-3 py-2.5 px-3 rounded-xl fpt-primary-action font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(184,67,0,0.25)] active:scale-[0.98] transition-transform whitespace-nowrap"
                     >
                       <Sparkles className="w-3.5 h-3.5 shrink-0" />
                       <span>Kiểm tra lắp đặt</span>

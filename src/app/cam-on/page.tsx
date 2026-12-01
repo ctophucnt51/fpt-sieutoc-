@@ -119,7 +119,7 @@ function CamOnContent() {
         <a
           href={siteConfig.contact.hotlineTel}
           onClick={handleHotlineCall}
-          className="w-full py-3.5 px-6 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-bold text-xs sm:text-sm shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+          className="w-full py-3.5 px-6 rounded-full fpt-primary-action font-bold text-xs sm:text-sm shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
         >
           <Phone className="w-4 h-4" />
           <span>GỌI HOTLINE: {siteConfig.contact.hotlineDisplay}</span>

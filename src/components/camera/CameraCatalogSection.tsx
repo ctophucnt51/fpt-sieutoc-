@@ -184,7 +184,7 @@ export default function CameraCatalogSection() {
                 onClick={() => setFilter(tab.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                   filter === tab.id
-                    ? "bg-fpt-orange text-fpt-navy border-fpt-orange shadow-xs"
+                    ? "fpt-primary-action border-fpt-action shadow-xs"
                     : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                 }`}
               >
@@ -268,7 +268,7 @@ export default function CameraCatalogSection() {
                   <button
                     type="button"
                     onClick={() => openLeadModal(`Camera AI - ${cam.name}`)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy text-xs font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 rounded-xl fpt-primary-action text-xs font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <PhoneCall className="w-3.5 h-3.5" />
                     <span>Nhận Báo Giá &amp; Tư Vấn Lắp Đặt</span>
@@ -349,7 +349,7 @@ export default function CameraCatalogSection() {
             <button
               type="button"
               onClick={() => openLeadModal("Combo Internet FPT + Tặng 1 Camera (Miễn phí lưu trữ)")}
-              className="shrink-0 px-5 py-3 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy text-xs font-extrabold uppercase tracking-wide shadow-xs transition-colors cursor-pointer"
+              className="shrink-0 px-5 py-3 rounded-xl fpt-primary-action text-xs font-extrabold uppercase tracking-wide shadow-xs transition-colors cursor-pointer"
             >
               Nhận Ưu Đãi Combo Ngay
             </button>

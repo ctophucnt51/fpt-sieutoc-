@@ -77,7 +77,7 @@ const GENERAL_SERVICE_OPTIONS = [
   { id: "Combo Tặng Camera", label: "Combo Camera" },
 ] as const;
 
-const primaryButtonClass = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-fpt-orange px-4 py-2.5 text-sm font-bold text-fpt-navy transition-colors hover:bg-fpt-hover disabled:cursor-not-allowed disabled:opacity-60";
+const primaryButtonClass = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl fpt-primary-action px-4 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 function fieldClass(hasError: boolean) {
   return `min-h-12 w-full rounded-xl border bg-white px-3 py-2.5 text-base text-fpt-navy placeholder:text-slate-500 focus-visible:outline-none ${hasError

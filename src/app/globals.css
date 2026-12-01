@@ -11,7 +11,8 @@
   --fpt-orange-light: 255 244 234;
   --fpt-orange-border: 254 215 170;
   --fpt-orange-dark: 154 52 18;
-  --fpt-orange-action: 194 65 12;
+  --fpt-orange-action: 208 68 0;
+  --fpt-orange-action-hover: 184 58 0;
 
   --lc-primary: rgb(var(--fpt-orange));
   --lc-primary-hover: rgb(var(--fpt-orange-hover));
@@ -21,6 +22,12 @@
   --lc-text: #2F364A;
   --lc-muted: #657384;
   --lc-placeholder: #C1C8D1;
+}
+
+@layer components {
+  .fpt-primary-action {
+    @apply bg-fpt-action text-white hover:bg-fpt-action-hover active:bg-fpt-action-hover;
+  }
 }
 
 html {

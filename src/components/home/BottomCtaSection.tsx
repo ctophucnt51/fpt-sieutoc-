@@ -57,7 +57,7 @@ export default function BottomCtaSection({
               </div>
               <a
                 href={siteConfig.contact.hotlineTel}
-                className="px-4 py-2 rounded-full bg-fpt-action hover:bg-fpt-dark text-white text-xs font-bold shadow-xs transition-all shrink-0 cursor-pointer"
+                className="px-4 py-2 rounded-full fpt-primary-action text-xs font-bold shadow-xs transition-all shrink-0 cursor-pointer"
               >
                 Gọi ngay
               </a>

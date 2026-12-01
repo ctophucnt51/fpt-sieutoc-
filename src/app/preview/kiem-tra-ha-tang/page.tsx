@@ -74,7 +74,7 @@ export default function CoverageCheckPreviewPage() {
               onClick={() => jumpToForm("general")}
               className={`min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 demoMode === "general"
-                  ? "bg-fpt-orange text-fpt-navy shadow-xs"
+                  ? "fpt-primary-action shadow-xs"
                   : "bg-fpt-light text-[#1E2433] hover:bg-[#FFE0CC]"
               }`}
             >

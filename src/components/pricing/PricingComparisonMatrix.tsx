@@ -53,7 +53,7 @@ export default function PricingComparisonMatrix() {
                   type="button"
                   onClick={() => openLeadModal(pkg.name)}
                   aria-label={`Chọn gói ${pkg.name} từ bảng so sánh`}
-                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-fpt-dark hover:bg-orange-50"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-bold fpt-primary-action"
                 >
                   Chọn gói
                   <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -111,7 +111,7 @@ export default function PricingComparisonMatrix() {
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <button
                         onClick={() => openLeadModal(pkg.name)}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-fpt-action hover:bg-fpt-dark text-white text-xs font-bold shadow-2xs transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full fpt-primary-action text-xs font-bold shadow-2xs transition-all cursor-pointer"
                       >
                         <span>Chọn</span>
                         <ArrowRight className="w-3 h-3" />

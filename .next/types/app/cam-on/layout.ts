@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-form-orange-release.waXQyB/src/app/cam-on/layout.tsx
+// File: /private/tmp/gofpt-white-cta-release.oa8gZy/src/app/cam-on/layout.tsx
 import * as entry from '../../../../src/app/cam-on/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

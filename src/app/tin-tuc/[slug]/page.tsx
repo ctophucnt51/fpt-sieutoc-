@@ -199,7 +199,7 @@ export default function ArticleDetailPage({
               </div>
               <a
                 href={siteConfig.contact.hotlineTel}
-                className="px-4 py-2.5 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                className="px-4 py-2.5 rounded-xl fpt-primary-action font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Phone className="w-3.5 h-3.5 fill-current" />
                 <span>Gọi {siteConfig.contact.hotlineDisplay}</span>

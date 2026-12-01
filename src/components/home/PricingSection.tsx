@@ -143,9 +143,7 @@ export default function PricingSection({
                     <button
                       type="button"
                       onClick={() => openLeadModal(pkg.name)}
-                      className={`mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${pkg.highlight
-                        ? "bg-fpt-orange text-fpt-navy hover:bg-fpt-hover"
-                        : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900 hover:bg-slate-50"}`}
+                      className="fpt-primary-action mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors"
                     >
                       <span>Chọn gói {pkg.name}</span>
                       <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
