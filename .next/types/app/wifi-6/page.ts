@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.codex/worktrees/gofpt-mobile/fpt-sieutoc/src/app/wifi-6/page.tsx
+// File: /private/tmp/gofpt-public-release.vIKYYL/src/app/wifi-6/page.tsx
 import * as entry from '../../../../src/app/wifi-6/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

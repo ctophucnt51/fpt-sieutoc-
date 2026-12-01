@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import { siteConfig } from "@/config/siteConfig";
 import Header from "@/components/layout/Header";
+import SiteBreadcrumbs from "@/components/layout/SiteBreadcrumbs";
 import Footer from "@/components/layout/Footer";
 import StickyMobileBar from "@/components/layout/StickyMobileBar";
 import TrackingLoader from "@/components/tracking/TrackingLoader";
@@ -171,7 +172,10 @@ export default function RootLayout({
             <GoogleAds />
             <TrafficTracker />
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1">
+              <SiteBreadcrumbs />
+              {children}
+            </main>
             <Footer />
             <StickyMobileBar />
           </LeadModalProvider>

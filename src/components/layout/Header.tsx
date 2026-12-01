@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
@@ -11,19 +11,15 @@ import {
   X,
   Phone,
   ChevronRight,
-  ChevronDown,
   ArrowRight,
-  ShieldCheck,
-  Zap,
-  Search,
   Headset,
   MessageCircle,
   Flame,
   Wifi,
   Tv,
   Camera,
-  FileText,
   Tag,
+  MapPin,
 } from "lucide-react";
 
 export default function Header() {
@@ -31,34 +27,28 @@ export default function Header() {
   const siteConfig = useSiteConfig();
   const { openLeadModal } = useLeadModal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [expandedSection, setExpandedSection] = useState<string | null>("internet");
+  const mobileMenu = useRef<HTMLDialogElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const menuClose = useRef<HTMLButtonElement>(null);
 
-  // Lock body scroll when mobile menu is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-    return () => {
-      document.body.style.overflow = "unset";
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) mobileMenu.current?.close();
     };
-  }, [mobileMenuOpen]);
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
 
-  // Close mobile menu on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMobileMenuOpen(false);
-      }
-    };
-    if (mobileMenuOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [mobileMenuOpen]);
+  function closeMobileMenu() {
+    mobileMenu.current?.close();
+  }
+
+  function openMobileMenu() {
+    mobileMenu.current?.showModal();
+    menuClose.current?.focus({ preventScroll: true });
+    setMobileMenuOpen(true);
+  }
 
   // Do not render website header inside admin dashboard
   if (pathname?.startsWith("/admin")) {
@@ -72,10 +62,6 @@ export default function Header() {
   const handleOpenPromoModal = (pkgName = "GENERAL") => {
     fbTracker.contact("form", "Header Promo - Click");
     openLeadModal(pkgName);
-  };
-
-  const toggleSection = (id: string) => {
-    setExpandedSection((prev) => (prev === id ? null : id));
   };
 
   const navLinks = [
@@ -161,8 +147,11 @@ export default function Header() {
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 active:scale-95 transition-all cursor-pointer shrink-0"
+              onClick={openMobileMenu}
+              ref={menuTrigger}
+              aria-controls="mobile-site-menu"
+              aria-expanded={mobileMenuOpen}
+              className="size-11 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 active:scale-95 transition-all cursor-pointer shrink-0"
               aria-label="Mở menu điều hướng"
             >
               <Menu className="w-5 h-5 stroke-[2.2]" />
@@ -289,169 +278,141 @@ export default function Header() {
       </div>
     </header>
 
-      {/* ========================================================= */}
-      {/* KHUNG MỞ MENU MOBILE (NẰM NGOÀI HEADER ĐỂ LUÔN ĐÈ TRÊN THANH CHÂN TRANG) */}
-      {/* ========================================================= */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-[9990] flex">
-          {/* Lớp nền mờ (Backdrop) */}
-          <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
+      <dialog
+        id="mobile-site-menu"
+        ref={mobileMenu}
+        aria-label="Menu website"
+        onClose={() => {
+          setMobileMenuOpen(false);
+          menuTrigger.current?.focus({ preventScroll: true });
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeMobileMenu();
+        }}
+        className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(340px,calc(100%_-_32px))] max-w-none overflow-hidden border-r border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/60 lg:hidden"
+      >
+        <div className="flex h-full min-h-0 flex-col">
+          <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3.5">
+            <Link href="/" onClick={closeMobileMenu} className="flex min-w-0 items-center gap-2 rounded-md">
+              <img
+                src="/images/logo-ftel.svg"
+                alt="FPT Telecom"
+                width={80}
+                height={26}
+                className="h-6 w-auto shrink-0 object-contain"
+              />
+              <span aria-hidden="true" className="h-4 w-px shrink-0 bg-slate-200" />
+              <span className="whitespace-nowrap text-sm font-bold tracking-tight">
+                FPT <span className="text-fpt-dark">Siêu Tốc</span>
+              </span>
+            </Link>
+            <button
+              ref={menuClose}
+              type="button"
+              onClick={closeMobileMenu}
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200"
+              aria-label="Đóng menu"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
+          </div>
 
-          {/* Ngăn kéo Menu (Drawer) trượt từ bên trái sang - Cùng phong cách Mobile Header & Sticky Bottom Bar */}
-          <div className="relative w-[86%] max-w-[340px] bg-white h-full shadow-[4px_0_24px_rgba(15,23,42,0.15)] flex flex-col z-[9999] overflow-hidden border-r border-slate-200 animate-in slide-in-from-left duration-250">
-            {/* 1. Header ngăn kéo: Nền trắng, logo FPT tự nhiên, đồng bộ chuẩn Mobile Header */}
-            <div className="bg-white border-b border-slate-200 px-3.5 h-14 flex items-center justify-between shrink-0 shadow-2xs">
+          <nav aria-label="Điều hướng chính trên mobile" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+            <div className="grid grid-cols-2 gap-2">
               <Link
-                href="/"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2 min-w-0"
+                href="/bang-gia"
+                onClick={closeMobileMenu}
+                aria-current={pathname === "/bang-gia" ? "page" : undefined}
+                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-1 text-xs font-bold text-[#9A3412] hover:bg-orange-100"
               >
-                <img
-                  src="/images/logo-ftel.svg"
-                  alt="FPT Telecom"
-                  width={80}
-                  height={26}
-                  loading="eager"
-                  decoding="async"
-                  className="h-6.5 w-auto object-contain shrink-0"
-                />
-                <div className="h-4 w-px bg-slate-200 shrink-0" />
-                <span className="font-black text-[13.5px] tracking-tight text-[#0F172A] whitespace-nowrap leading-none translate-y-[1px]">
-                  FPT <span className="animate-shimmer-orange">Siêu Tốc</span>
-                </span>
+                <Tag aria-hidden="true" className="size-4 shrink-0" />
+                <span>Xem bảng giá</span>
               </Link>
-
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 flex items-center justify-center text-slate-700 transition-all cursor-pointer"
-                aria-label="Đóng menu"
+                onClick={() => {
+                  closeMobileMenu();
+                  handleOpenPromoModal("GENERAL");
+                }}
+                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#C2410C] px-1 text-xs font-bold text-white hover:bg-[#9A3412]"
               >
-                <X className="w-5 h-5 stroke-[2.2]" />
+                <MapPin aria-hidden="true" className="size-4 shrink-0" />
+                <span>Kiểm tra lắp đặt</span>
               </button>
             </div>
 
-            {/* 2. Danh sách Menu Tinh Gọn (Gọn gàng, 1 chạm, vừa màn hình mobile) */}
-            <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
-              {[
-                {
-                  href: "/lap-mang-fpt",
-                  label: "Internet Wi-Fi 6",
-                  icon: Wifi,
-                  iconClass: "bg-[#FFF4ED] text-[#F37021]",
-                },
-                {
-                  href: "/combo-ngoai-hang-anh",
-                  label: "Combo Ngoại Hạng Anh",
-                  badge: "HOT",
-                  icon: Flame,
-                  iconClass: "bg-red-50 text-red-600",
-                },
-                {
-                  href: "/camera-fpt",
-                  label: "Camera Thông Minh AI",
-                  icon: Camera,
-                  iconClass: "bg-purple-50 text-purple-600",
-                },
-                {
-                  href: "/bang-gia",
-                  label: "Bảng Giá Cước",
-                  icon: Tag,
-                  iconClass: "bg-emerald-50 text-emerald-600",
-                },
-                {
-                  href: "/truyen-hinh-fpt",
-                  label: "Truyền Hình FPT Play",
-                  icon: Tv,
-                  iconClass: "bg-amber-50 text-amber-600",
-                },
-                {
-                  href: "/tin-tuc",
-                  label: "Tin Tức Viễn Thông",
-                  icon: FileText,
-                  iconClass: "bg-indigo-50 text-indigo-600",
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl text-left text-slate-800 hover:bg-slate-50 transition-colors group"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${item.iconClass}`}>
-                        <Icon className="w-4 h-4 stroke-[2.2]" />
-                      </div>
-                      <span className="font-bold text-[13.5px] group-hover:text-[#F37021] transition-colors">
-                        {item.label}
+            <section aria-labelledby="mobile-service-links" className="mt-5">
+              <h2 id="mobile-service-links" className="px-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Dịch vụ</h2>
+              <ul className="mt-1 space-y-0.5">
+                {[
+                  { href: "/lap-mang-fpt", label: "Internet Wi-Fi 6", icon: Wifi },
+                  { href: "/combo-ngoai-hang-anh", label: "Combo Ngoại Hạng Anh", icon: Flame },
+                  { href: "/camera-fpt", label: "Camera FPT", icon: Camera },
+                  { href: "/truyen-hinh-fpt", label: "FPT Play", icon: Tv },
+                ].map(({ href, label, icon: Icon }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={closeMobileMenu}
+                      aria-current={pathname === href ? "page" : undefined}
+                      className="flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-[#9A3412]"
+                    >
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
+                        <Icon aria-hidden="true" className="size-4" />
                       </span>
-                      {item.badge && (
-                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-red-600 text-white">
-                          {item.badge}
-                        </span>
-                      )}
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-                  </Link>
-                );
-              })}
+                      <span className="min-w-0 flex-1">{label}</span>
+                      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-slate-400" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
 
-              {/* Liên kết phụ gọn trong 1 hàng */}
-              <div className="pt-3 mt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center">
-                <Link
-                  href="/khuyen-mai"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="py-2 px-1 rounded-xl bg-slate-50 hover:bg-orange-50 text-[11px] font-bold text-slate-700 hover:text-[#F37021] transition-colors"
-                >
-                  Khuyến Mãi
-                </Link>
-                <Link
-                  href="/quy-trinh-lap-dat"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="py-2 px-1 rounded-xl bg-slate-50 hover:bg-orange-50 text-[11px] font-bold text-slate-700 hover:text-[#F37021] transition-colors"
-                >
-                  Lắp Đặt 24H
-                </Link>
-                <Link
-                  href="/hoi-dap"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="py-2 px-1 rounded-xl bg-slate-50 hover:bg-orange-50 text-[11px] font-bold text-slate-700 hover:text-[#F37021] transition-colors"
-                >
-                  Hỏi Đáp
-                </Link>
-              </div>
-            </div>
+            <section aria-labelledby="mobile-info-links" className="mt-3 border-t border-slate-100 pt-3">
+              <h2 id="mobile-info-links" className="px-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Thông tin</h2>
+              <ul className="mt-1 grid grid-cols-2">
+                {[
+                  { href: "/khuyen-mai", label: "Ưu đãi" },
+                  { href: "/quy-trinh-lap-dat", label: "Quy trình lắp đặt" },
+                  { href: "/hoi-dap", label: "Hỏi đáp" },
+                  { href: "/tin-tuc", label: "Tin tức" },
+                ].map(({ href, label }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      onClick={closeMobileMenu}
+                      aria-current={pathname === href ? "page" : undefined}
+                      className="flex min-h-11 items-center rounded-xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-[#9A3412]"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </nav>
 
-            {/* 3. Chân ngăn kéo: 2 nút Hotline & Zalo nằm ngang gọn gàng */}
-            <div className="p-3 bg-white border-t border-slate-200 grid grid-cols-2 gap-2 shrink-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-              <a
-                href={siteConfig.contact.hotlineTel}
-                onClick={() => handleHotlineClick("Mobile Drawer Hotline")}
-                className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-1.5 select-none"
-              >
-                <Phone className="w-3.5 h-3.5 fill-current shrink-0" />
-                <span>Gọi Hotline</span>
-              </a>
-
-              <a
-                href={siteConfig.contact.zaloUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="py-2.5 px-3 rounded-xl bg-blue-50 border border-[#0068FF]/30 text-[#0068FF] font-bold text-xs flex items-center justify-center gap-1.5 select-none"
-              >
-                <MessageCircle className="w-3.5 h-3.5 fill-current shrink-0" />
-                <span>Chat Zalo</span>
-              </a>
-            </div>
+          <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-slate-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+            <a
+              href={siteConfig.contact.hotlineTel}
+              onClick={() => handleHotlineClick("Mobile Drawer Hotline")}
+              className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-2 text-xs font-bold text-[#9A3412] hover:bg-orange-100"
+            >
+              <Phone aria-hidden="true" className="size-4 shrink-0" />
+              <span>Gọi tư vấn</span>
+            </a>
+            <a
+              href={siteConfig.contact.zaloUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-blue-200 bg-blue-50 px-2 text-xs font-bold text-blue-700 hover:bg-blue-100"
+            >
+              <MessageCircle aria-hidden="true" className="size-4 shrink-0" />
+              <span>Chat Zalo</span>
+            </a>
           </div>
         </div>
-      )}
+      </dialog>
     </>
   );
 }

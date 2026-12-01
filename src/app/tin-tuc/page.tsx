@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllArticles } from "@/lib/articleStorage";
 import { siteConfig } from "@/config/siteConfig";
-import { Clock, Eye, Calendar, ArrowRight, BookOpen, ChevronRight, Phone } from "lucide-react";
+import { Clock, Eye, Calendar, ArrowRight, BookOpen, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Tin Tức & Khuyến Mãi Lắp Mạng FPT",
@@ -47,15 +47,6 @@ export default function TinTucPage({
   return (
     <div className="bg-[#F4F6FB] min-h-screen py-6 sm:py-8 lg:py-10">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-4 sm:mb-6">
-          <Link href="/" className="hover:text-fpt-orange transition-colors">
-            Trang chủ
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-          <span className="text-slate-900 font-medium">Tin Tức &amp; Cẩm Nang</span>
-        </div>
-
         {/* Section Header */}
         <div className="max-w-3xl mb-6 sm:mb-8">
           <span className="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs uppercase tracking-wider mb-1.5">

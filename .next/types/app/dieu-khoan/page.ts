@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.codex/worktrees/gofpt-mobile/fpt-sieutoc/src/app/dieu-khoan/page.tsx
+// File: /private/tmp/gofpt-public-release.vIKYYL/src/app/dieu-khoan/page.tsx
 import * as entry from '../../../../src/app/dieu-khoan/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

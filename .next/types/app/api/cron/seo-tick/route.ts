@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.codex/worktrees/gofpt-mobile/fpt-sieutoc/src/app/api/cron/seo-tick/route.ts
+// File: /private/tmp/gofpt-public-release.vIKYYL/src/app/api/cron/seo-tick/route.ts
 import * as entry from '../../../../../../src/app/api/cron/seo-tick/route.js'
 import type { NextRequest } from 'next/server.js'
 

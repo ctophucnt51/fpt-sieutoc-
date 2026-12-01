@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.codex/worktrees/gofpt-mobile/fpt-sieutoc/src/app/api/tracking/pageview/route.ts
+// File: /private/tmp/gofpt-public-release.vIKYYL/src/app/api/tracking/pageview/route.ts
 import * as entry from '../../../../../../src/app/api/tracking/pageview/route.js'
 import type { NextRequest } from 'next/server.js'
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import BreadcrumbTrail from "@/components/layout/BreadcrumbTrail";
 import { getArticleBySlug, getAllArticles } from "@/lib/articleStorage";
 import { siteConfig } from "@/config/siteConfig";
 import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
@@ -8,7 +9,6 @@ import {
   Calendar,
   Clock,
   Eye,
-  ChevronRight,
   Phone,
   ShieldCheck,
   CheckCircle,
@@ -100,28 +100,17 @@ export default function ArticleDetailPage({
   };
 
   return (
-    <div className="bg-[#F4F6FB] min-h-screen py-8 sm:py-14">
+    <div className="bg-[#F4F6FB] min-h-screen pb-8 sm:pb-14">
       {/* Google Article Structured Data (JSON-LD) for SEO */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb Navigation */}
-        <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-6 flex-wrap">
-          <Link href="/" className="hover:text-fpt-orange transition-colors">
-            Trang chủ
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-          <Link href="/tin-tuc" className="hover:text-fpt-orange transition-colors">
-            Tin Tức &amp; Cẩm Nang
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-          <span className="text-slate-900 font-semibold truncate max-w-xs sm:max-w-md">
-            {article.title}
-          </span>
-        </div>
-
+      <BreadcrumbTrail items={[
+        { label: "Tin tức & Cẩm nang", href: "/tin-tuc" },
+        { label: article.title },
+      ]} />
+      <div className="max-w-[1280px] mx-auto px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
           {/* Main Article Content (8 cols) - Clean & Minimal */}
           <article className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-6 sm:p-10 space-y-6">
