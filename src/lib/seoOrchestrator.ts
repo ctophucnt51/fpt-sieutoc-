@@ -270,6 +270,11 @@ export function reconcileSeoTaskQueue(extraResolvedKeys?: Set<string>): number {
       shouldComplete = publishedArticles.some(
         (a) => a.slug.includes(slugHint) || `/tin-tuc/${a.slug}` === t.targetUrl
       );
+    } else if (!shouldComplete && t.dedupKey.startsWith("content-pillar-")) {
+      const slugHint = t.dedupKey.slice("content-pillar-".length);
+      shouldComplete = publishedArticles.some(
+        (a) => a.slug.includes(slugHint) || `/tin-tuc/${a.slug}` === t.targetUrl
+      );
     } else if (!shouldComplete && t.dedupKey.startsWith("ai-kw-")) {
       const kw = t.dedupKey.slice("ai-kw-".length).trim().toLowerCase();
       const kwSlug = kw.replace(/\s+/g, "-");
@@ -476,6 +481,74 @@ export function runSeoMasterCycle(): {
     resolvedDedupKeys.add("config-serper-connection");
   }
 
+  // Check Content Pillar gaps (Hướng dẫn kỹ thuật, So sánh gói, Giải pháp đối tượng, Camera AI, Ngoại Hạng Anh)
+  const contentPillars = [
+    {
+      slugHint: "dat-modem-wifi-6-nha-nhieu-tang",
+      keyword: "cách đặt modem Wi-Fi 6 nhà nhiều tầng không giật lag",
+      categoryLabel: "Hướng dẫn kỹ thuật",
+    },
+    {
+      slugHint: "nen-chon-goi-giga-hay-sky-fpt",
+      keyword: "so sánh gói Giga và Sky FPT nên chọn gói nào",
+      categoryLabel: "Tư vấn chọn gói",
+    },
+    {
+      slugHint: "xem-ngoai-hang-anh-fpt-play-smart-tv",
+      keyword: "cách xem Ngoại Hạng Anh trên Smart TV không cần Box",
+      categoryLabel: "Hướng dẫn FPT Play",
+    },
+    {
+      slugHint: "giai-phap-wifi-quan-cafe-nha-tro",
+      keyword: "lắp mạng Wi-Fi FPT cho quán cafe phòng trọ chịu tải cao",
+      categoryLabel: "Giải pháp kinh doanh",
+    },
+    {
+      slugHint: "tra-truoc-6-thang-hay-12-thang-fpt",
+      keyword: "lắp mạng FPT nên trả từng tháng hay trả trước 6 12 tháng",
+      categoryLabel: "Kinh nghiệm đăng ký",
+    },
+    {
+      slugHint: "camera-fpt-ai-luu-tru-cloud",
+      keyword: "đánh giá Camera FPT AI và gói lưu trữ Cloud 7 ngày",
+      categoryLabel: "Sản phẩm Camera AI",
+    },
+    {
+      slugHint: "doi-mat-khau-wifi-fpt-app-hi-fpt",
+      keyword: "cách đổi mật khẩu Wi-Fi FPT trên ứng dụng Hi FPT",
+      categoryLabel: "Hướng dẫn sử dụng",
+    },
+    {
+      slugHint: "goi-f-game-choi-game-livestream-fpt",
+      keyword: "gói cước F-Game FPT giảm ping chơi game và livestream",
+      categoryLabel: "Gói cước chuyên dụng",
+    },
+  ];
+
+  let pillarQueuedThisCycle = 0;
+  for (const pillar of contentPillars) {
+    const covered = articles.some((a) => a.slug.includes(pillar.slugHint));
+    if (!covered) {
+      if (seo.autoPilotSettings?.enabled && pillarQueuedThisCycle >= 1) {
+        continue;
+      }
+      const res = enqueueSeoTask({
+        dedupKey: `content-pillar-${pillar.slugHint}`,
+        title: `Viết bài Content (${pillar.categoryLabel}) cho từ khóa "${pillar.keyword}"`,
+        ownerAgent: "Content SEO Agent",
+        priority: "P1",
+        evidence: `Chưa có bài Content chuyên sâu chủ đề "${pillar.categoryLabel}" trong articles.json`,
+        estimatedCost: "0đ (Antigravity Agent)",
+        acceptanceCriteria: "Bài viết tự nhiên, tham khảo chuẩn FPT, đạt QA Google Ads & NAP",
+        targetUrl: `/tin-tuc/${pillar.slugHint}`,
+      });
+      if (res.added) newTasksAdded++;
+      pillarQueuedThisCycle++;
+    } else {
+      resolvedDedupKeys.add(`content-pillar-${pillar.slugHint}`);
+    }
+  }
+
   // Check Local SEO gaps (Theo đơn vị hành chính 2 cấp sau sáp nhập 07/2025: 31 Phường & 72 Xã thuộc TP. Cần Thơ)
   const localAreas = [
     { slugHint: "ninh-kieu", name: "Phường Ninh Kiều, TP. Cần Thơ" },
@@ -643,7 +716,10 @@ export async function runKeywordResearchNow(maxToEnqueue = 3): Promise<{
 
     enqueueSeoTask({
       dedupKey: `ai-kw-${s.keyword.toLowerCase()}`,
-      title: `Viết bài SEO cho từ khóa "${s.keyword}" tại khu vực ${s.areaName}`,
+      title:
+        s.intent === "local" && s.areaName && s.areaName !== "Toàn quốc"
+          ? `Viết bài SEO cho từ khóa "${s.keyword}" tại khu vực ${s.areaName}`
+          : `Viết bài Content (${s.intent}) cho từ khóa "${s.keyword}"`,
       ownerAgent: "Content SEO Agent",
       priority: s.priority,
       evidence: s.rationale || "Đề xuất bởi Research & Keyword Spy Agent",
@@ -1182,7 +1258,13 @@ export async function runSeoMasterCycleAsync(options?: {
 
       const tryDraftTask = async (task: SeoTaskItem): Promise<boolean> => {
         const areaMatch = task.title.match(/khu vực\s+(.+)$/i);
-        const areaName = areaMatch ? areaMatch[1].trim() : "TP. Cần Thơ";
+        const isTopicalContent =
+          task.dedupKey.startsWith("content-pillar-") || !areaMatch;
+        const areaName = isTopicalContent
+          ? "Toàn quốc"
+          : areaMatch
+          ? areaMatch[1].trim()
+          : "TP. Cần Thơ";
         const kwMatch = task.title.match(/từ khóa\s+"([^"]+)"/i);
         const keyword = kwMatch
           ? kwMatch[1].trim()
@@ -1202,6 +1284,7 @@ export async function runSeoMasterCycleAsync(options?: {
           knowledge,
           lessons,
           generateImage: autoPilot.autoGenerateImages !== false,
+          isTopicalContent,
         });
 
         if (draftRes.success && draftRes.article) {

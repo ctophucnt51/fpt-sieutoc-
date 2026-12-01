@@ -2,6 +2,7 @@ import { checkAndIncrementApiUsage, FptProductKnowledge } from "./seoMemory";
 import { runQaSafetyCheck } from "./seoAuditor";
 import { generateArticleCoverImage } from "./seoImageGenerator";
 import { getAllArticles } from "./articleStorage";
+import { fetchFptReferenceContext } from "./seoFptSources";
 
 export interface AiKeywordSuggestion {
   keyword: string;
@@ -331,8 +332,10 @@ export async function generateSeoArticleDraft(params: {
   knowledge: FptProductKnowledge | null;
   lessons?: string[];
   generateImage?: boolean;
+  isTopicalContent?: boolean;
 }): Promise<AiArticleDraftResult> {
-  const safeArea = params.areaName.trim() || "Cần Thơ";
+  const isTopical = Boolean(params.isTopicalContent) || !params.areaName || params.areaName === "Toàn quốc";
+  const safeArea = isTopical ? "Toàn quốc" : params.areaName.trim() || "Cần Thơ";
   const safeKw = params.keyword.trim();
   const knowledgeSummary = params.knowledge
     ? `Địa chỉ: ${params.knowledge.address} | Hotline: ${params.knowledge.hotline} | Email: ${params.knowledge.supportEmail}`
@@ -342,16 +345,24 @@ export async function generateSeoArticleDraft(params: {
       ? `\nKinh nghiệm SEO đã học từ dữ liệu thực tế:\n- ${params.lessons.slice(0, 3).join("\n- ")}\n`
       : "";
 
-  const prompt = `Bạn là Content SEO Agent cho GoFPT.vn. Hãy viết 1 bài viết SEO tiếng Việt chuẩn Clean & Minimal Editorial cho từ khóa "${safeKw}" tại khu vực "${safeArea}".
+  const fptRefs = await fetchFptReferenceContext(safeKw).catch(() => "");
+  const fptRefsBlock = fptRefs
+    ? `\nThông tin tham khảo từ các trang chính thức FPT (chỉ dùng lấy ý kiến thức/tính năng sản phẩm, viết lại hoàn toàn bằng văn phong tự nhiên, KHÔNG copy SĐT/địa chỉ ngoài):\n${fptRefs}\n`
+    : "";
 
-${ADMIN_UNIT_RULE_07_2025}
+  const scopeInstruction = isTopical
+    ? `Chủ đề bài viết: Content chuyên sâu / Tin tức / Hướng dẫn thực tế cho từ khóa "${safeKw}" (phục vụ khách hàng toàn quốc & Cần Thơ, KHÔNG ép nhồi tên phường/xã nếu không cần thiết).`
+    : `Chủ đề bài viết: Local SEO cho từ khóa "${safeKw}" tại khu vực "${safeArea}".\n\n${ADMIN_UNIT_RULE_07_2025}`;
+
+  const prompt = `Bạn là Content SEO Agent cho GoFPT.vn. Hãy viết 1 bài viết SEO tiếng Việt chuẩn Clean & Minimal Editorial.
+${scopeInstruction}
 
 Thông tin doanh nghiệp CỐ ĐỊNH (không được sai lệch):
 ${knowledgeSummary}
 Gói cước thực tế:
 - Internet Wi-Fi 6: 195.000đ/tháng (lên đến 1 Gbps)
 - Combo Internet + Ngoại Hạng Anh: 220.000đ/tháng (gần 170 kênh FPT Play & EPL)
-${lessonsBlock}
+${lessonsBlock}${fptRefsBlock}
 
 Quy tắc BẮT BUỘC:
 1. Tuân thủ 100% Google Ads: CẤM dùng "số 1", "tốt nhất", "nhanh nhất", "rẻ nhất", "duy nhất", "tuyệt đối", "trọn đời", "100% miễn phí", "giảm 99%", "hoàn hảo".
@@ -476,8 +487,11 @@ Tiêu đề bài viết ĐÃ CÓ: ${titlesSample || "chưa có"}
 ${compSample ? `Tiêu đề đối thủ tham khảo: ${compSample}` : ""}
 
 Quy tắc:
-- Tập trung nhu cầu thực theo Xã/Phường thuộc TP. Cần Thơ sau sáp nhập 07/2025 (vd: Phường Ninh Kiều, Phường Cái Khế, Phường Hưng Phú, Phường Sóc Trăng, Phường Vị Thanh, Phường Ngã Bảy, Xã Phong Điền, Xã Cờ Đỏ, Xã Thới Lai, Xã Vĩnh Thạnh...) hoặc từ khóa chuyển đổi (giá cước, quán cafe, phòng trọ, sinh viên, camera AI, Wi-Fi 6).
-- "areaName": ghi đúng tên Xã/Phường (vd: "Xã Cờ Đỏ, TP. Cần Thơ" hoặc "Phường Vị Thanh, TP. Cần Thơ"). TUYỆT ĐỐI KHÔNG dùng "Quận/Huyện".
+- Cân bằng 3 đề xuất đa dạng chủ đề (KHÔNG chỉ viết về phường/xã):
+  1) 1 từ khóa "informational" (hướng dẫn kỹ thuật, mẹo đặt modem Wi-Fi 6, cách xem Ngoại Hạng Anh trên Smart TV, app Hi FPT, lỗi mạng...).
+  2) 1 từ khóa "transactional" (so sánh gói Giga vs Sky, chọn gói cho quán cafe/phòng trọ/gamer F-Game, Camera FPT AI lưu trữ Cloud, ưu đãi trả trước...).
+  3) 1 từ khóa "local" theo Xã/Phường thuộc TP. Cần Thơ sau sáp nhập 07/2025 (vd: Phường Ninh Kiều, Phường Cái Khế, Xã Phong Điền...).
+- "areaName": với "informational" hoặc "transactional" ghi "Toàn quốc"; với "local" ghi đúng tên Xã/Phường thuộc TP. Cần Thơ (TUYỆT ĐỐI KHÔNG dùng "Quận/Huyện").
 - "targetUrl": chọn "/lap-mang-fpt", "/combo-ngoai-hang-anh", "/camera-fpt", "/bang-gia", hoặc "/tin-tuc/<slug-de-xuat>".
 - "intent": "local" | "transactional" | "informational".
 - "priority": "P0" | "P1" | "P2".
