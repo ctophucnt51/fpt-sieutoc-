@@ -276,19 +276,22 @@ export function reconcileSeoTaskQueue(extraResolvedKeys?: Set<string>): number {
     } else if (!shouldComplete && t.dedupKey.startsWith("local-seo-")) {
       const slugHint = t.dedupKey.slice("local-seo-".length);
       shouldComplete = publishedArticles.some(
-        (a) => a.slug.includes(slugHint) || `/tin-tuc/${a.slug}` === t.targetUrl
+        (a) =>
+          a.slug.includes(slugHint) ||
+          `/tin-tuc/${a.slug}` === t.targetUrl ||
+          isSimilarArticleTopic(slugHint.replace(/-/g, " "), a.title, a.slug)
       );
     } else if (!shouldComplete && t.dedupKey.startsWith("content-pillar-")) {
       const slugHint = t.dedupKey.slice("content-pillar-".length);
       shouldComplete = publishedArticles.some(
-        (a) => a.slug.includes(slugHint) || `/tin-tuc/${a.slug}` === t.targetUrl
+        (a) =>
+          a.slug.replace(/wi-fi/g, "wifi").includes(slugHint) ||
+          `/tin-tuc/${a.slug}` === t.targetUrl ||
+          isSimilarArticleTopic(slugHint.replace(/-/g, " "), a.title, a.slug)
       );
     } else if (!shouldComplete && t.dedupKey.startsWith("ai-kw-")) {
       const kw = t.dedupKey.slice("ai-kw-".length).trim().toLowerCase();
-      const kwSlug = kw.replace(/\s+/g, "-");
-      shouldComplete = publishedArticles.some(
-        (a) => a.title.toLowerCase().includes(kw) || a.slug.includes(kwSlug)
-      );
+      shouldComplete = publishedArticles.some((a) => isSimilarArticleTopic(kw, a.title, a.slug));
     } else if (!shouldComplete && t.dedupKey.startsWith("tech-audit-")) {
       const route = t.dedupKey.slice("tech-audit-".length);
       const invItem = invByRoute.get(route);

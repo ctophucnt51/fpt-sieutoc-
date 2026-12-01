@@ -41,13 +41,12 @@ function inferTagsFromUrl(url: string): string[] {
   if (lower.includes("vvip") || lower.includes("play") || lower.includes("epl")) {
     tags.push("combo", "fpt-play", "ngoai-hang-anh", "truyen-hinh");
   }
-  if (lower.includes("giga") || lower.includes("sky") || lower.includes("meta") || lower.includes("internet")) {
+  if (lower.includes("giga") || lower.includes("sky") || lower.includes("meta") || lower.includes("internet") || lower.includes("f-game") || lower.includes("fgame")) {
     tags.push("internet", "lap-mang", "cap-quang");
   }
-  if (lower.includes("hero_d") || lower.includes("hero_desktop") || lower.includes("card_desktop") || lower.includes("1920x")) {
-    tags.push("banner", "desktop");
+  if (lower.includes("f-game") || lower.includes("fgame") || lower.includes("gaming")) {
+    tags.push("game", "f-game");
   }
-  if (tags.length === 0) tags.push("fpt", "banner");
   return Array.from(new Set(tags));
 }
 
@@ -68,8 +67,21 @@ function isGoodBannerCandidate(url: string): boolean {
     "375x236",
     "-150.",
     "sprite",
+    "black-friday",
+    "sale",
+    "voucher",
+    "minigame",
+    "tuyen-dung",
+    "popup",
+    "qr",
+    "app-store",
+    "google-play",
+    "iphone",
+    "samsung",
   ];
-  return !blocked.some((b) => lower.includes(b));
+  if (blocked.some((b) => lower.includes(b))) return false;
+  // Require at least 1 explicit FPT Telecom product/service keyword in URL so off-topic promos are never cached
+  return inferTagsFromUrl(url).length > 0;
 }
 
 /**
@@ -81,10 +93,14 @@ export async function syncFptVnImagePool(forceRefresh = false): Promise<FptImage
   const store = readMemoryFile<FptImagePoolStore>(POOL_FILE, { lastSyncedAt: "", items: [] });
   const cacheAgeMs = store.lastSyncedAt ? Date.now() - new Date(store.lastSyncedAt).getTime() : Infinity;
 
-  // Use cached pool if synced within 24h and files still exist
-  if (!forceRefresh && cacheAgeMs < 24 * 60 * 60 * 1000 && store.items.length >= 4) {
-    const valid = store.items.filter((it) => fs.existsSync(path.join(SEO_IMAGES_DIR, it.filename)));
-    if (valid.length >= 4) return valid;
+  // Use cached pool if synced within 24h, files still exist, and URLs pass strict topic filter
+  if (!forceRefresh && cacheAgeMs < 24 * 60 * 60 * 1000 && store.items.length >= 2) {
+    const valid = store.items.filter(
+      (it) =>
+        isGoodBannerCandidate(it.sourceUrl || it.url) &&
+        fs.existsSync(path.join(SEO_IMAGES_DIR, it.filename))
+    );
+    if (valid.length >= 2) return valid;
   }
 
   try {
@@ -186,7 +202,7 @@ export async function pickDiverseFptVnCover(params: {
   title?: string;
   category?: string;
   usedUrls?: string[];
-}): Promise<{ url: string; source: "fpt-vn-official" | "local-curated" }> {
+}): Promise<{ url: string; source: "fpt-vn-official" | "local-curated"; alreadyUsed?: boolean }> {
   const fptPool = await syncFptVnImagePool(false);
   const usedSet = new Set((params.usedUrls || []).filter(Boolean));
   const text = `${params.keyword} ${params.title || ""} ${params.category || ""}`.toLowerCase();
@@ -210,8 +226,8 @@ export async function pickDiverseFptVnCover(params: {
     desiredTags.push("internet", "lap-mang", "cap-quang", "wifi");
   }
 
-  type Candidate = { url: string; score: number; source: "fpt-vn-official" | "local-curated" };
-  const candidates: Candidate[] = [
+  type Candidate = { url: string; score: number; matchedCount: number; source: "fpt-vn-official" | "local-curated" };
+  const allCandidates: Candidate[] = [
     ...fptPool.map((item) => ({ url: item.url, tags: item.tags, source: "fpt-vn-official" as const })),
     ...LOCAL_CURATED_POOL.map((item) => ({ url: item.url, tags: item.tags, source: "local-curated" as const })),
   ].map((c) => {
@@ -220,22 +236,26 @@ export async function pickDiverseFptVnCover(params: {
       if (c.tags.includes(tag)) matchedCount += 1;
     }
 
-    // Strongly penalize images that do NOT match any topic tag (prevents unrelated fpt.vn banners)
-    let score = matchedCount > 0 ? matchedCount * 20 : -50;
+    // Never allow an unmatched image to outrank a topic-matched image
+    let score = matchedCount * 20;
     if (matchedCount > 0 && c.source === "fpt-vn-official") {
       score += 3;
     }
     if (usedSet.has(c.url)) {
-      score -= 100;
+      score -= 15;
     }
     score += Math.random() * 2;
-    return { url: c.url, score, source: c.source };
+    return { url: c.url, score, matchedCount, source: c.source };
   });
 
-  candidates.sort((a, b) => b.score - a.score);
-  const best = candidates[0];
+  const matchedOnly = allCandidates.filter((c) => c.matchedCount > 0);
+  const poolToSort = matchedOnly.length > 0 ? matchedOnly : allCandidates;
+  poolToSort.sort((a, b) => b.score - a.score);
+  const best = poolToSort[0];
+  const finalUrl = best?.url || "/images/banners/fpt-official-banner.jpg";
   return {
-    url: best?.url || "/images/banners/fpt-official-banner.jpg",
+    url: finalUrl,
     source: best?.source || "local-curated",
+    alreadyUsed: usedSet.has(finalUrl),
   };
 }

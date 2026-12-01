@@ -320,13 +320,15 @@ export async function generateArticleCoverImage(params: {
       category: params.category,
       usedUrls: params.usedUrls,
     });
-    return {
-      success: true,
-      url: picked.url,
-      generatedBy: picked.source,
-      prompt,
-      error: lastError || undefined,
-    };
+    if (!picked.alreadyUsed) {
+      return {
+        success: true,
+        url: picked.url,
+        generatedBy: picked.source,
+        prompt,
+        error: lastError || undefined,
+      };
+    }
   } catch {
     // fall through to editorial SVG
   }

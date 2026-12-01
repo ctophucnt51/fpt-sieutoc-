@@ -82,22 +82,20 @@ export function pickThumbnail(keyword: string, category?: string): string {
   const kw = keyword.toLowerCase();
 
   // Keyword-specific matches
-  if (kw.includes("ngoại hạng") || kw.includes("epl") || kw.includes("bóng đá") || kw.includes("combo"))
+  if (kw.includes("ngoại hạng") || kw.includes("epl") || kw.includes("bóng đá") || kw.includes("truyền hình") || kw.includes("fpt play"))
     return "/images/banners/combo-epl-official.jpg";
-  if (kw.includes("camera") || kw.includes("an ninh") || kw.includes("camera ai"))
+  if (kw.includes("camera") || kw.includes("an ninh") || kw.includes("cloud"))
+    return "/images/products/camera-fpt-ai.png";
+  if (kw.includes("game") || kw.includes("f-game") || kw.includes("ping") || kw.includes("livestream"))
     return "/images/banners/fpt-award-banner.jpg";
-  if (kw.includes("wifi 6") || kw.includes("wi-fi 6") || kw.includes("modem"))
+  if (kw.includes("wifi") || kw.includes("wi-fi") || kw.includes("modem") || kw.includes("lắp mạng") || kw.includes("internet") || kw.includes("cáp quang") || kw.includes("đăng ký"))
     return "/images/banners/fpt-official-banner.jpg";
-  if (kw.includes("lắp mạng") || kw.includes("internet") || kw.includes("cáp quang") || kw.includes("đăng ký"))
-    return "/images/banners/fpt-official-banner.jpg";
-  if (kw.includes("khuyến mãi") || kw.includes("ưu đãi") || kw.includes("giảm giá"))
-    return "/images/banners/combo-vvip-official.jpg";
-  if (kw.includes("truyền hình") || kw.includes("fpt play") || kw.includes("kênh"))
+  if (kw.includes("combo") || kw.includes("vvip") || kw.includes("kênh"))
     return "/images/banners/combo-vvip-official.jpg";
 
   // Category-based fallback
-  if (category === "khuyen-mai") return "/images/banners/combo-vvip-official.jpg";
-  if (category === "tin-tuc") return "/images/banners/ngoai-hang-anh-vong-12-fpt-play.jpg";
+  if (category === "khuyen-mai") return "/images/banners/fpt-award-banner.jpg";
+  if (category === "tin-tuc") return "/images/banners/fpt-official-banner.jpg";
 
   // Generic fallback
   return "/images/banners/fpt-official-banner.jpg";
