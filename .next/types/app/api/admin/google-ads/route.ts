@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-white-cta-release.oa8gZy/src/app/api/admin/google-ads/route.ts
+// File: /private/tmp/gofpt-cpanel-release.AHLg1c/src/app/api/admin/google-ads/route.ts
 import * as entry from '../../../../../../src/app/api/admin/google-ads/route.js'
 import type { NextRequest } from 'next/server.js'
 

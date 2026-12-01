@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-white-cta-release.oa8gZy/src/app/hoi-dap/page.tsx
+// File: /private/tmp/gofpt-cpanel-release.AHLg1c/src/app/hoi-dap/page.tsx
 import * as entry from '../../../../src/app/hoi-dap/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

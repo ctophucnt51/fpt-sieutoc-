@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-white-cta-release.oa8gZy/src/app/fpt-soc-trang/page.tsx
+// File: /private/tmp/gofpt-cpanel-release.AHLg1c/src/app/fpt-soc-trang/page.tsx
 import * as entry from '../../../../src/app/fpt-soc-trang/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
