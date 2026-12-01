@@ -174,35 +174,39 @@ h1, h2, h3, h4 {
   transform: translate3d(0, 0, 0);
 }
 
-/* Shared wordmark treatment for the header and mobile menu. */
+/* Shared wordmark treatment for the header and mobile menu (GPU-composited). */
 @keyframes textShimmerSweep {
   0% {
-    background-position: 100% center;
+    transform: translate3d(-130%, 0, 0);
   }
-  62%, 100% {
-    background-position: 0% center;
+  55%, 100% {
+    transform: translate3d(130%, 0, 0);
   }
 }
 
 .animate-shimmer-orange {
-  color: rgb(var(--fpt-orange-action));
+  position: relative;
   display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  color: rgb(var(--fpt-orange-action));
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports (background-clip: text) {
-    .animate-shimmer-orange {
-      background: linear-gradient(
-        120deg,
-        rgb(var(--fpt-orange-action)) 0% 42%,
-        rgb(var(--fpt-orange)) 48% 50%,
-        rgb(var(--fpt-orange-action)) 56% 100%
-      );
-      background-size: 200% auto;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: textShimmerSweep 2.8s ease-in-out infinite;
-    }
+  .animate-shimmer-orange::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.65) 50%,
+      transparent 80%
+    );
+    transform: translate3d(-130%, 0, 0);
+    will-change: transform;
+    animation: textShimmerSweep 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 }
 
