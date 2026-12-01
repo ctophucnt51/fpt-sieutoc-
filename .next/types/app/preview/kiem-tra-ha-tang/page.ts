@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-admin-menu-release.BikH0z/src/app/preview/kiem-tra-ha-tang/page.tsx
+// File: /private/tmp/gofpt-pricing-release.iduxIh/src/app/preview/kiem-tra-ha-tang/page.tsx
 import * as entry from '../../../../../src/app/preview/kiem-tra-ha-tang/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

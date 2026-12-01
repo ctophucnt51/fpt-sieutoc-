@@ -27,63 +27,43 @@ export default function PricingComparisonMatrix() {
             </p>
           </div>
 
-          {/* Mobile Card Layout (< md): Zero horizontal scroll */}
-          <div className="grid grid-cols-1 gap-3 md:hidden">
+          <div className="space-y-2 md:hidden">
             {allPackages.map((pkg) => (
-              <div
-                key={pkg.id}
-                className={`rounded-2xl border p-4 bg-white shadow-2xs ${
-                  pkg.highlight
-                    ? "border-[#F37021] bg-gradient-to-br from-[#FFF6EF]/70 to-white"
-                    : "border-[#E4E8ED]"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
-                  <div>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="font-black text-base text-[#0F172A]">{pkg.name}</span>
-                      {pkg.badge && (
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#C2410C] text-white">
-                          {pkg.badge}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-[11px] text-slate-500 font-medium mt-0.5">
-                      {pkg.category === "combo" ? "Combo Net + TV" : "Internet Wi-Fi 6"}
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className="font-black text-sm text-[#C44D06]">{pkg.priceDisplay}</div>
-                    <div className="text-[10.5px] text-slate-500">{pkg.billingCycle}</div>
-                  </div>
+              <article key={pkg.id} className="rounded-2xl border border-slate-200 bg-white p-3.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h3 className="min-w-0 break-words text-sm font-bold text-slate-950">{pkg.name}</h3>
+                  <p className="text-right text-sm font-bold tabular-nums text-slate-950">
+                    {pkg.priceDisplay}
+                    <span className="ml-1 whitespace-nowrap text-[11px] font-medium text-slate-600">{pkg.billingCycle}</span>
+                  </p>
                 </div>
-
-                <div className="grid grid-cols-2 gap-2 py-3 text-xs">
-                  <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                    <div className="text-[10px] font-semibold text-slate-500 uppercase">Tốc độ</div>
-                    <div className="font-extrabold text-slate-900 mt-0.5">{pkg.speed}</div>
+                <dl className="mt-2.5 space-y-1.5 border-t border-slate-100 pt-2.5 text-xs leading-relaxed">
+                  <div className="grid grid-cols-[4.25rem_minmax(0,1fr)] gap-2">
+                    <dt className="text-slate-600">Tốc độ</dt>
+                    <dd className="break-words font-semibold text-slate-900">{pkg.speed}</dd>
                   </div>
-                  <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                    <div className="text-[10px] font-semibold text-slate-500 uppercase">Thiết bị</div>
-                    <div className="font-semibold text-slate-700 mt-0.5 leading-snug">
-                      {pkg.equipment.join(" • ")}
+                  {pkg.equipment.length > 0 && (
+                    <div className="grid grid-cols-[4.25rem_minmax(0,1fr)] gap-2">
+                      <dt className="text-slate-600">Thiết bị</dt>
+                      <dd className="break-words text-slate-800">{pkg.equipment.join(" · ")}</dd>
                     </div>
-                  </div>
-                </div>
-
+                  )}
+                </dl>
                 <button
+                  type="button"
                   onClick={() => openLeadModal(pkg.name)}
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-bold shadow-2xs transition-all cursor-pointer"
+                  aria-label={`Chọn gói ${pkg.name} từ bảng so sánh`}
+                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-[#9A3412] hover:bg-orange-50"
                 >
-                  <span>Chọn gói {pkg.name}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  Chọn gói
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
                 </button>
-              </div>
+              </article>
             ))}
           </div>
 
           {/* Desktop Table Layout (>= md) */}
-          <div className="hidden md:block rounded-2xl border border-[#E4E8ED] overflow-hidden shadow-2xs bg-white">
+          <div className="hidden overflow-x-auto rounded-2xl border border-[#E4E8ED] bg-white shadow-2xs md:block">
             <table className="w-full text-left border-collapse text-xs lg:text-sm">
               <thead>
                 <tr className="bg-slate-900 text-white font-bold">

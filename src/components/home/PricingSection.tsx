@@ -1,276 +1,194 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowRight, Check, ChevronDown, Gauge, Info, Router, Tv, Wifi } from "lucide-react";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
-import { PackageItem } from "@/config/siteConfig";
-import {
-  Check,
-  ArrowRight,
-  ShieldCheck,
-  ChevronDown,
-  Zap,
-  Users,
-  Cpu,
-} from "lucide-react";
+
+const FILTERS = [
+  { id: "all", label: "Tất cả" },
+  { id: "internet", label: "Internet" },
+  { id: "combo", label: "Combo TV & EPL" },
+  { id: "highspeed", label: "Tốc độ 1 Gbps" },
+] as const;
+
+type PricingFilter = (typeof FILTERS)[number]["id"];
 
 interface PricingSectionProps {
-  initialTab?: "all" | "internet" | "combo" | "highspeed";
+  initialTab?: PricingFilter;
   title?: string;
   subtitle?: string;
 }
 
 export default function PricingSection({
   initialTab = "all",
-  title = "Bảng Giá Gói Cước Internet & Combo FPT Mới Nhất",
-  subtitle = "Giá cước minh bạch đã bao gồm 10% VAT • Hỗ trợ khảo sát hạ tầng & ký hợp đồng tại nhà",
+  title = "Bảng giá gói cước Internet & Combo FPT",
+  subtitle = "Giá cước tham khảo đã gồm 10% VAT. Ưu đãi và thiết bị áp dụng theo từng gói và khu vực lắp đặt.",
 }: PricingSectionProps) {
   const siteConfig = useSiteConfig();
   const { openLeadModal } = useLeadModal();
-  const [activeTab, setActiveTab] = useState<"all" | "internet" | "combo" | "highspeed">(
-    initialTab
-  );
-  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
+  const [activeTab, setActiveTab] = useState<PricingFilter>(initialTab);
 
-  const allPackages: PackageItem[] = [
-    ...siteConfig.packages.internet,
-    ...siteConfig.packages.combo,
-  ];
-
+  const allPackages = [...siteConfig.packages.internet, ...siteConfig.packages.combo];
   const filteredPackages = allPackages.filter((pkg) => {
     if (activeTab === "all") return true;
     if (activeTab === "highspeed") {
-      return (
-        pkg.speed.toLowerCase().includes("1 gbps") ||
-        pkg.speed.toLowerCase().includes("1000") ||
-        pkg.id.includes("game") ||
-        pkg.name.toLowerCase().includes("meta") ||
-        pkg.name.toLowerCase().includes("sky")
-      );
+      const speed = pkg.speed.toLowerCase();
+      const name = pkg.name.toLowerCase();
+      return speed.includes("1 gbps") || speed.includes("1000") ||
+        pkg.id.includes("game") || name.includes("meta") || name.includes("sky");
     }
     return pkg.category === activeTab;
   });
 
-  const handleSelectPackage = (pkgName: string) => {
-    openLeadModal(pkgName);
-  };
-
-  const toggleExpand = (id: string) => {
-    setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const getStartingPrice = (priceStr: string) => {
-    if (priceStr.includes(" - ")) {
-      return priceStr.split(" - ")[0];
-    }
-    return priceStr;
-  };
-
   return (
-    <section id="bang-gia" className="py-8 sm:py-12 lg:py-16 bg-[#F4F6FB] relative overflow-x-hidden">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header + Filter Segment Tabs */}
-        <div className="text-left sm:text-center max-w-3xl mx-auto mb-5 sm:mb-9">
-          <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white text-[#9A3412] border border-[#E4E8ED] font-bold text-[11px] sm:text-xs uppercase tracking-wider mb-2 shadow-2xs">
-            <img
-              src="/images/icons/svg/bang-gia.svg"
-              alt="Bảng Giá"
-              width={16}
-              height={16}
-              loading="lazy"
-              decoding="async"
-              className="w-3.5 h-3.5 sm:w-4 sm:h-4 object-contain shrink-0"
-            />
-            <span>Bảng Giá Minh Bạch &bull; Chính Hãng FPT</span>
-          </span>
-          <h2 className="text-[21px] sm:text-3xl lg:text-4xl font-black text-[#0F172A] tracking-tight leading-snug sm:leading-tight">
+    <section id="bang-gia" className="scroll-mt-20 bg-slate-50 py-9 sm:py-14 lg:scroll-mt-28">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="mb-6 max-w-3xl sm:mx-auto sm:mb-9 sm:text-center">
+          <h2 className="text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl">
             {title}
           </h2>
-          <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#475569] font-medium leading-relaxed">
-            {subtitle}
-          </p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{subtitle}</p>
 
-          {/* Responsive Filter Pills (2x2 grid on mobile, inline pill bar on desktop - zero horizontal scroll) */}
-          <div className="mt-4 sm:mt-7 grid grid-cols-2 sm:inline-flex p-1.5 rounded-2xl sm:rounded-full bg-white border border-[#E4E8ED] shadow-xs w-full sm:w-auto sm:mx-auto gap-1.5 sm:gap-1">
-            {[
-              { id: "all", label: "Tất Cả" },
-              { id: "internet", label: "Chỉ Internet" },
-              { id: "combo", label: "Combo TV & EPL" },
-              { id: "highspeed", label: "Tốc Độ 1 Gbps" },
-            ].map((tab) => {
-              const isActive = activeTab === tab.id;
+          <div role="group" aria-label="Lọc gói cước" className="mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 sm:mt-6 sm:inline-grid sm:grid-cols-4">
+            {FILTERS.map(({ id, label }) => {
+              const isActive = id === activeTab;
               return (
                 <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`py-2 px-3 sm:px-5 rounded-xl sm:rounded-full text-xs sm:text-[13px] font-bold transition-all text-center whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? "bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white shadow-[0_2px_10px_rgba(243,112,33,0.3)]"
-                      : "text-[#475569] hover:text-[#0F172A] hover:bg-slate-50"
-                  }`}
+                  key={id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveTab(id)}
+                  className={`min-h-11 rounded-xl px-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${isActive
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
                 >
-                  {tab.label}
+                  {label}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Packages Grid - Tối ưu cả PC (3 cột thẳng hàng) và Mobile (gọn gàng, dễ quét mắt) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 items-stretch">
-          {filteredPackages.map((pkg) => {
-            const startingPrice = getStartingPrice(pkg.priceDisplay);
-            const hasRange = pkg.priceDisplay.includes(" - ");
-            const isExpanded = Boolean(expandedCards[pkg.id]);
+        {filteredPackages.length === 0 ? (
+          <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
+            Chưa có gói cước trong nhóm này.
+          </p>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+            {filteredPackages.map((pkg) => {
+              const [startingPrice, ...otherPrices] = pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/);
+              const hasPriceRange = otherPrices.length > 0;
+              const isCombo = pkg.category === "combo";
+              const CategoryIcon = isCombo ? Tv : Wifi;
+              const coreFeatures = pkg.features.slice(0, 2);
+              const remainingFeatures = pkg.features.slice(2);
 
-            return (
-              <div
-                key={pkg.id}
-                className={`min-w-0 w-full rounded-2xl sm:rounded-3xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden ${
-                  pkg.highlight
-                    ? "bg-white border-2 border-[#F37021] shadow-[0_12px_36px_rgba(243,112,33,0.14)]"
-                    : "bg-white border border-[#E4E8ED] shadow-2xs hover:border-[#F37021]/70 hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] lg:hover:-translate-y-1"
-                }`}
-              >
-                {/* Top Card Header (Nền nổi bật nhẹ, hiển thị Tên gói + Tốc độ + Giá rõ ràng trong 1 giây) */}
-                <div
-                  className={`p-4 sm:p-6 pb-4 border-b border-slate-100 ${
-                    pkg.highlight
-                      ? "bg-gradient-to-br from-[#FFF6EF] via-white to-white"
-                      : "bg-gradient-to-br from-[#F8FAFC] via-white to-white"
-                  }`}
+              return (
+                <article
+                  key={pkg.id}
+                  className={`flex min-w-0 flex-col rounded-[22px] border bg-white shadow-sm ${pkg.highlight ? "border-orange-300" : "border-slate-200"}`}
                 >
-                  <h3 className="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight leading-snug break-words">
-                    {pkg.name}
-                  </h3>
+                  <div className={`rounded-t-[21px] border-b border-slate-200/80 px-4 py-4 sm:px-5 ${isCombo ? "bg-[#FFF5ED]" : "bg-[#F0F6FE]"}`}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className={`grid size-10 shrink-0 place-items-center rounded-xl border bg-white ${isCombo ? "border-orange-200 text-[#9A3412]" : "border-blue-200 text-blue-800"}`}>
+                          <CategoryIcon aria-hidden="true" className="size-[18px]" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold text-slate-600">{isCombo ? "Internet + FPT Play" : "Internet Wi-Fi 6"}</p>
+                          <h3 className="break-words text-xl font-bold leading-tight tracking-tight text-slate-950">{pkg.name}</h3>
+                        </div>
+                      </div>
+                      {pkg.highlight && (
+                        <span className="shrink-0 rounded-full bg-[#FFEDD5] px-2 py-1 text-[10px] font-bold text-[#9A3412]">Nổi bật</span>
+                      )}
+                    </div>
 
-                  {/* Row 3: Big Price + VAT pill */}
-                  <div className="mt-3.5 flex flex-wrap items-baseline justify-between gap-2">
-                    <div className="flex items-baseline gap-1 min-w-0">
-                      <span className="text-2xl sm:text-3xl font-black text-[#9A3412] tracking-tight leading-none">
+                    <div className="mt-4 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1">
+                      {hasPriceRange && <span className="text-sm font-medium text-slate-600">Từ</span>}
+                      <span className="min-w-0 break-words text-[clamp(1.65rem,7vw,2.25rem)] font-bold leading-none tracking-tight tabular-nums text-slate-950">
                         {startingPrice}
                       </span>
-                      <span className="text-xs text-[#475569] font-semibold">
-                        {pkg.billingCycle}
-                      </span>
+                      <span className="whitespace-nowrap text-xs font-medium text-slate-600">{pkg.billingCycle}</span>
                     </div>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                      {hasPriceRange ? <><span className="font-semibold">{pkg.priceDisplay}{pkg.billingCycle}</span> tùy khu vực · </> : null}
                       Đã gồm VAT
-                    </span>
-                  </div>
-
-                  <div className="mt-2 flex items-center gap-1.5 text-sm font-bold text-[#0F172A]">
-                    <Zap className="w-4 h-4 text-[#B43E00] shrink-0" />
-                    <span>{pkg.speed}</span>
-                  </div>
-
-                  {hasRange && (
-                    <p className="text-[11px] text-[#475569] mt-1">
-                      Giá tham khảo {pkg.priceDisplay} tùy khu vực
                     </p>
-                  )}
-                </div>
+                  </div>
 
-                {/* Card Body (Scannable & Compact on Mobile) */}
-                <div className="p-4 sm:p-6 pt-4 flex-1 flex flex-col justify-between gap-4">
-                  <div className="space-y-3.5">
-                    {/* Compact Target Audience Tag */}
-                    <div className="flex items-start gap-2 text-xs text-[#334155] bg-[#F8FAFC] px-3 py-2 rounded-xl border border-slate-200/70">
-                      <Users className="w-3.5 h-3.5 text-[#F37021] shrink-0 mt-0.5" />
-                      <span className="leading-snug">
-                        <strong className="text-[#0F172A]">Phù hợp:</strong> {pkg.idealFor}
-                      </span>
-                    </div>
-
-                    {/* Top 3 Core Features (Always visible), extras collapsible on mobile */}
-                    <ul className="space-y-2 text-xs sm:text-[13px] text-[#2F364A]">
-                      {pkg.features.slice(0, 3).map((feat, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                            <Check className="w-3 h-3 stroke-[2.5]" />
-                          </span>
-                          <span className="leading-snug">{feat}</span>
-                        </li>
-                      ))}
-
-                      {pkg.features.slice(3).map((feat, idx) => (
-                        <li
-                          key={`extra-${idx}`}
-                          className={`${isExpanded ? "flex" : "hidden md:flex"} items-start gap-2`}
-                        >
-                          <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-                            <Check className="w-3 h-3 stroke-[2.5]" />
-                          </span>
-                          <span className="leading-snug">{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    {/* Equipment Compact Chips (Always visible on Desktop, collapsible on Mobile) */}
-                    <div className={`${isExpanded ? "block" : "hidden md:block"} pt-2 border-t border-slate-100`}>
-                      <span className="text-[11px] font-bold text-[#0F172A] flex items-center gap-1.5 mb-2">
-                        <Cpu className="w-3.5 h-3.5 text-[#F37021]" />
-                        <span>Thiết bị kèm theo:</span>
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {pkg.equipment.map((eq, i) => (
-                          <span
-                            key={i}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF4ED]/70 border border-orange-200/70 text-[11px] font-semibold text-[#9A3412]"
-                          >
-                            <ShieldCheck className="w-3 h-3 text-[#F37021] shrink-0" />
-                            <span>{eq}</span>
-                          </span>
-                        ))}
+                  <div className="flex flex-1 flex-col gap-3.5 p-4 sm:p-5">
+                    <dl className="rounded-xl bg-slate-50 px-3 py-2.5 text-xs">
+                      <div className="flex items-center gap-2">
+                        <Gauge aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
+                        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                          <dt className="text-slate-600">Tốc độ</dt>
+                          <dd className="min-w-0 break-words font-bold text-slate-900">{pkg.speed}</dd>
+                        </div>
                       </div>
-                    </div>
+                    </dl>
 
-                    {/* Mobile Expand/Collapse Toggle */}
+                    {coreFeatures.length > 0 && (
+                      <ul className="space-y-2 text-sm leading-snug text-slate-700">
+                        {coreFeatures.map((feature, index) => (
+                          <li key={index} className="flex items-start gap-2">
+                            <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+                            <span className="min-w-0 break-words">{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => toggleExpand(pkg.id)}
-                      className="md:hidden w-full py-1 text-[11px] font-bold text-[#475569] hover:text-[#F37021] flex items-center justify-center gap-1 cursor-pointer"
+                      onClick={() => openLeadModal(pkg.name)}
+                      className={`mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${pkg.highlight
+                        ? "bg-[#C2410C] text-white hover:bg-[#9A3412]"
+                        : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900 hover:bg-slate-50"}`}
                     >
-                      <span>{isExpanded ? "Thu gọn chi tiết" : "Xem thiết bị & chi tiết"}</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform ${
-                          isExpanded ? "rotate-180" : ""
-                        }`}
-                      />
+                      <span>Chọn gói {pkg.name}</span>
+                      <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                     </button>
-                  </div>
 
-                  {/* Card Footer CTA */}
-                  <div className="pt-2 mt-auto">
-                    <button
-                      onClick={() => handleSelectPackage(pkg.name)}
-                      className={`w-full py-3 px-5 rounded-full font-extrabold text-xs sm:text-sm tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer group active:scale-[0.98] ${
-                        pkg.highlight
-                          ? "bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] text-white shadow-[0_6px_18px_rgba(243,112,33,0.32)]"
-                          : "bg-slate-900 hover:bg-[#F37021] text-white shadow-2xs"
-                      }`}
-                    >
-                      <span>Đăng Ký Gói Này</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
-                    </button>
+                    {(pkg.idealFor || remainingFeatures.length > 0 || pkg.equipment.length > 0) && (
+                      <details className="group -mt-1 border-t border-slate-100">
+                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-md py-2 text-xs font-semibold text-slate-700 hover:text-fpt-dark [&::-webkit-details-marker]:hidden">
+                          <span>Quyền lợi &amp; thiết bị</span>
+                          <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+                        </summary>
+                        <div className="space-y-2.5 pb-1 text-xs leading-relaxed text-slate-600">
+                          {pkg.idealFor && (
+                            <p><strong className="text-slate-900">Phù hợp:</strong> {pkg.idealFor}</p>
+                          )}
+                          {remainingFeatures.length > 0 && (
+                            <ul className="list-disc space-y-1 pl-4">
+                              {remainingFeatures.map((feature, index) => <li key={index}>{feature}</li>)}
+                            </ul>
+                          )}
+                          {pkg.equipment.length > 0 && (
+                            <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-2.5">
+                              <Router aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-600" />
+                              <div className="min-w-0">
+                                <p className="font-semibold text-slate-900">Thiết bị kèm theo</p>
+                                <ul>{pkg.equipment.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </details>
+                    )}
                   </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Pricing Transparency Note */}
-        <div className="mt-8 sm:mt-10 p-4 sm:p-5 rounded-2xl bg-white border border-[#E4E8ED] shadow-2xs text-center max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3">
-          <div className="flex items-center gap-1.5 shrink-0">
-            <img src="/images/icons/svg/modem.svg" alt="Modem" width={22} height={22} loading="lazy" decoding="async" className="w-[22px] h-[22px] object-contain" />
-            <img src="/images/icons/svg/camera-ai.svg" alt="Camera" width={22} height={22} loading="lazy" decoding="async" className="w-[22px] h-[22px] object-contain" />
-            <img src="/images/icons/svg/lap-dat.svg" alt="Lắp đặt" width={22} height={22} loading="lazy" decoding="async" className="w-[22px] h-[22px] object-contain" />
+                </article>
+              );
+            })}
           </div>
-          <p className="text-xs sm:text-sm text-[#475569] leading-relaxed font-normal text-center sm:text-left">
-            <strong className="text-[#0F172A] font-bold">Chính sách minh bạch:</strong> Bảng giá tham khảo đã bao gồm 10% VAT. Chính sách trang bị Modem Wi-Fi 6, tặng Camera FPT AI và tháng cước ưu đãi áp dụng theo điều kiện từng gói cước, hình thức trả trước và khu vực lắp đặt.
-          </p>
-        </div>
+        )}
+
+        <p className="mx-auto mt-5 flex max-w-3xl items-start gap-2 text-xs leading-relaxed text-slate-600 sm:mt-7">
+          <Info aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
+          <span>Giá và chính sách trang bị thiết bị áp dụng theo gói cước, hình thức trả trước và khu vực lắp đặt.</span>
+        </p>
       </div>
     </section>
   );

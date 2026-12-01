@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-admin-menu-release.BikH0z/src/app/bang-gia/page.tsx
+// File: /private/tmp/gofpt-pricing-release.iduxIh/src/app/bang-gia/page.tsx
 import * as entry from '../../../../src/app/bang-gia/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

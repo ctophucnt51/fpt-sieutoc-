@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-admin-menu-release.BikH0z/src/app/dieu-khoan/page.tsx
+// File: /private/tmp/gofpt-pricing-release.iduxIh/src/app/dieu-khoan/page.tsx
 import * as entry from '../../../../src/app/dieu-khoan/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
