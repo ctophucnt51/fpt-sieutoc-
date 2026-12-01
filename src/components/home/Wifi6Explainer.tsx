@@ -198,7 +198,7 @@ export default function Wifi6Explainer() {
                     className="w-[26px] h-[26px] object-contain shrink-0"
                   />
                 </div>
-                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Bảo Hành Thiết Bị Trọn Đời</h3>
+                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Bảo Hành Thiết Bị Chính Hãng</h3>
                 <p className="text-xs text-slate-600 leading-relaxed font-normal">
                   Trang bị miễn phí modem Wi-Fi 6 và đổi mới ngay khi phát sinh lỗi kỹ thuật.
                 </p>
