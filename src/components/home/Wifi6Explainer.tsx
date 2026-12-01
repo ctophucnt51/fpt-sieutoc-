@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Router } from "lucide-react";
 
 export default function Wifi6Explainer() {
@@ -207,14 +208,13 @@ export default function Wifi6Explainer() {
             <article id="thiet-bi-fpt" className="scroll-mt-20 overflow-hidden rounded-[22px] border border-slate-200 bg-white lg:scroll-mt-28">
               <div className="grid min-w-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 <div className="grid min-h-36 place-items-center border-b border-fpt-border/50 bg-fpt-light px-4 py-3 sm:min-h-full sm:border-b-0 sm:border-r">
-                  <img
+                  <Image
                     src="/images/products/modem-fpt-wifi6-real.png"
                     alt="Modem Wi-Fi 6 FPT"
                     width={399}
                     height={408}
-                    className="h-32 w-full max-w-[220px] object-contain sm:h-36"
-                    loading="lazy"
-                    decoding="async"
+                    sizes="(max-width: 640px) 160px, 180px"
+                    className="h-32 w-auto max-w-[220px] object-contain sm:h-36"
                   />
                 </div>
                 <div className="flex min-w-0 flex-col justify-center gap-2.5 p-4 sm:p-5">

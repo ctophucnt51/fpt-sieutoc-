@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
 import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
@@ -41,14 +42,14 @@ export default function HeroSection({
     <section className="relative bg-gradient-to-br from-[#F8FAFC] via-white to-fpt-light pt-3.5 pb-6 sm:pt-7 sm:pb-11 border-b border-[#E4E8ED] overflow-hidden max-w-full">
       {/* Subtle Nationwide Fiber Optic Infrastructure Map Backdrop (Desktop) */}
       <div className="hidden lg:block absolute right-[38%] top-1/2 -translate-y-1/2 w-[540px] h-[540px] pointer-events-none select-none opacity-[0.12]">
-        <img
+        <Image
           src="/images/banners/vietnam-network-map.png"
           alt=""
           aria-hidden="true"
-          loading="lazy"
-          decoding="async"
+          priority
           width={540}
           height={540}
+          sizes="540px"
           className="w-full h-full object-contain"
         />
       </div>

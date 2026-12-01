@@ -494,12 +494,30 @@ export default function CoverageCheckForm({
                   <fieldset>
                     <legend className="mb-1.5 text-sm font-semibold text-fpt-navy">Gói quan tâm</legend>
                     <div className="grid gap-1.5">
-                      {GENERAL_SERVICE_OPTIONS.map(({ id: optionId, label }) => (
-                        <label key={optionId} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-fpt-border has-[:checked]:border-fpt-action has-[:checked]:bg-fpt-light has-[:checked]:font-semibold has-[:checked]:text-fpt-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-fpt-action">
-                          <input type="radio" name={`${uid}-package`} value={optionId} checked={chosenPkgKey === optionId} onChange={() => setChosenPkgKey(optionId)} className="size-4 shrink-0 accent-fpt-action focus-visible:outline-none" />
-                          <span>{label}</span>
-                        </label>
-                      ))}
+                      {GENERAL_SERVICE_OPTIONS.map(({ id: optionId, label }) => {
+                        const isChecked = chosenPkgKey === optionId;
+                        return (
+                          <label key={optionId} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-fpt-border has-[:checked]:border-fpt-action has-[:checked]:bg-fpt-light has-[:checked]:font-semibold has-[:checked]:text-fpt-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-fpt-action">
+                            <input
+                              type="radio"
+                              name={`${uid}-package`}
+                              value={optionId}
+                              checked={isChecked}
+                              onChange={() => setChosenPkgKey(optionId)}
+                              className="sr-only"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className={`grid size-4 shrink-0 place-items-center rounded-full border transition-colors ${
+                                isChecked ? "border-fpt-action bg-white" : "border-slate-400 bg-white"
+                              }`}
+                            >
+                              {isChecked && <span className="size-2 rounded-full bg-fpt-action" />}
+                            </span>
+                            <span>{label}</span>
+                          </label>
+                        );
+                      })}
                     </div>
                   </fieldset>
                 )}

@@ -30,7 +30,7 @@ export default function Footer() {
                   height={36}
                   loading="lazy"
                   decoding="async"
-                  className="h-7 w-auto max-w-[110px] object-contain"
+                  className="h-7 w-[85px] object-contain"
                 />
               </div>
               <div>

@@ -8,7 +8,7 @@ import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
 import { Home, Tag, Send, MessageCircle, PhoneCall } from "lucide-react";
 
-const itemClass = "flex min-h-[52px] min-w-0 select-none flex-col items-center justify-center gap-1 rounded-[14px] px-0.5 text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-offset-0";
+const itemClass = "flex min-h-[52px] min-w-0 select-none flex-col items-center justify-center gap-1 rounded-[14px] px-1 text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-offset-0";
 const activeItemClass = "bg-fpt-light text-fpt-dark";
 const inactiveItemClass = "text-slate-700 hover:bg-slate-100 active:bg-slate-200";
 
@@ -51,7 +51,7 @@ export default function StickyMobileBar() {
       aria-label="Thanh điều hướng di động"
       className="sticky bottom-0 z-40 mx-auto w-[calc(100%-1rem)] max-w-lg shrink-0 rounded-[21px] border border-slate-200 bg-white p-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_6px_24px_rgba(15,23,42,0.14)] md:hidden"
     >
-      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,1.25fr)_repeat(2,minmax(0,1fr))] items-stretch gap-0.5">
+      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,1.25fr)_repeat(2,minmax(0,1fr))] items-stretch gap-1.5">
         <Link
           href="/"
           aria-current={isHomeActive ? "page" : undefined}
