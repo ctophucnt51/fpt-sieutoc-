@@ -165,10 +165,10 @@ export default function Header() {
                 height={26}
                 loading="eager"
                 decoding="async"
-                className="h-6.5 w-auto object-contain shrink-0"
+                className="h-[26px] w-auto object-contain shrink-0"
               />
               <div className="h-4 w-px bg-slate-200 shrink-0" />
-              <span className="font-black text-[13.5px] tracking-tight text-[#0F172A] whitespace-nowrap leading-none translate-y-[1px]">
+              <span className="inline-flex items-center gap-1 font-black text-[13.5px] tracking-tight text-[#0F172A] whitespace-nowrap leading-none">
                 FPT <span className="animate-shimmer-orange">Siêu Tốc</span>
               </span>
             </Link>
@@ -203,8 +203,8 @@ export default function Header() {
               className="h-8 xl:h-9 w-auto object-contain transition-transform group-hover:scale-102"
             />
             <div className="h-6 w-px bg-[#E4E8ED]" />
-            <div className="flex flex-col justify-center translate-y-[1px]">
-              <span className="font-black text-base xl:text-[17px] text-[#20283D] tracking-tight whitespace-nowrap leading-none">
+            <div className="flex flex-col justify-center">
+              <span className="inline-flex items-center gap-1 font-black text-base xl:text-[17px] text-[#20283D] tracking-tight whitespace-nowrap leading-none">
                 FPT <span className="animate-shimmer-orange">Siêu Tốc</span>
               </span>
               <span className="text-[10px] xl:text-[10.5px] text-fpt-dark font-bold leading-none mt-1 whitespace-nowrap">
@@ -310,7 +310,7 @@ export default function Header() {
               ref={menuClose}
               type="button"
               onClick={closeMobileMenu}
-              className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:bg-slate-700 focus-visible:text-white focus-visible:outline-none"
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-fpt-action focus-visible:outline-none"
               aria-label="Đóng menu"
             >
               <X aria-hidden="true" className="size-5" />

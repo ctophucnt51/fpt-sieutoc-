@@ -402,7 +402,7 @@ export default function CoverageCheckForm({
             type="button"
             onClick={onClose}
             autoFocus
-            className="absolute right-3 top-3 grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:bg-slate-700 focus-visible:text-white focus-visible:outline-none"
+            className="absolute right-3 top-3 grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-fpt-action focus-visible:outline-none"
             aria-label="Đóng cửa sổ"
           >
             <X aria-hidden="true" className="size-5" />

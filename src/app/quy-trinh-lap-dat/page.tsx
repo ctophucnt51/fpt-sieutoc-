@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import HeroSection from "@/components/home/HeroSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
@@ -81,11 +82,12 @@ export default function QuyTrinhLapDatPage() {
 
             <div className="lg:col-span-6 flex justify-center">
               <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E4E8ED] shadow-sm w-full max-w-md text-center">
-                <img
+                <Image
                   src="/images/banners/vietnam-network-map.png"
                   alt="Bản đồ phủ sóng hạ tầng cáp quang FPT Telecom toàn quốc"
                   width={420}
                   height={420}
+                  sizes="(max-width: 640px) 320px, 420px"
                   className="w-full h-auto max-h-[340px] object-contain mx-auto"
                 />
                 <p className="text-xs font-bold text-[#0F172A] mt-4">

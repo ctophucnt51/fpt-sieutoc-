@@ -188,7 +188,7 @@ h1, h2, h3, h4 {
   position: relative;
   display: inline-block;
   overflow: hidden;
-  vertical-align: bottom;
+  vertical-align: baseline;
   color: rgb(var(--fpt-orange-action));
 }
 
