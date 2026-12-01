@@ -30,9 +30,9 @@ export default function ProvinceLandingView({
             Wi-Fi 6 Siêu Tốc &amp; Combo Ngoại Hạng Anh
           </>
         }
-        subheadline={`Tổng đài tiếp nhận đăng ký lắp mạng Internet FPT tại ${provinceName}: tốc độ đến 1 Gbps, trang bị Modem Wi-Fi 6 chuẩn mới, cước từ 180.000đ/tháng (đã gồm VAT), ưu đãi tặng Camera AI khi đăng ký gói Combo phù hợp.`}
+        subheadline={`Tổng đài tiếp nhận đăng ký lắp mạng Internet FPT tại ${provinceName}: tốc độ đến 1 Gbps, trang bị Modem Wi-Fi 6 chuẩn mới, cước từ 195.000đ/tháng (đã gồm VAT), ưu đãi Camera AI và Combo Ngoại Hạng Anh.`}
         showPriorityCards={true}
-        defaultPackage="Combo GIGA"
+        defaultPackage="SKY"
         formHeadline={`ĐĂNG KÝ FPT ${shortName.toUpperCase()}`}
         campaignContext={campaignContext}
       />
