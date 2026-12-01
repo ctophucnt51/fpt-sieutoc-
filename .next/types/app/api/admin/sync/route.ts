@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-public-release.vIKYYL/src/app/api/admin/sync/route.ts
+// File: /private/tmp/gofpt-admin-menu-release.BikH0z/src/app/api/admin/sync/route.ts
 import * as entry from '../../../../../../src/app/api/admin/sync/route.js'
 import type { NextRequest } from 'next/server.js'
 

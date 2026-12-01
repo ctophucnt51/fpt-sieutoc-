@@ -310,7 +310,7 @@ export default function Header() {
               ref={menuClose}
               type="button"
               onClick={closeMobileMenu}
-              className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200"
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:bg-slate-700 focus-visible:text-white focus-visible:outline-none"
               aria-label="Đóng menu"
             >
               <X aria-hidden="true" className="size-5" />

@@ -26,7 +26,6 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  RotateCcw,
   GitBranch,
   ChevronRight,
   TrendingUp,
@@ -539,17 +538,6 @@ export default function AdminPage() {
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin text-[#F37021]" : ""}`} />
           <span>{isSyncing ? "Đang đồng bộ..." : "Đồng Bộ GitHub"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleRollbackCommit("HEAD~1")}
-          disabled={isRollingBack || isSyncing}
-          className="w-full min-h-10 whitespace-nowrap px-3 rounded-lg bg-amber-50/90 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
-          title="Phục hồi mã nguồn về phiên bản ngay trước đó (giữ nguyên dữ liệu Lead & Cài đặt)"
-        >
-          <RotateCcw className={`w-3.5 h-3.5 ${isRollingBack ? "animate-spin" : ""}`} />
-          <span>{isRollingBack ? "Đang phục hồi..." : "Quay Về Bản Trước"}</span>
         </button>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
