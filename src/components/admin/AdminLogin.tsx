@@ -49,15 +49,15 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center p-4 sm:p-6 font-sans">
-      <div className="w-full max-w-sm bg-white rounded-2xl border border-[#E4E8ED] shadow-sm p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200">
+    <div className="min-h-dvh bg-slate-900 flex items-center justify-center p-4 sm:p-6 font-sans">
+      <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200">
         {/* Brand & Title */}
         <div className="text-center mb-6">
           <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-200 text-fpt-orange flex items-center justify-center mx-auto mb-3">
             <Lock className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-bold text-[#20283D] tracking-tight">
-            Quản Trị Hệ Thống
+            Quản trị GoFPT
           </h2>
           <p className="text-xs text-[#657384] mt-1">
             Nhập mã PIN để truy cập bảng điều khiển
@@ -75,10 +75,11 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#20283D] mb-1.5">
-              Mã PIN Bảo Mật
+            <label htmlFor="admin-pin" className="block text-xs font-semibold text-[#20283D] mb-1.5">
+              Mã PIN
             </label>
             <input
+              id="admin-pin"
               type="password"
               inputMode="numeric"
               value={pin}
@@ -98,11 +99,11 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
             {isLoading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Đang Xác Thực...</span>
+                <span>Đang xác thực…</span>
               </>
             ) : (
               <>
-                <span>Vào Bảng Điều Khiển</span>
+                <span>Đăng nhập</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

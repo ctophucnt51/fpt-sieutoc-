@@ -289,7 +289,7 @@ export default function GoogleAdsManagement({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="font-black text-base text-slate-900">
-                Trung Tâm Chuyển Đổi Google Ads
+                Đo lường chuyển đổi
               </h3>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
                 GTM-N4VB2HJ6 Đã Nhúng
@@ -318,7 +318,7 @@ export default function GoogleAdsManagement({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
           >
             {isTesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5 text-amber-400" />}
-            <span>Bắn Chuyển Đổi Thử</span>
+            <span>Thử chuyển đổi</span>
           </button>
           <button
             type="button"
@@ -326,19 +326,19 @@ export default function GoogleAdsManagement({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Xuất CSV GCLID</span>
+            <span>Xuất GCLID</span>
           </button>
         </div>
       </div>
 
       {/* 2. 4 Main Google Ads KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Lead Từ Google Ads
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
+        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+          <div className="mb-2 flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+              Lead từ Ads
             </span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-blue-50 text-blue-600 flex items-center justify-center">
               <Target className="w-4 h-4" />
             </div>
           </div>
@@ -350,12 +350,12 @@ export default function GoogleAdsManagement({
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Tín Hiệu Đã Bắn
+        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+          <div className="mb-2 flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+              Chuyển đổi
             </span>
-            <div className="w-8 h-8 rounded-xl bg-orange-50 text-[#F37021] flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-orange-50 text-[#F37021] flex items-center justify-center">
               <MousePointerClick className="w-4 h-4" />
             </div>
           </div>
@@ -367,12 +367,12 @@ export default function GoogleAdsManagement({
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
-              Đơn Chốt Google Ads
+        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 shadow-2xs">
+          <div className="mb-2 flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-emerald-700 whitespace-nowrap">
+              Đơn đã chốt
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-emerald-100 text-emerald-600 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
@@ -384,12 +384,12 @@ export default function GoogleAdsManagement({
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Giá Trị / Chuyển Đổi
+        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+          <div className="mb-2 flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+              Giá trị / lượt
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-purple-50 text-purple-600 flex items-center justify-center">
               <Activity className="w-4 h-4" />
             </div>
           </div>
@@ -403,17 +403,18 @@ export default function GoogleAdsManagement({
       </div>
 
       {/* 3. Sub-navigation Tabs */}
-      <div className="inline-flex p-1 rounded-2xl bg-white border border-slate-200 shadow-2xs gap-1">
+      <div className="flex w-fit max-w-full gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white p-1">
         {[
-          { id: "analytics", label: `Phân Tích & Lead Ads (${googleLeads.length})` },
-          { id: "logs", label: `Nhật Ký Bắn Tín Hiệu (${events.length})` },
-          { id: "settings", label: "Cấu Hình Mã Google Ads" },
+          { id: "analytics", label: `Phân tích (${googleLeads.length})` },
+          { id: "logs", label: `Nhật ký (${events.length})` },
+          { id: "settings", label: "Cấu hình" },
         ].map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setSubView(tab.id as any)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            aria-pressed={subView === tab.id}
+            className={`min-h-10 shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               subView === tab.id
                 ? "bg-[#F37021] text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
@@ -438,8 +439,8 @@ export default function GoogleAdsManagement({
                 Chưa có đơn Lead nào ghi nhận <code>gclid</code> hoặc <code>utm_source=google</code>. Khi khách bấm từ quảng cáo Google Ads vào web và đăng ký, dữ liệu chiến dịch &amp; từ khóa sẽ hiển thị tại đây.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+              <div role="region" aria-label="Từ khóa quảng cáo" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+                <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                       <th className="py-2.5 pr-4">Chiến dịch (Campaign)</th>
@@ -493,8 +494,8 @@ export default function GoogleAdsManagement({
                 Chưa có khách hàng nào đến từ Google Ads.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+              <div role="region" aria-label="Chiến dịch quảng cáo" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+                <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                       <th className="py-2.5 pr-3">Thời gian</th>
@@ -589,8 +590,8 @@ export default function GoogleAdsManagement({
               Chưa có sự kiện chuyển đổi nào được ghi nhận. Bạn có thể bấm nút <strong>&ldquo;Bắn Chuyển Đổi Thử&rdquo;</strong> ở góc trên để kiểm tra ngay.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            <div role="region" aria-label="Nhật ký chuyển đổi" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+              <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                     <th className="py-2.5 pr-3">Thời gian</th>

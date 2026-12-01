@@ -365,8 +365,8 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         )}
 
         {activeModule === "inventory" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div role="region" aria-label="Trang đang theo dõi" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left border-collapse">
                 <thead>
                 <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                   <th className="py-2 pr-3">Route</th>
@@ -464,8 +464,8 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
               </button>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
+            <div role="region" aria-label="Danh sách từ khóa" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+              <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                     <th className="py-2 pr-3">Từ khóa</th>
@@ -874,8 +874,8 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         )}
 
         {activeModule === "performance" && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
+          <div role="region" aria-label="Nhật ký SEO" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                   <th className="py-2 pr-3">Ngày</th>

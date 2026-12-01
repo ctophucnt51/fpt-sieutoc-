@@ -108,10 +108,10 @@ export default function PricingConfigEditor({
     <div className="space-y-6">
       {/* Category Tabs & Save Header */}
       <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 max-w-md w-full sm:w-auto">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 max-w-md w-full sm:w-auto">
           <button
             onClick={() => setActiveCategory("internet")}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all min-h-[40px] ${
+            className={`flex-1 whitespace-nowrap py-2 px-2 sm:px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all min-h-[40px] ${
               activeCategory === "internet"
                 ? "bg-white text-fpt-orange shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
@@ -122,42 +122,42 @@ export default function PricingConfigEditor({
           </button>
           <button
             onClick={() => setActiveCategory("combo")}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all min-h-[40px] ${
+            className={`flex-1 whitespace-nowrap py-2 px-2 sm:px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all min-h-[40px] ${
               activeCategory === "combo"
                 ? "bg-white text-fpt-orange shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Tv className="w-3.5 h-3.5" />
-            <span>Combo Ngoại Hạng Anh</span>
+            <span>Combo EPL</span>
           </button>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={handleAddPackage}
-            className="flex-1 sm:flex-none py-2.5 px-3.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[44px]"
+            className="flex-1 sm:flex-none whitespace-nowrap py-2.5 px-3 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[44px]"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Thêm Gói Cước</span>
+            <span>Thêm gói</span>
           </button>
           <button
             onClick={handleSaveAll}
             disabled={isSaving}
-            className="flex-1 sm:flex-none py-2.5 px-4 rounded-xl bg-gradient-to-r from-fpt-orange to-fpt-dark hover:opacity-95 text-white text-xs font-extrabold shadow-cta flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 min-h-[44px]"
+            className="flex-1 sm:flex-none whitespace-nowrap py-2.5 px-3 rounded-xl bg-gradient-to-r from-fpt-orange to-fpt-dark hover:opacity-95 text-white text-xs font-extrabold shadow-cta flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 min-h-[44px]"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>{isSaving ? "Đang lưu..." : "LƯU BẢNG GIÁ"}</span>
+            <span>{isSaving ? "Đang lưu…" : "Lưu bảng giá"}</span>
           </button>
         </div>
       </div>
 
       {/* Package Cards Editor List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-2">
         {currentList.map((pkg, idx) => (
           <div
             key={pkg.id || idx}
-            className={`rounded-3xl p-6 bg-white border transition-all duration-200 relative ${
+            className={`min-w-0 rounded-2xl p-3 sm:p-5 bg-white border transition-all duration-200 relative ${
               pkg.highlight
                 ? "border-2 border-fpt-orange shadow-md"
                 : "border-slate-200/90 shadow-2xs"

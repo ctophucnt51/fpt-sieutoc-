@@ -259,45 +259,37 @@ export default function ArticleManagement({
   return (
     <div className="space-y-6">
       {/* Top Banner & Quick Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white border border-slate-200/90 shadow-2xs">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-black text-slate-900 tracking-tight">
-              Quản Lý Bài Viết &amp; Tin Tức FPT
-            </h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-fpt-dark font-extrabold text-xs">
-              {articles.length} bài
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Soạn thảo, cập nhật khuyến mãi và xuất bản các bài viết tư vấn khách hàng chuẩn SEO Google
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-2 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+        <p className="whitespace-nowrap text-sm font-semibold text-slate-700">
+          {articles.length} bài viết
+        </p>
 
         <button
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-fpt-orange to-fpt-dark text-white font-bold text-xs shadow-cta hover:opacity-95 transition-all cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 min-h-11 px-3 rounded-xl bg-fpt-dark text-white font-bold text-xs shadow-cta hover:opacity-95 transition-all cursor-pointer whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
-          <span>Soạn Bài Viết Mới</span>
+          <span>Viết bài</span>
         </button>
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-        <div className="sm:col-span-5 relative">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-12 sm:gap-3">
+        <div className="relative col-span-2 sm:col-span-5">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm theo tiêu đề hoặc slug..."
+            aria-label="Tìm theo tiêu đề hoặc slug"
+            placeholder="Tìm theo tiêu đề hoặc slug…"
             className="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-slate-200 text-xs text-slate-900 bg-white outline-none focus:border-fpt-orange"
           />
         </div>
 
-        <div className="sm:col-span-4">
+        <div className="min-w-0 sm:col-span-4">
           <select
+            aria-label="Chuyên mục"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-xs text-slate-800 bg-white outline-none focus:border-fpt-orange"
@@ -310,8 +302,9 @@ export default function ArticleManagement({
           </select>
         </div>
 
-        <div className="sm:col-span-3">
+        <div className="min-w-0 sm:col-span-3">
           <select
+            aria-label="Trạng thái xuất bản"
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value as any)}
             className="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-xs text-slate-800 bg-white outline-none focus:border-fpt-orange"
@@ -364,7 +357,7 @@ export default function ArticleManagement({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleTogglePublish(article)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold text-[10px] cursor-pointer transition-all ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 min-h-9 whitespace-nowrap rounded-full font-bold text-[10px] cursor-pointer transition-all ${
                         article.published
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                           : "bg-slate-100 text-slate-600 border border-slate-200"
@@ -377,7 +370,7 @@ export default function ArticleManagement({
                       />
                       <span>{article.published ? "Đã Xuất Bản" : "Bản Nháp"}</span>
                     </button>
-                    <span className="text-[11px] text-slate-500 font-medium">
+                    <span className="hidden min-[375px]:inline whitespace-nowrap text-[11px] text-slate-500 font-medium">
                       {article.views} xem
                     </span>
                   </div>
@@ -414,8 +407,8 @@ export default function ArticleManagement({
         </div>
 
         {/* Desktop Table (Hidden on screens < md) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+        <div role="region" aria-label="Danh sách bài viết" tabIndex={0} className="hidden md:block overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+          <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[11px]">
                 <th className="py-3 px-4">Bài Viết</th>

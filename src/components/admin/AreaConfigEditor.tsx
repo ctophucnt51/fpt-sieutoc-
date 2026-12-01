@@ -208,8 +208,8 @@ export default function AreaConfigEditor({
         </div>
 
         {/* Desktop Table View (Hidden on mobile) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm text-slate-700">
+        <div role="region" aria-label="Khu vực lắp đặt" tabIndex={0} className="hidden md:block overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+          <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs sm:text-sm text-slate-700">
             <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4">Mã Code</th>

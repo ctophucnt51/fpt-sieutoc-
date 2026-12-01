@@ -424,41 +424,41 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-1">
           <button
             onClick={() => setSubTab("ranks")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-10 shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               subTab === "ranks"
                 ? "bg-[#F37021] text-white shadow-xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>Top Từ Khóa &amp; Đối Thủ</span>
+            <span>Từ khóa</span>
           </button>
 
           <button
             onClick={() => setSubTab("audit")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-10 shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               subTab === "audit"
                 ? "bg-[#F37021] text-white shadow-xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
             <FileSearch className="w-3.5 h-3.5" />
-            <span>Kiểm Tra On-Page</span>
+            <span>Kiểm tra</span>
           </button>
 
           <button
             onClick={() => setSubTab("settings")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-10 shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               subTab === "settings"
                 ? "bg-[#F37021] text-white shadow-xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
             <Settings className="w-3.5 h-3.5" />
-            <span>Kết Nối API</span>
+            <span>Kết nối API</span>
           </button>
         </div>
       </div>
@@ -590,8 +590,8 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               </form>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            <div role="region" aria-label="Kết quả audit SEO" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+              <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
                 <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-100">
                   <tr>
                     <th className="py-3 px-4">Từ khóa mục tiêu</th>
@@ -759,8 +759,8 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                     />
                   </div>
                 </div>
-                <div className="overflow-x-auto max-h-[380px]">
-                  <table className="w-full text-left text-xs">
+                <div role="region" aria-label="Truy vấn tìm kiếm" tabIndex={0} className="overflow-x-auto max-h-[380px] overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+                  <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
                     <thead className="bg-slate-50 text-slate-600 font-bold sticky top-0">
                       <tr>
                         <th className="py-2.5 px-4">Từ khóa tìm kiếm</th>
@@ -793,8 +793,8 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                     <span>Top Trang Đang Lên Hạng</span>
                   </h3>
                 </div>
-                <div className="overflow-x-auto max-h-[380px]">
-                  <table className="w-full text-left text-xs">
+                <div role="region" aria-label="Trang từ Search Console" tabIndex={0} className="overflow-x-auto max-h-[380px] overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+                  <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
                     <thead className="bg-slate-50 text-slate-600 font-bold sticky top-0">
                       <tr>
                         <th className="py-2.5 px-4">Đường dẫn (URL)</th>

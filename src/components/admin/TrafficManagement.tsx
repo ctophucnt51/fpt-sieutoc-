@@ -330,21 +330,21 @@ export default function TrafficManagement({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* 1. Header & Range Controls */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <h3 className="font-black text-base text-slate-900 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-[#F37021]" />
-            <span>Tổng Quan Lưu Lượng Truy Cập Website</span>
+            <span>Thống kê truy cập</span>
           </h3>
           <p className="text-xs text-slate-500 mt-1">
-            Theo dõi lượt truy cập 30 phút gần nhất, IP, vị trí, thiết bị và nguồn truy cập chi tiết (đã lọc bỏ bot &amp; trang Admin).
+            Lượt xem và phiên truy cập đã loại trừ bot và trang quản trị.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1">
+          <div className="inline-flex shrink-0 p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1">
             {[
               { days: 1 as const, label: "Hôm nay" },
               { days: 7 as const, label: "7 ngày" },
@@ -354,7 +354,7 @@ export default function TrafficManagement({
                 key={opt.days}
                 type="button"
                 onClick={() => setRangeDays(opt.days)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-8 whitespace-nowrap px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   rangeDays === opt.days
                     ? "bg-white text-slate-900 shadow-2xs"
                     : "text-slate-500 hover:text-slate-800"
@@ -389,15 +389,15 @@ export default function TrafficManagement({
       </div>
 
       {/* 2. 4 Main Traffic KPI Cards (Không hiển thị Lead) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {/* 30-Minute Live Traffic */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/50 border border-emerald-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/50 border border-emerald-200/90 shadow-2xs">
+          <div className="mb-2 flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-emerald-800 whitespace-nowrap flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              30 Phút Gần Nhất
+              30 phút qua
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-emerald-100 text-emerald-700 flex items-center justify-center">
               <Activity className="w-4 h-4" />
             </div>
           </div>
@@ -406,16 +406,16 @@ export default function TrafficManagement({
             <span className="text-xs font-bold text-emerald-600 ml-1.5">khách</span>
           </div>
           <p className="text-[11px] text-emerald-800/80 mt-1">
-            <strong>{summary.last30mPageviews}</strong> lượt xem trang trong 30 phút qua
+            <strong>{summary.last30mPageviews}</strong> lượt xem
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Tổng Lượt Xem
+        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+          <div className="mb-2 flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+              Lượt xem
             </span>
-            <div className="w-8 h-8 rounded-xl bg-orange-50 text-[#F37021] flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-orange-50 text-[#F37021] flex items-center justify-center">
               <Eye className="w-4 h-4" />
             </div>
           </div>
@@ -427,12 +427,12 @@ export default function TrafficManagement({
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Phiên Truy Cập
+        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+          <div className="mb-2 flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+              Phiên truy cập
             </span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-blue-50 text-blue-600 flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -444,12 +444,12 @@ export default function TrafficManagement({
           </p>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Thiết Bị (Mobile / PC)
+        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
+          <div className="mb-2 flex items-center justify-between gap-1">
+            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
+              Thiết bị
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-purple-50 text-purple-600 flex items-center justify-center">
               <Smartphone className="w-4 h-4" />
             </div>
           </div>
@@ -647,8 +647,8 @@ export default function TrafficManagement({
             </span>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div role="region" aria-label="IP cần kiểm tra" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                   <th className="py-2.5 pr-3">IP / Thiết bị</th>
@@ -918,8 +918,8 @@ export default function TrafficManagement({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div role="region" aria-label="Nhật ký truy cập" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                   <th className="py-2.5 pr-3">Thời gian &amp; Ở lại</th>

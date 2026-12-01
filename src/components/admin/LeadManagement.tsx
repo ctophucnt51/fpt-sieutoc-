@@ -171,7 +171,7 @@ export default function LeadManagement({
   return (
     <div className="space-y-5">
       {/* Search & Actions Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-4">
+      <div className="bg-white p-3 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           {/* Search box */}
           <div className="relative flex-1">
@@ -180,7 +180,8 @@ export default function LeadManagement({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm theo Tên, SĐT, Mã đơn, Gói cước, Khu vực..."
+              aria-label="Tìm khách hàng theo tên, số điện thoại, mã đơn, gói hoặc khu vực"
+              placeholder="Tìm khách, số điện thoại, mã đơn…"
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-fpt-orange focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 bg-slate-50/50"
             />
             {search && (
@@ -197,7 +198,7 @@ export default function LeadManagement({
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleExportCsv}
-              className="py-2.5 px-3.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-xs flex items-center gap-1.5 transition-colors border border-emerald-200 cursor-pointer"
+              className="min-h-10 whitespace-nowrap px-3 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-xs flex items-center gap-1.5 transition-colors border border-emerald-200 cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Xuất Excel ({filtered.length})</span>
@@ -213,21 +214,22 @@ export default function LeadManagement({
           </div>
         </div>
 
-        {/* Status Filter Pills (Wrap on mobile, zero horizontal scroll) */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        {/* Status filters scroll within the toolbar on narrow screens. */}
+        <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-1 text-xs">
           {[
             { id: "all", label: "Tất Cả", count: leads.length },
             { id: "new", label: "Mới Nhận", count: leads.filter((l) => l.status === "new").length, color: "text-red-600" },
             { id: "contacted", label: "Đang Gọi", count: leads.filter((l) => l.status === "contacted").length, color: "text-amber-600" },
             { id: "surveyed", label: "Đã Khảo Sát", count: leads.filter((l) => l.status === "surveyed").length, color: "text-blue-600" },
             { id: "completed", label: "Đã Chốt HĐ", count: leads.filter((l) => l.status === "completed").length, color: "text-emerald-600" },
-            { id: "cskh", label: "CSKH (đang dùng FPT)", count: leads.filter((l) => l.status === "cskh").length, color: "text-purple-600" },
+            { id: "cskh", label: "CSKH", count: leads.filter((l) => l.status === "cskh").length, color: "text-purple-600" },
             { id: "cancelled", label: "Đã Hủy", count: leads.filter((l) => l.status === "cancelled").length, color: "text-slate-500" },
           ].map((item) => (
             <button
               key={item.id}
               onClick={() => setStatusFilter(item.id)}
-              className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition-all cursor-pointer ${
+              aria-pressed={statusFilter === item.id}
+              className={`shrink-0 px-3 py-2 rounded-full font-bold whitespace-nowrap transition-all cursor-pointer ${
                 statusFilter === item.id
                   ? "bg-slate-900 text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -254,13 +256,13 @@ export default function LeadManagement({
             filtered.map((lead) => (
               <div
                 key={lead.id}
-                className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-3"
+                className="bg-white rounded-2xl p-3 border border-slate-200/90 shadow-2xs space-y-3"
               >
                 {/* Header: ID, Time & Status */}
                 <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                  <div>
-                    <span className="font-mono text-[11px] font-bold text-slate-500">#{lead.id}</span>
-                    <span className="text-[10px] text-slate-400 ml-2">
+                  <div className="min-w-0">
+                    <span className="block truncate font-mono text-[11px] font-bold text-slate-500" title={lead.id}>#{lead.id}</span>
+                    <span className="block whitespace-nowrap text-[10px] text-slate-500">
                       {new Date(lead.createdAt).toLocaleString("vi-VN", {
                         day: "2-digit",
                         month: "2-digit",
@@ -273,7 +275,8 @@ export default function LeadManagement({
                   <select
                     value={lead.status}
                     onChange={(e) => handleStatusChange(lead.id, e.target.value as LeadRecord["status"])}
-                    className={`text-xs font-bold rounded-xl px-2.5 py-1.5 outline-none border transition-colors cursor-pointer ${
+                    aria-label={`Trạng thái khách hàng ${lead.fullName}`}
+                    className={`min-h-10 w-[105px] shrink-0 text-xs font-bold rounded-xl px-2 py-1.5 outline-none border transition-colors cursor-pointer ${
                       lead.status === "completed"
                         ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                         : lead.status === "contacted"
@@ -291,7 +294,7 @@ export default function LeadManagement({
                     <option value="contacted">Đang gọi</option>
                     <option value="surveyed">Đã khảo sát</option>
                     <option value="completed">Đã chốt HĐ</option>
-                    <option value="cskh">CSKH (đang dùng FPT)</option>
+                    <option value="cskh">CSKH</option>
                     <option value="cancelled">Đã hủy</option>
                   </select>
                 </div>
@@ -305,16 +308,17 @@ export default function LeadManagement({
                 <div className="grid grid-cols-2 gap-2">
                   <a
                     href={`tel:${lead.phone}`}
-                    className="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                    aria-label={`Gọi ${lead.phone}`}
+                    className="min-h-11 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                   >
-                    <PhoneCall className="w-3.5 h-3.5" />
-                    <span>Gọi {lead.phone}</span>
+                    <PhoneCall className="size-3.5 shrink-0" />
+                    <span className="whitespace-nowrap">{lead.phone}</span>
                   </a>
                   <a
                     href={`https://zalo.me/${lead.phone.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors"
+                    className="min-h-11 px-2 whitespace-nowrap rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
                     <span>Chat Zalo</span>
@@ -372,8 +376,8 @@ export default function LeadManagement({
 
         {/* Desktop Table (Hidden on screens < md) */}
         <div className="hidden md:block bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm text-slate-700">
+          <div role="region" aria-label="Danh sách khách hàng" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs sm:text-sm text-slate-700">
               <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Thời Gian &amp; Mã</th>
