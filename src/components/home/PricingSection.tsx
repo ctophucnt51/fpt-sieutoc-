@@ -119,7 +119,6 @@ export default function PricingSection({
         {/* Packages Grid - Tối ưu cả PC (3 cột thẳng hàng) và Mobile (gọn gàng, dễ quét mắt) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 items-stretch">
           {filteredPackages.map((pkg) => {
-            const isCombo = pkg.category === "combo";
             const startingPrice = getStartingPrice(pkg.priceDisplay);
             const hasRange = pkg.priceDisplay.includes(" - ");
             const isExpanded = Boolean(expandedCards[pkg.id]);
@@ -141,34 +140,9 @@ export default function PricingSection({
                       : "bg-gradient-to-br from-[#F8FAFC] via-white to-white"
                   }`}
                 >
-                  {/* Row 1: Category & Highlight Badge */}
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3">
-                    <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#334155] border border-slate-200 whitespace-nowrap">
-                      <span>{isCombo ? "Combo Internet + TV" : "Internet Wi-Fi 6"}</span>
-                    </span>
-                    {pkg.badge && (
-                      <span
-                        className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
-                          pkg.highlight
-                            ? "bg-[#C2410C] text-white shadow-2xs"
-                            : "bg-[#FFF4ED] text-[#9A3412] border border-orange-200"
-                        }`}
-                      >
-                        {pkg.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Row 2: Package Name + Big Speed Pill */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="min-w-0 text-lg sm:text-xl font-black text-[#0F172A] tracking-tight leading-snug break-words">
-                      {pkg.name}
-                    </h3>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-900 text-white text-xs sm:text-[13px] font-black whitespace-nowrap shrink-0 shadow-2xs">
-                      <Zap className="w-3.5 h-3.5 text-[#FFCC00] fill-current" />
-                      <span>{pkg.speed}</span>
-                    </span>
-                  </div>
+                  <h3 className="text-lg sm:text-xl font-black text-[#0F172A] tracking-tight leading-snug break-words">
+                    {pkg.name}
+                  </h3>
 
                   {/* Row 3: Big Price + VAT pill */}
                   <div className="mt-3.5 flex flex-wrap items-baseline justify-between gap-2">
@@ -183,6 +157,11 @@ export default function PricingSection({
                     <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                       Đã gồm VAT
                     </span>
+                  </div>
+
+                  <div className="mt-2 flex items-center gap-1.5 text-sm font-bold text-[#0F172A]">
+                    <Zap className="w-4 h-4 text-[#B43E00] shrink-0" />
+                    <span>{pkg.speed}</span>
                   </div>
 
                   {hasRange && (

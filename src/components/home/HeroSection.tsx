@@ -71,14 +71,241 @@ export default function HeroSection({
                     Đăng ký lắp mạng Internet FPT đến <strong className="text-[#0F172A]">1 Gbps</strong> tại <strong className="text-[#0F172A]">TP. Cần Thơ (gồm Cần Thơ, Sóc Trăng, Hậu Giang)</strong> &bull; Lắp nhanh 24h:
                   </p>
 
+
+                </div>
+
+                {/* Desktop/Tablet Description + 3 Real Hardware & Infrastructure Visuals */}
+                <p className="hidden sm:block text-sm text-[#475569] leading-relaxed text-center lg:text-left font-medium">
+                  Đăng ký lắp mạng Internet cáp quang FPT tốc độ đến <strong className="text-[#0F172A]">1 Gbps</strong> tại <strong className="text-[#0F172A]">TP. Cần Thơ (gồm Cần Thơ, Sóc Trăng, Hậu Giang)</strong>, lắp đặt nhanh trong 24h:
+                </p>
+
+                {/* Desktop/Tablet Quick Jump CTA (Tablet only, hidden on Mobile & Desktop) */}
+                <div className="hidden sm:flex lg:hidden items-center justify-center gap-2 pt-0.5">
+                  <a
+                    href="#lead-form"
+                    className="flex-1 py-2.5 px-3 rounded-full bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white font-extrabold text-xs text-center shadow-sm active:scale-95 transition-transform whitespace-nowrap"
+                  >
+                    Kiểm tra lắp đặt ↓
+                  </a>
+                  <a
+                    href={siteConfig.contact.hotlineTel}
+                    className="py-2.5 px-4 rounded-full bg-white border border-[#E4E8ED] text-[#0F172A] font-extrabold text-xs text-center shadow-2xs active:scale-95 transition-transform whitespace-nowrap"
+                  >
+                    Gọi {siteConfig.contact.hotlineDisplay}
+                  </a>
+                </div>
+
+                {/* 1. Showcase 3 Real Hardware & Infrastructure Visuals (Tablet & Desktop) */}
+                <div className="hidden sm:grid grid-cols-3 gap-3.5">
+                  {/* Hardware 1: Modem Wi-Fi 6 */}
+                  <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-orange-300 transition-all flex flex-col items-center">
+                    <div className="w-full h-20 sm:h-24 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1">
+                      <img
+                        src="/images/products/modem-fpt-wifi6-real.png"
+                        alt="Modem Wi-Fi 6 FPT"
+                        width={140}
+                        height={140}
+                        loading="lazy"
+                        decoding="async"
+                        className="max-h-full w-auto object-contain drop-shadow-sm"
+                      />
+                    </div>
+                    <span className="text-[11px] sm:text-xs font-extrabold text-[#0F172A] leading-tight whitespace-nowrap">
+                      Modem Wi-Fi 6
+                    </span>
+                    <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">
+                      Trang bị theo gói
+                    </span>
+                  </div>
+
+                  {/* Hardware 2: Camera FPT AI */}
+                  <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-orange-300 transition-all flex flex-col items-center">
+                    <div className="w-full h-20 sm:h-24 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1">
+                      <img
+                        src="/images/products/camera-ai-clean.png"
+                        alt="Camera FPT AI"
+                        width={120}
+                        height={140}
+                        loading="lazy"
+                        decoding="async"
+                        className="max-h-full w-auto object-contain drop-shadow-sm"
+                      />
+                    </div>
+                    <span className="text-[11px] sm:text-xs font-extrabold text-[#0F172A] leading-tight whitespace-nowrap">
+                      Camera FPT AI
+                    </span>
+                    <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold text-[#9A3412] bg-[#FFF4ED] px-2 py-0.5 rounded-full whitespace-nowrap">
+                      Tùy gói và khu vực
+                    </span>
+                  </div>
+
+                  {/* Infrastructure 3: Vietnam Fiber Coverage */}
+                  <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-blue-300 transition-all flex flex-col items-center">
+                    <div className="w-full h-20 sm:h-24 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1">
+                      <img
+                        src="/images/banners/vietnam-map-clean.png"
+                        alt="Hạ tầng FPT Phủ Sóng Toàn Quốc"
+                        width={120}
+                        height={140}
+                        loading="lazy"
+                        decoding="async"
+                        className="max-h-full w-auto object-contain drop-shadow-sm"
+                      />
+                    </div>
+                    <span className="text-[11px] sm:text-xs font-extrabold text-[#0F172A] leading-tight whitespace-nowrap">
+                      Hạ Tầng 34 Tỉnh/TP
+                    </span>
+                    <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full whitespace-nowrap">
+                      Lắp đặt 24h
+                    </span>
+                  </div>
+                </div>
+
+                {/* 2. Two Highlighted Package Cards (Tối ưu hiển thị giá, tốc độ & CTA không xuống dòng) */}
+                <div className="grid grid-cols-2 gap-2 sm:gap-4">
+                  {/* Card 1: Combo Net + Ngoại Hạng Anh 220K */}
+                  <div
+                    className="rounded-2xl bg-white p-2.5 sm:p-4 border border-[#E4E8ED] border-t-[3px] border-t-[#F37021] hover:border-[#F37021] shadow-[0_4px_16px_rgba(243,112,33,0.08)] hover:shadow-[0_8px_24px_rgba(243,112,33,0.16)] transition-all group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="hidden sm:flex items-center justify-between gap-1.5 mb-2">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">
+                          <img
+                            src="/images/icons/svg/ngoai-hang-anh.svg"
+                            alt="EPL"
+                            width={12}
+                            height={12}
+                            className="w-3 h-3 object-contain shrink-0"
+                          />
+                          <span>Bản quyền Ngoại hạng Anh</span>
+                        </span>
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#C2410C] text-white whitespace-nowrap">
+                          PHỔ BIẾN
+                        </span>
+                      </div>
+
+                      <h2 className="text-xs sm:text-[15px] font-black text-[#0F172A] group-hover:text-[#F37021] transition-colors leading-snug">
+                        <span className="sm:hidden">Combo Ngoại Hạng Anh</span>
+                        <span className="hidden sm:inline">Combo Internet + Ngoại Hạng Anh</span>
+                      </h2>
+
+                      <div className="flex flex-col sm:flex-row items-start sm:items-baseline justify-between gap-1 sm:gap-2 my-2">
+                        <div className="flex items-baseline gap-1 whitespace-nowrap">
+                          <span className="text-[clamp(1rem,4.6vw,1.25rem)] sm:text-2xl font-black text-[#9A3412] tracking-tight leading-none">
+                            220.000đ
+                          </span>
+                          <span className="text-[10px] sm:text-xs text-[#475569] font-semibold">/tháng</span>
+                        </div>
+                        <span className="text-[10px] font-bold text-[#0F172A] bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap">
+                          300 Mbps
+                        </span>
+                      </div>
+
+                      <ul className="hidden sm:block space-y-1 mt-2 text-xs text-[#334155]">
+                        <li className="flex items-center gap-1.5 font-medium">
+                          <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <span>Xem trực tiếp Bản quyền Ngoại hạng Anh</span>
+                        </li>
+                        <li className="flex items-center gap-1.5 font-medium">
+                          <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <span>Tặng Modem Wi-Fi 6 &amp; Camera AI 0đ theo gói và khu vực</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span className="hidden sm:inline text-[11px] font-semibold text-[#475569] whitespace-nowrap">Lắp đặt 24h</span>
+                      <button type="button" onClick={() => openLeadModal("Combo GIGA")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
+                        <span>Đăng ký gói này</span>
+                        <ArrowRight className="hidden sm:block w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Card 2: Gói chỉ Internet Wi-Fi 6 195K */}
+                  <div
+                    className="rounded-2xl bg-white p-2.5 sm:p-4 border border-[#E4E8ED] border-t-[3px] border-t-[#0F172A] hover:border-[#F37021] shadow-2xs hover:shadow-[0_8px_24px_rgba(15,23,42,0.1)] transition-all group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="hidden sm:flex items-center justify-between gap-1.5 mb-2">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+                          <img
+                            src="/images/icons/svg/wifi-6.svg"
+                            alt="Wi-Fi 6"
+                            width={12}
+                            height={12}
+                            className="w-3 h-3 object-contain shrink-0"
+                          />
+                          <span>Gói Sky Wi-Fi 6</span>
+                        </span>
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 whitespace-nowrap">
+                          TIẾT KIỆM
+                        </span>
+                      </div>
+
+                      <h2 className="text-xs sm:text-[15px] font-black text-[#0F172A] group-hover:text-[#F37021] transition-colors leading-snug">
+                        <span className="sm:hidden">Internet Wi-Fi 6</span>
+                        <span className="hidden sm:inline">Chỉ Internet Wi-Fi 6 Siêu Tốc</span>
+                      </h2>
+
+                      <div className="flex flex-col sm:flex-row items-start sm:items-baseline justify-between gap-1 sm:gap-2 my-2">
+                        <div className="flex items-baseline gap-1 whitespace-nowrap">
+                          <span className="text-[clamp(1rem,4.6vw,1.25rem)] sm:text-2xl font-black text-[#0F172A] tracking-tight leading-none">
+                            195.000đ
+                          </span>
+                          <span className="text-[10px] sm:text-xs text-[#475569] font-semibold">/tháng</span>
+                        </div>
+                        <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md whitespace-nowrap">
+                          Đến 1 Gbps
+                        </span>
+                      </div>
+
+                      <ul className="hidden sm:block space-y-1 mt-2 text-xs text-[#334155]">
+                        <li className="flex items-center gap-1.5 font-medium">
+                          <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <span>Băng thông cực đại, chịu tải 30+ thiết bị</span>
+                        </li>
+                        <li className="flex items-center gap-1.5 font-medium">
+                          <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <span>Trang bị Modem Wi-Fi 6 hai băng tần</span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span className="hidden sm:inline text-[11px] font-semibold text-[#475569] whitespace-nowrap">Khảo sát 0đ</span>
+                      <button type="button" onClick={() => openLeadModal("SKY")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full bg-[#0F172A] group-hover:bg-[#F37021] text-white text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
+                        <span>Đăng ký gói này</span>
+                        <ArrowRight className="hidden sm:block w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sm:hidden space-y-3">
+                  {/* Mobile Quick Jump CTA */}
+                  <div className="grid grid-cols-5 gap-2">
+                    <a
+                      href="#lead-form"
+                      className="col-span-3 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(184,67,0,0.25)] active:scale-[0.98] transition-transform whitespace-nowrap"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      <span>Kiểm tra lắp đặt</span>
+                    </a>
+                    <a
+                      href={siteConfig.contact.hotlineTel}
+                      className="col-span-2 py-2.5 px-2.5 rounded-xl bg-white border border-[#E4E8ED] text-[#0F172A] font-extrabold text-xs flex items-center justify-center gap-1 shadow-2xs active:scale-[0.98] transition-transform whitespace-nowrap"
+                    >
+                      <PhoneCall className="w-3.5 h-3.5 text-[#F37021] shrink-0" />
+                      <span>Gọi ngay</span>
+                    </a>
+                  </div>
+
                   {/* 3 Hardware & Value Cards (Mobile Clean, Transparent & Fit Design) */}
                   <div className="grid grid-cols-3 gap-2">
                     {/* Card 1: Modem Wi-Fi 6 */}
                     <div className="group rounded-2xl bg-white border border-[#E2E8F0] p-2 flex flex-col items-center text-center justify-between shadow-[0_2px_8px_rgba(15,23,42,0.04)] hover:border-orange-200 transition-all">
                       <div className="w-full flex justify-end">
-                        <span className="text-[9px] font-bold text-[#B43E00] bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded-full leading-none">
-                          0đ
-                        </span>
                       </div>
                       <div className="w-full h-20 flex items-center justify-center my-0.5">
                         <img
@@ -97,7 +324,7 @@ export default function HeroSection({
                           Wi-Fi 6
                         </span>
                         <span className="text-[9px] font-semibold text-emerald-700 leading-tight mt-0.5">
-                          Trang bị 0đ
+                          Trang bị theo gói
                         </span>
                       </div>
                     </div>
@@ -105,9 +332,6 @@ export default function HeroSection({
                     {/* Card 2: Camera FPT AI */}
                     <div className="group rounded-2xl bg-white border border-[#E2E8F0] p-2 flex flex-col items-center text-center justify-between shadow-[0_2px_8px_rgba(15,23,42,0.04)] hover:border-orange-200 transition-all">
                       <div className="w-full flex justify-end">
-                        <span className="text-[9px] font-bold text-[#B43E00] bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded-full leading-none">
-                          0đ
-                        </span>
                       </div>
                       <div className="w-full h-20 flex items-center justify-center my-0.5">
                         <img
@@ -125,7 +349,7 @@ export default function HeroSection({
                           Camera AI
                         </span>
                         <span className="text-[9px] font-semibold text-[#9A3412] leading-tight mt-0.5">
-                          Tặng kèm 0đ
+                          Tùy gói và khu vực
                         </span>
                       </div>
                     </div>
@@ -156,232 +380,6 @@ export default function HeroSection({
                           Lắp đặt 24h
                         </span>
                       </div>
-                    </div>
-                  </div>
-
-                  {/* Mobile Quick Jump CTA */}
-                  <div className="grid grid-cols-5 gap-2">
-                    <a
-                      href="#lead-form"
-                      className="col-span-3 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(184,67,0,0.25)] active:scale-[0.98] transition-transform whitespace-nowrap"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                      <span>Nhận tư vấn ngay</span>
-                    </a>
-                    <a
-                      href={siteConfig.contact.hotlineTel}
-                      className="col-span-2 py-2.5 px-2.5 rounded-xl bg-white border border-[#E4E8ED] text-[#0F172A] font-extrabold text-xs flex items-center justify-center gap-1 shadow-2xs active:scale-[0.98] transition-transform whitespace-nowrap"
-                    >
-                      <PhoneCall className="w-3.5 h-3.5 text-[#F37021] shrink-0" />
-                      <span>Gọi ngay</span>
-                    </a>
-                  </div>
-                </div>
-
-                {/* Desktop/Tablet Description + 3 Real Hardware & Infrastructure Visuals */}
-                <p className="hidden sm:block text-sm text-[#475569] leading-relaxed text-center lg:text-left font-medium">
-                  Đăng ký lắp mạng Internet cáp quang FPT tốc độ đến <strong className="text-[#0F172A]">1 Gbps</strong> tại <strong className="text-[#0F172A]">TP. Cần Thơ (gồm Cần Thơ, Sóc Trăng, Hậu Giang)</strong>, lắp đặt nhanh trong 24h:
-                </p>
-
-                {/* Desktop/Tablet Quick Jump CTA (Tablet only, hidden on Mobile & Desktop) */}
-                <div className="hidden sm:flex lg:hidden items-center justify-center gap-2 pt-0.5">
-                  <a
-                    href="#lead-form"
-                    className="flex-1 py-2.5 px-3 rounded-full bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white font-extrabold text-xs text-center shadow-sm active:scale-95 transition-transform whitespace-nowrap"
-                  >
-                    Đăng ký tư vấn ngay ↓
-                  </a>
-                  <a
-                    href={siteConfig.contact.hotlineTel}
-                    className="py-2.5 px-4 rounded-full bg-white border border-[#E4E8ED] text-[#0F172A] font-extrabold text-xs text-center shadow-2xs active:scale-95 transition-transform whitespace-nowrap"
-                  >
-                    Gọi {siteConfig.contact.hotlineDisplay}
-                  </a>
-                </div>
-
-                {/* 1. Showcase 3 Real Hardware & Infrastructure Visuals (Tablet & Desktop) */}
-                <div className="hidden sm:grid grid-cols-3 gap-3.5">
-                  {/* Hardware 1: Modem Wi-Fi 6 */}
-                  <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-orange-300 transition-all flex flex-col items-center">
-                    <div className="w-full h-20 sm:h-24 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1">
-                      <img
-                        src="/images/products/modem-fpt-wifi6-real.png"
-                        alt="Modem Wi-Fi 6 FPT"
-                        width={140}
-                        height={140}
-                        loading="lazy"
-                        decoding="async"
-                        className="max-h-full w-auto object-contain drop-shadow-sm"
-                      />
-                    </div>
-                    <span className="text-[11px] sm:text-xs font-extrabold text-[#0F172A] leading-tight whitespace-nowrap">
-                      Modem Wi-Fi 6
-                    </span>
-                    <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full whitespace-nowrap">
-                      Trang bị 0đ
-                    </span>
-                  </div>
-
-                  {/* Hardware 2: Camera FPT AI */}
-                  <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-orange-300 transition-all flex flex-col items-center">
-                    <div className="w-full h-20 sm:h-24 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1">
-                      <img
-                        src="/images/products/camera-ai-clean.png"
-                        alt="Camera FPT AI"
-                        width={120}
-                        height={140}
-                        loading="lazy"
-                        decoding="async"
-                        className="max-h-full w-auto object-contain drop-shadow-sm"
-                      />
-                    </div>
-                    <span className="text-[11px] sm:text-xs font-extrabold text-[#0F172A] leading-tight whitespace-nowrap">
-                      Camera FPT AI
-                    </span>
-                    <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold text-[#9A3412] bg-[#FFF4ED] px-2 py-0.5 rounded-full whitespace-nowrap">
-                      Tặng kèm 0đ
-                    </span>
-                  </div>
-
-                  {/* Infrastructure 3: Vietnam Fiber Coverage */}
-                  <div className="rounded-2xl bg-white border border-[#E4E8ED] p-2 sm:p-3 text-center shadow-2xs hover:border-blue-300 transition-all flex flex-col items-center">
-                    <div className="w-full h-20 sm:h-24 flex items-center justify-center mb-1.5 bg-[#F8FAFC] rounded-xl p-1">
-                      <img
-                        src="/images/banners/vietnam-map-clean.png"
-                        alt="Hạ tầng FPT Phủ Sóng Toàn Quốc"
-                        width={120}
-                        height={140}
-                        loading="lazy"
-                        decoding="async"
-                        className="max-h-full w-auto object-contain drop-shadow-sm"
-                      />
-                    </div>
-                    <span className="text-[11px] sm:text-xs font-extrabold text-[#0F172A] leading-tight whitespace-nowrap">
-                      Hạ Tầng 34 Tỉnh/TP
-                    </span>
-                    <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full whitespace-nowrap">
-                      Lắp đặt 24h
-                    </span>
-                  </div>
-                </div>
-
-                {/* 2. Two Highlighted Package Cards (Tối ưu hiển thị giá, tốc độ & CTA không xuống dòng) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  {/* Card 1: Combo Net + Ngoại Hạng Anh 220K */}
-                  <div
-                    onClick={() => openLeadModal("Combo GIGA")}
-                    className="rounded-2xl bg-white p-4 border border-[#E4E8ED] border-t-[3px] border-t-[#F37021] hover:border-[#F37021] shadow-[0_4px_16px_rgba(243,112,33,0.08)] hover:shadow-[0_8px_24px_rgba(243,112,33,0.16)] transition-all cursor-pointer group flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-1.5 mb-2">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">
-                          <img
-                            src="/images/icons/svg/ngoai-hang-anh.svg"
-                            alt="EPL"
-                            width={12}
-                            height={12}
-                            className="w-3 h-3 object-contain shrink-0"
-                          />
-                          <span>Bản quyền Ngoại hạng Anh</span>
-                        </span>
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#C2410C] text-white whitespace-nowrap">
-                          PHỔ BIẾN
-                        </span>
-                      </div>
-
-                      <h2 className="text-[15px] font-black text-[#0F172A] group-hover:text-[#F37021] transition-colors leading-snug">
-                        Combo Internet + Ngoại Hạng Anh
-                      </h2>
-
-                      <div className="flex items-baseline justify-between gap-2 my-2">
-                        <div className="flex items-baseline gap-1 whitespace-nowrap">
-                          <span className="text-2xl font-black text-[#9A3412] tracking-tight leading-none">
-                            220.000đ
-                          </span>
-                          <span className="text-xs text-[#475569] font-semibold">/tháng</span>
-                        </div>
-                        <span className="text-[10px] font-bold text-[#0F172A] bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap">
-                          300 Mbps
-                        </span>
-                      </div>
-
-                      <ul className="space-y-1 mt-2 text-xs text-[#334155]">
-                        <li className="flex items-center gap-1.5 font-medium">
-                          <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                          <span>Xem trực tiếp Bản quyền Ngoại hạng Anh</span>
-                        </li>
-                        <li className="flex items-center gap-1.5 font-medium">
-                          <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                          <span>Tặng Modem Wi-Fi 6 &amp; Camera AI 0đ</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[#475569] whitespace-nowrap">Lắp đặt 24h</span>
-                      <span className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
-                        <span>Đăng ký</span>
-                        <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Card 2: Gói chỉ Internet Wi-Fi 6 195K */}
-                  <div
-                    onClick={() => openLeadModal("SKY")}
-                    className="rounded-2xl bg-white p-4 border border-[#E4E8ED] border-t-[3px] border-t-[#0F172A] hover:border-[#F37021] shadow-2xs hover:shadow-[0_8px_24px_rgba(15,23,42,0.1)] transition-all cursor-pointer group flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-1.5 mb-2">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
-                          <img
-                            src="/images/icons/svg/wifi-6.svg"
-                            alt="Wi-Fi 6"
-                            width={12}
-                            height={12}
-                            className="w-3 h-3 object-contain shrink-0"
-                          />
-                          <span>Gói Sky Wi-Fi 6</span>
-                        </span>
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 whitespace-nowrap">
-                          TIẾT KIỆM
-                        </span>
-                      </div>
-
-                      <h2 className="text-[15px] font-black text-[#0F172A] group-hover:text-[#F37021] transition-colors leading-snug">
-                        Chỉ Internet Wi-Fi 6 Siêu Tốc
-                      </h2>
-
-                      <div className="flex items-baseline justify-between gap-2 my-2">
-                        <div className="flex items-baseline gap-1 whitespace-nowrap">
-                          <span className="text-2xl font-black text-[#0F172A] tracking-tight leading-none">
-                            195.000đ
-                          </span>
-                          <span className="text-xs text-[#475569] font-semibold">/tháng</span>
-                        </div>
-                        <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md whitespace-nowrap">
-                          Đến 1 Gbps
-                        </span>
-                      </div>
-
-                      <ul className="space-y-1 mt-2 text-xs text-[#334155]">
-                        <li className="flex items-center gap-1.5 font-medium">
-                          <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                          <span>Băng thông cực đại, chịu tải 30+ thiết bị</span>
-                        </li>
-                        <li className="flex items-center gap-1.5 font-medium">
-                          <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                          <span>Trang bị Modem Wi-Fi 6 hai băng tần</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[#475569] whitespace-nowrap">Khảo sát 0đ</span>
-                      <span className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#0F172A] group-hover:bg-[#F37021] text-white text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
-                        <span>Đăng ký</span>
-                        <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                      </span>
                     </div>
                   </div>
                 </div>

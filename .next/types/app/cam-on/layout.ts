@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/cam-on/layout.tsx
+// File: /Users/macbookairm2/.codex/worktrees/gofpt-mobile/fpt-sieutoc/src/app/cam-on/layout.tsx
 import * as entry from '../../../../src/app/cam-on/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
