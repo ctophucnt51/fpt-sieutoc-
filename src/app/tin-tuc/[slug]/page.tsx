@@ -163,11 +163,17 @@ export default function ArticleDetailPage({
 
             {/* Featured Image */}
             {article.thumbnail && (
-              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-2xs">
+              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-2xs bg-gradient-to-br from-[#FFF4ED] via-slate-50 to-slate-100 flex items-center justify-center">
                 <img
                   src={article.thumbnail}
                   alt={article.title}
-                  className="w-full h-auto max-h-[420px] object-cover"
+                  className={
+                    article.thumbnail.includes("/products/") ||
+                    article.thumbnail.includes("vvip") ||
+                    article.thumbnail.includes("vong-12")
+                      ? "w-auto max-w-full max-h-[340px] object-contain p-4"
+                      : "w-full h-auto max-h-[420px] object-contain"
+                  }
                 />
               </div>
             )}

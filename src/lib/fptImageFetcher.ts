@@ -168,17 +168,13 @@ export async function syncFptVnImagePool(forceRefresh = false): Promise<FptImage
 }
 
 const LOCAL_CURATED_POOL: { url: string; tags: string[] }[] = [
-  { url: "/images/products/modem-fpt-wifi6-real.png", tags: ["wifi", "wifi6", "modem", "cong-nghe"] },
-  { url: "/images/products/modem-wifi6-official.png", tags: ["wifi", "wifi6", "modem", "cong-nghe"] },
-  { url: "/images/products/internet-family.png", tags: ["wifi", "wifi6", "internet", "lap-mang", "cap-quang"] },
-  { url: "/images/products/internet-gamer.png", tags: ["game", "f-game", "wifi", "cong-nghe"] },
-  { url: "/images/products/camera-ai-clean.png", tags: ["camera", "an-ninh", "ai"] },
-  { url: "/images/products/camera-official.png", tags: ["camera", "an-ninh", "ai"] },
-  { url: "/images/banners/combo-epl-official.jpg", tags: ["combo", "ngoai-hang-anh", "epl", "fpt-play"] },
+  // Only high-resolution (>= 800px) landscape/square assets so article covers never look pixelated or cropped
+  { url: "/images/banners/fpt-official-banner.jpg", tags: ["internet", "lap-mang", "wifi", "wifi6", "modem", "cap-quang", "cong-nghe"] },
+  { url: "/images/banners/fpt-award-banner.jpg", tags: ["internet", "lap-mang", "wifi", "wifi6", "modem", "game", "f-game", "cong-nghe"] },
+  { url: "/images/products/camera-fpt-ai.png", tags: ["camera", "an-ninh", "ai"] },
+  { url: "/images/banners/combo-epl-official.jpg", tags: ["combo", "ngoai-hang-anh", "epl", "fpt-play", "truyen-hinh"] },
   { url: "/images/banners/combo-vvip-official.jpg", tags: ["combo", "truyen-hinh", "fpt-play", "vvip"] },
-  { url: "/images/products/tv-entertainment.png", tags: ["combo", "truyen-hinh", "fpt-play"] },
-  { url: "/images/banners/fpt-official-banner.jpg", tags: ["internet", "lap-mang", "wifi", "cap-quang"] },
-  { url: "/images/banners/vietnam-network-map.png", tags: ["lap-mang", "cap-quang", "internet"] },
+  { url: "/images/banners/ngoai-hang-anh-vong-12-fpt-play.jpg", tags: ["ngoai-hang-anh", "epl", "fpt-play"] },
 ];
 
 /**
@@ -239,7 +235,7 @@ export async function pickDiverseFptVnCover(params: {
   candidates.sort((a, b) => b.score - a.score);
   const best = candidates[0];
   return {
-    url: best?.url || "/images/products/modem-fpt-wifi6-real.png",
+    url: best?.url || "/images/banners/fpt-official-banner.jpg",
     source: best?.source || "local-curated",
   };
 }

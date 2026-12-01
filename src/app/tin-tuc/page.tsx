@@ -90,11 +90,17 @@ export default function TinTucPage({
         {currentCategory === "all" && featuredArticle && (
           <div className="mb-10 rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs hover:border-slate-300 transition-all group">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-7 overflow-hidden relative min-h-[240px] sm:min-h-[320px]">
+              <div className="lg:col-span-7 overflow-hidden relative aspect-video lg:aspect-auto lg:min-h-[300px] bg-gradient-to-br from-[#FFF4ED] via-slate-50 to-slate-100 flex items-center justify-center">
                 <img
                   src={featuredArticle.thumbnail}
                   alt={featuredArticle.title}
-                  className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
+                  className={`w-full h-full transition-transform duration-300 ${
+                    featuredArticle.thumbnail?.includes("/products/") ||
+                    featuredArticle.thumbnail?.includes("vvip") ||
+                    featuredArticle.thumbnail?.includes("vong-12")
+                      ? "object-contain p-3 group-hover:scale-105"
+                      : "object-cover object-center group-hover:scale-102"
+                  }`}
                 />
                 <span className="absolute top-4 left-4 px-2.5 py-1 rounded-md bg-slate-900/90 text-white font-semibold text-[10px] uppercase shadow-xs">
                   Bài Viết Nổi Bật
@@ -150,11 +156,17 @@ export default function TinTucPage({
               className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all overflow-hidden flex flex-col justify-between group"
             >
               <div>
-                <div className="relative overflow-hidden h-44 bg-slate-100">
+                <div className="relative overflow-hidden aspect-video bg-gradient-to-br from-[#FFF4ED] via-slate-50 to-slate-100 flex items-center justify-center">
                   <img
                     src={article.thumbnail}
                     alt={article.title}
-                    className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
+                    className={`w-full h-full transition-transform duration-300 ${
+                      article.thumbnail?.includes("/products/") ||
+                      article.thumbnail?.includes("vvip") ||
+                      article.thumbnail?.includes("vong-12")
+                        ? "object-contain p-2.5 group-hover:scale-105"
+                        : "object-cover object-center group-hover:scale-102"
+                    }`}
                   />
                   <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-xs text-slate-700 font-medium text-[10px] shadow-2xs">
                     {article.categoryName}
