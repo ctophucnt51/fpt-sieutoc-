@@ -54,9 +54,9 @@ export default function HeroSection({
       </div>
 
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-4">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)_auto_auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-4">
           {/* Hero introduction and featured packages */}
-          <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-3 sm:space-y-4.5 text-left lg:text-left">
+          <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2 space-y-3 sm:space-y-4.5 text-left lg:text-left">
             {/* Top Pill Badge */}
             <div className="flex justify-start lg:justify-start">
               <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white border border-[#E4E8ED] text-[11px] sm:text-xs font-semibold text-[#0F172A] shadow-2xs">
@@ -271,7 +271,7 @@ export default function HeroSection({
           </div>
 
           {/* Right Column: Two-Step Coverage Check Form */}
-          <div className="mt-2 w-full lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:mt-0 lg:self-center">
+          <div className="mt-2 w-full lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-4 lg:mt-0 lg:self-center">
             <CoverageCheckForm
               layout="compact"
               defaultPackage={defaultPackage}
@@ -279,7 +279,7 @@ export default function HeroSection({
             />
           </div>
 
-          <div className="[container-type:inline-size] lg:col-span-7 lg:col-start-1 lg:row-start-2">
+          <div className="[container-type:inline-size] lg:col-span-7 lg:col-start-1 lg:row-start-3">
             <ul aria-label="Thiết bị và tiện ích FPT" className="hero-benefits grid gap-2.5 sm:gap-3">
               {heroBenefits.map(({ Icon, title, description }) => (
                 <li key={title} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
