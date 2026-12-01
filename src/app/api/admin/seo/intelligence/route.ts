@@ -315,18 +315,17 @@ export async function POST(request: NextRequest) {
       if (!keyword) {
         return NextResponse.json({ success: false, message: "Vui lòng nhập từ khóa hoặc chủ đề ảnh." }, { status: 400 });
       }
-      const recentThumbnails = getAllArticles(true)
-        .slice(0, 8)
+      const usedThumbnails = getAllArticles(true)
         .map((a) => a.thumbnail)
         .filter(Boolean);
-      if (excludeUrl) recentThumbnails.unshift(excludeUrl);
+      if (excludeUrl) usedThumbnails.unshift(excludeUrl);
       const fallbackThumbnail = pickThumbnail(keyword);
       const imgRes = await generateArticleCoverImage({
         keyword,
         title: title || keyword,
         areaName,
         slugHint: keyword,
-        usedUrls: recentThumbnails,
+        usedUrls: usedThumbnails,
         fallbackThumbnail,
       });
       return NextResponse.json({

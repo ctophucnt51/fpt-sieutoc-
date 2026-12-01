@@ -104,17 +104,35 @@ export async function syncFptVnImagePool(forceRefresh = false): Promise<FptImage
   }
 
   try {
-    const res = await fetch("https://fpt.vn/", {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-        Accept: "text/html,application/xhtml+xml",
-      },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!res.ok) return store.items;
+    const targetPages = forceRefresh
+      ? [
+          "https://fpt.vn/",
+          "https://fpt.vn/vi/khach-hang-ca-nhan/san-pham-dich-vu/internet-fpt",
+          "https://fpt.vn/vi/khach-hang-ca-nhan/san-pham-dich-vu/camera-fpt",
+        ]
+      : ["https://fpt.vn/"];
 
-    const html = await res.text();
+    const htmlParts = await Promise.all(
+      targetPages.map(async (pageUrl) => {
+        try {
+          const res = await fetch(pageUrl, {
+            headers: {
+              "User-Agent":
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+              Accept: "text/html,application/xhtml+xml",
+            },
+            signal: AbortSignal.timeout(8000),
+          });
+          return res.ok ? await res.text() : "";
+        } catch {
+          return "";
+        }
+      })
+    );
+
+    const html = htmlParts.join("\n");
+    if (!html.trim()) return store.items;
+
     const matches = html.match(/https?:\/\/[^"' \t\r\n<>\\]+\.(?:jpg|jpeg|png|webp)/gi) || [];
     const uniqueUrls = Array.from(new Set(matches))
       .filter((u) => u.includes("fpt.vn"))
@@ -133,7 +151,7 @@ export async function syncFptVnImagePool(forceRefresh = false): Promise<FptImage
     });
 
     const downloaded: FptImagePoolItem[] = [];
-    for (const srcUrl of prioritized.slice(0, 18)) {
+    for (const srcUrl of prioritized.slice(0, 40)) {
       try {
         const hash = crypto.createHash("md5").update(srcUrl).digest("hex").slice(0, 10);
         const extMatch = srcUrl.match(/\.(jpg|jpeg|png|webp)/i);
@@ -166,7 +184,7 @@ export async function syncFptVnImagePool(forceRefresh = false): Promise<FptImage
       } catch {
         // skip individual broken image URL
       }
-      if (downloaded.length >= 12) break;
+      if (downloaded.length >= 24) break;
     }
 
     if (downloaded.length > 0) {
@@ -194,16 +212,17 @@ const LOCAL_CURATED_POOL: { url: string; tags: string[] }[] = [
 ];
 
 /**
- * Chọn ảnh bìa đa dạng, khớp chủ đề từ kho ảnh fpt.vn + ảnh sản phẩm FPT,
- * tự động tránh lặp lại ảnh đã dùng ở các bài viết gần đây và loại bỏ ảnh lệch chủ đề.
+ * Chọn ảnh bìa khớp chủ đề và CHƯA từng được bài viết nào sử dụng:
+ * 1) Ưu tiên ảnh chính thức lấy từ fpt.vn (nếu hết ảnh chưa dùng trong cache sẽ tự động vào fpt.vn lấy mới).
+ * 2) Tiếp theo kiểm tra kho ảnh local chuẩn HD chưa được dùng.
+ * 3) Trả về null nếu không còn ảnh chưa dùng để tầng trên chuyển sang công cụ tự tạo ảnh.
  */
 export async function pickDiverseFptVnCover(params: {
   keyword: string;
   title?: string;
   category?: string;
   usedUrls?: string[];
-}): Promise<{ url: string; source: "fpt-vn-official" | "local-curated"; alreadyUsed?: boolean }> {
-  const fptPool = await syncFptVnImagePool(false);
+}): Promise<{ url: string; source: "fpt-vn-official" | "local-curated" } | null> {
   const usedSet = new Set((params.usedUrls || []).filter(Boolean));
   const text = `${params.keyword} ${params.title || ""} ${params.category || ""}`.toLowerCase();
 
@@ -226,36 +245,45 @@ export async function pickDiverseFptVnCover(params: {
     desiredTags.push("internet", "lap-mang", "cap-quang", "wifi");
   }
 
-  type Candidate = { url: string; score: number; matchedCount: number; source: "fpt-vn-official" | "local-curated" };
-  const allCandidates: Candidate[] = [
-    ...fptPool.map((item) => ({ url: item.url, tags: item.tags, source: "fpt-vn-official" as const })),
-    ...LOCAL_CURATED_POOL.map((item) => ({ url: item.url, tags: item.tags, source: "local-curated" as const })),
-  ].map((c) => {
-    let matchedCount = 0;
-    for (const tag of desiredTags) {
-      if (c.tags.includes(tag)) matchedCount += 1;
-    }
+  const pickBestUnused = (
+    items: { url: string; tags: string[]; source: "fpt-vn-official" | "local-curated" }[]
+  ) => {
+    const scored = items
+      .filter((c) => !usedSet.has(c.url))
+      .map((c) => {
+        let matchedCount = 0;
+        for (const tag of desiredTags) {
+          if (c.tags.includes(tag)) matchedCount += 1;
+        }
+        const score = matchedCount * 20 + Math.random() * 2;
+        return { url: c.url, score, matchedCount, source: c.source };
+      })
+      .filter((c) => c.matchedCount > 0)
+      .sort((a, b) => b.score - a.score);
 
-    // Never allow an unmatched image to outrank a topic-matched image
-    let score = matchedCount * 20;
-    if (matchedCount > 0 && c.source === "fpt-vn-official") {
-      score += 3;
-    }
-    if (usedSet.has(c.url)) {
-      score -= 15;
-    }
-    score += Math.random() * 2;
-    return { url: c.url, score, matchedCount, source: c.source };
-  });
-
-  const matchedOnly = allCandidates.filter((c) => c.matchedCount > 0);
-  const poolToSort = matchedOnly.length > 0 ? matchedOnly : allCandidates;
-  poolToSort.sort((a, b) => b.score - a.score);
-  const best = poolToSort[0];
-  const finalUrl = best?.url || "/images/banners/fpt-official-banner.jpg";
-  return {
-    url: finalUrl,
-    source: best?.source || "local-curated",
-    alreadyUsed: usedSet.has(finalUrl),
+    return scored[0] ? { url: scored[0].url, source: scored[0].source } : null;
   };
+
+  // 1a. Ưu tiên ảnh chưa dùng từ cache fpt.vn
+  const cachedFptPool = await syncFptVnImagePool(false);
+  const fromCachedFpt = pickBestUnused(
+    cachedFptPool.map((item) => ({ url: item.url, tags: item.tags, source: "fpt-vn-official" as const }))
+  );
+  if (fromCachedFpt) return fromCachedFpt;
+
+  // 1b. Nếu thiếu -> chủ động vào fpt.vn lấy ảnh mới (force refresh)
+  const freshFptPool = await syncFptVnImagePool(true);
+  const fromFreshFpt = pickBestUnused(
+    freshFptPool.map((item) => ({ url: item.url, tags: item.tags, source: "fpt-vn-official" as const }))
+  );
+  if (fromFreshFpt) return fromFreshFpt;
+
+  // 2. Nếu fpt.vn chưa có ảnh mới khớp chủ đề -> kiểm tra kho ảnh local chuẩn HD chưa từng dùng
+  const fromLocal = pickBestUnused(
+    LOCAL_CURATED_POOL.map((item) => ({ url: item.url, tags: item.tags, source: "local-curated" as const }))
+  );
+  if (fromLocal) return fromLocal;
+
+  // 3. Không còn ảnh chưa dùng -> trả về null để dùng công cụ tự tạo ảnh
+  return null;
 }

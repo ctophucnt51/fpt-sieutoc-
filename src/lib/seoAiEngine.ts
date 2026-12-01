@@ -428,13 +428,12 @@ Hãy viết lại hoàn toàn tự nhiên như nhân viên tư vấn người th
     .replace(/[^a-z0-9-]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-  // Tự động tạo ảnh bìa AI hoặc lấy ảnh đa dạng từ fpt.vn (tránh trùng lặp các bài gần đây)
+  // Tự động lấy ảnh chưa từng dùng trên fpt.vn hoặc dùng công cụ tự tạo ảnh dự phòng
   const fallbackThumb = pickThumbnail(safeKw, category);
   let thumbnail = fallbackThumb;
   let imageGeneratedBy: string = "fallback";
   if (params.generateImage !== false) {
-    const recentThumbnails = getAllArticles(true)
-      .slice(0, 10)
+    const usedThumbnails = getAllArticles(true)
       .map((a) => a.thumbnail)
       .filter(Boolean);
     const imgRes = await generateArticleCoverImage({
@@ -443,7 +442,7 @@ Hãy viết lại hoàn toàn tự nhiên như nhân viên tư vấn người th
       category,
       areaName: safeArea,
       slugHint: cleanSlug || safeKw,
-      usedUrls: recentThumbnails,
+      usedUrls: usedThumbnails,
       fallbackThumbnail: fallbackThumb,
     });
     thumbnail = imgRes.url;

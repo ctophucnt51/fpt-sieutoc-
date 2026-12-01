@@ -265,8 +265,9 @@ async function generateWithOpenAi(prompt: string, slugHint: string): Promise<{ o
 }
 
 /**
- * Tạo ảnh bìa AI phù hợp với nội dung bài viết SEO.
- * Tự động fallback giữa Gemini Image -> OpenAI Image -> Thumbnail tĩnh có sẵn.
+ * Tạo ảnh bìa phù hợp với nội dung bài viết SEO, tuyệt đối không dùng lại ảnh đã có ở bài viết khác:
+ * 1) Ưu tiên tự vào fpt.vn lấy ảnh chưa dùng (hoặc ảnh sản phẩm local HD chưa dùng).
+ * 2) Nếu thiếu, dự phòng bằng công cụ tự tạo ảnh (Gemini Image / OpenAI Image -> Editorial SVG).
  */
 export async function generateArticleCoverImage(params: {
   keyword: string;
@@ -280,6 +281,27 @@ export async function generateArticleCoverImage(params: {
   const prompt = buildImagePrompt(params);
   const slugHint = params.slugHint || params.keyword;
 
+  // 1. Ưu tiên lấy ảnh chính thức từ fpt.vn (hoặc local HD) CHƯA có bài viết nào sử dụng
+  try {
+    const picked = await pickDiverseFptVnCover({
+      keyword: params.keyword,
+      title: params.title,
+      category: params.category,
+      usedUrls: params.usedUrls,
+    });
+    if (picked) {
+      return {
+        success: true,
+        url: picked.url,
+        generatedBy: picked.source,
+        prompt,
+      };
+    }
+  } catch {
+    // fall through to AI/SVG image generation
+  }
+
+  // 2. Dự phòng khi thiếu ảnh chưa dùng trên fpt.vn: dùng công cụ tự tạo ảnh (Gemini / OpenAI)
   const hasGemini = Boolean((process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || "").trim());
   const hasOpenAi = Boolean((process.env.OPENAI_API_KEY || "").trim());
 
@@ -312,28 +334,7 @@ export async function generateArticleCoverImage(params: {
     }
   }
 
-  // 2. Chủ động lấy ảnh đa dạng từ trang chủ fpt.vn (đã cache local) + kho ảnh sản phẩm FPT
-  try {
-    const picked = await pickDiverseFptVnCover({
-      keyword: params.keyword,
-      title: params.title,
-      category: params.category,
-      usedUrls: params.usedUrls,
-    });
-    if (!picked.alreadyUsed) {
-      return {
-        success: true,
-        url: picked.url,
-        generatedBy: picked.source,
-        prompt,
-        error: lastError || undefined,
-      };
-    }
-  } catch {
-    // fall through to editorial SVG
-  }
-
-  // 3. Fallback cuối cùng: tạo ảnh bìa Editorial SVG theo tiêu đề
+  // 3. Dự phòng cuối cùng của công cụ tự tạo ảnh: tạo ảnh bìa Editorial SVG theo tiêu đề (100% duy nhất)
   try {
     const svgUrl = generateEditorialSvgCover({
       keyword: params.keyword,
