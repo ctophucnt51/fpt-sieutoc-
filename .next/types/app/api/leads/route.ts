@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-cpanel-release.AHLg1c/src/app/api/leads/route.ts
+// File: /private/tmp/gofpt-footer-release.ouJzlR/src/app/api/leads/route.ts
 import * as entry from '../../../../../src/app/api/leads/route.js'
 import type { NextRequest } from 'next/server.js'
 

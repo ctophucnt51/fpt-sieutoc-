@@ -49,7 +49,7 @@ export default function StickyMobileBar() {
   return (
     <nav
       aria-label="Thanh điều hướng di động"
-      className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-[21px] border border-slate-200 bg-white p-1.5 shadow-[0_6px_24px_rgba(15,23,42,0.14)] md:hidden"
+      className="sticky bottom-0 z-40 mx-auto w-[calc(100%-1rem)] max-w-lg shrink-0 rounded-[21px] border border-slate-200 bg-white p-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] shadow-[0_6px_24px_rgba(15,23,42,0.14)] md:hidden"
     >
       <div className="grid grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,1.25fr)_repeat(2,minmax(0,1fr))] items-stretch gap-0.5">
         <Link
