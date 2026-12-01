@@ -51,9 +51,10 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [leadsStatusFilter, setLeadsStatusFilter] = useState<string>("all");
   const menuButton = useRef<HTMLButtonElement>(null);
+  const closeMenuButton = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLDialogElement>(null);
-  const activeMobileTab = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const dialog = drawer.current;
@@ -67,7 +68,10 @@ export default function AdminPage() {
     const closeOnDesktop = () => {
       if (desktop.matches) setSidebarOpen(false);
     };
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      closeMenuButton.current?.focus({ preventScroll: true });
+    }
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     desktop.addEventListener("change", closeOnDesktop);
@@ -76,17 +80,6 @@ export default function AdminPage() {
       desktop.removeEventListener("change", closeOnDesktop);
     };
   }, [sidebarOpen]);
-
-  useEffect(() => {
-    const button = activeMobileTab.current;
-    const nav = button?.parentElement;
-    if (!button || !nav || nav.clientWidth === 0) return;
-    const buttonRect = button.getBoundingClientRect();
-    const navRect = nav.getBoundingClientRect();
-    if (buttonRect.right > navRect.right) nav.scrollLeft += buttonRect.right - navRect.right + 12;
-    if (buttonRect.left < navRect.left) nav.scrollLeft += buttonRect.left - navRect.left - 12;
-  }, [activeTab, isAuthenticated]);
-  const [leadsStatusFilter, setLeadsStatusFilter] = useState<string>("all");
 
   // Data states
   const [leads, setLeads] = useState<LeadRecord[]>([]);
@@ -459,20 +452,22 @@ export default function AdminPage() {
 
   const renderSidebarContent = (mobile = false) => (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain">
-      <div className="flex h-[72px] shrink-0 items-center justify-between gap-2 border-b border-slate-700/70 px-4">
-        <Link href="/admin" className="flex min-w-0 items-center gap-3" aria-label="GoFPT · Quản trị">
-          <div className="rounded-lg bg-white px-2 py-1.5">
-            <img src="/images/logo-ftel.svg" alt="" width={65} height={21} className="h-5 w-auto" />
-          </div>
-          <div className="min-w-0">
-            <span className="block truncate text-sm font-bold text-white">GoFPT</span>
-            <span className="block truncate text-[11px] text-slate-400">Quản trị website</span>
-          </div>
+      <div className="flex h-[72px] shrink-0 items-center justify-between gap-2 border-b border-slate-700/60 px-4">
+        <Link href="/admin" className="flex min-w-0 items-center gap-3 rounded-xl" aria-label="Admin Center">
+          <span className="grid h-9 w-[68px] shrink-0 place-items-center">
+            <img src="/images/logo-ftel-dark-bg.svg" alt="" width={109} height={36} className="h-auto w-[54px]" />
+          </span>
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="whitespace-nowrap text-[15px] font-semibold leading-none tracking-tight text-slate-50">
+              Admin <span className="text-orange-300">Center</span>
+            </span>
+            <span className="whitespace-nowrap text-[11px] font-medium leading-none text-slate-400">PhucN51</span>
+          </span>
         </Link>
         {mobile && (
           <button
             type="button"
-            autoFocus
+            ref={closeMenuButton}
             onClick={() => setSidebarOpen(false)}
             className="grid size-10 shrink-0 place-items-center rounded-lg text-slate-300 hover:bg-slate-800"
             aria-label="Đóng menu"
@@ -602,7 +597,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-slate-900 text-white lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-slate-900 text-white lg:flex">
         {renderSidebarContent()}
       </aside>
 
@@ -655,27 +650,6 @@ export default function AdminPage() {
               <span className="hidden whitespace-nowrap sm:inline">Làm mới</span>
             </button>
           </div>
-
-          <nav aria-label="Điều hướng nhanh" className="relative flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain px-3 pb-2 lg:hidden">
-            {navGroups.flatMap((group) => group.items).map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  ref={isActive ? activeMobileTab : undefined}
-                  type="button"
-                  onClick={() => selectTab(item.id)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-colors ${isActive
-                    ? "bg-slate-900 text-white"
-                    : "text-slate-600 hover:bg-slate-100"}`}
-                >
-                  {item.icon}
-                  {TAB_LABELS[item.id]}
-                </button>
-              );
-            })}
-          </nav>
         </header>
 
         <main id="admin-content" className="mx-auto w-full min-w-0 max-w-screen-2xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
