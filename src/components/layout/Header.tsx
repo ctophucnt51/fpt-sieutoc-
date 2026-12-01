@@ -165,7 +165,7 @@ export default function Header() {
                 height={26}
                 loading="eager"
                 decoding="async"
-                className="h-[26px] w-auto object-contain shrink-0"
+                className="h-6.5 w-auto object-contain shrink-0"
               />
               <div className="h-4 w-px bg-slate-200 shrink-0" />
               <span className="inline-flex items-center gap-1 font-black text-[13.5px] tracking-tight text-[#0F172A] whitespace-nowrap leading-none translate-y-[2px]">
