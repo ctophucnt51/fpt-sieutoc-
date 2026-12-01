@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-footer-release.ouJzlR/src/app/preview/kiem-tra-ha-tang/page.tsx
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/preview/kiem-tra-ha-tang/page.tsx
 import * as entry from '../../../../../src/app/preview/kiem-tra-ha-tang/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

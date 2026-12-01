@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-footer-release.ouJzlR/src/app/api/cron/seo-tick/route.ts
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/api/cron/seo-tick/route.ts
 import * as entry from '../../../../../../src/app/api/cron/seo-tick/route.js'
 import type { NextRequest } from 'next/server.js'
 

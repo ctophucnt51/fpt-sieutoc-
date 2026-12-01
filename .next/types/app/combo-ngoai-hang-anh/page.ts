@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-footer-release.ouJzlR/src/app/combo-ngoai-hang-anh/page.tsx
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/combo-ngoai-hang-anh/page.tsx
 import * as entry from '../../../../src/app/combo-ngoai-hang-anh/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

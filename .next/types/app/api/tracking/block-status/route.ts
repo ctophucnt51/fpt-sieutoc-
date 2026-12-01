@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-footer-release.ouJzlR/src/app/api/tracking/block-status/route.ts
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/api/tracking/block-status/route.ts
 import * as entry from '../../../../../../src/app/api/tracking/block-status/route.js'
 import type { NextRequest } from 'next/server.js'
 

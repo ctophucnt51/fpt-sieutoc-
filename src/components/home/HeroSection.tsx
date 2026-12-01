@@ -54,7 +54,7 @@ export default function HeroSection({
       </div>
 
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-x-10 lg:gap-y-4 items-start">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-10 lg:gap-y-4">
           {/* Hero introduction and featured packages */}
           <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-3 sm:space-y-4.5 text-left lg:text-left">
             {/* Top Pill Badge */}
@@ -271,7 +271,7 @@ export default function HeroSection({
           </div>
 
           {/* Right Column: Two-Step Coverage Check Form */}
-          <div className="mt-2 w-full lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:mt-0 xl:self-center">
+          <div className="mt-2 w-full lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:mt-0">
             <CoverageCheckForm
               layout="compact"
               defaultPackage={defaultPackage}
@@ -279,20 +279,19 @@ export default function HeroSection({
             />
           </div>
 
-          <ul
-            aria-label="Thiết bị và tiện ích FPT"
-            className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:col-span-7 lg:col-start-1 lg:row-start-2 xl:grid-cols-4"
-          >
-            {heroBenefits.map(({ Icon, title, description }) => (
-              <li key={title} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                <div className="mb-2.5 grid size-9 place-items-center rounded-xl bg-fpt-light text-fpt-action">
-                  <Icon aria-hidden="true" className="size-5" strokeWidth={1.8} />
-                </div>
-                <p className="text-sm font-extrabold leading-snug text-slate-900">{title}</p>
-                <p className="mt-1 text-xs font-medium leading-snug text-slate-600">{description}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="[container-type:inline-size] lg:col-span-7 lg:col-start-1 lg:row-start-2">
+            <ul aria-label="Thiết bị và tiện ích FPT" className="hero-benefits grid gap-2.5 sm:gap-3">
+              {heroBenefits.map(({ Icon, title, description }) => (
+                <li key={title} className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                  <div className="mb-2.5 grid size-9 place-items-center rounded-xl bg-fpt-light text-fpt-action">
+                    <Icon aria-hidden="true" className="size-5" strokeWidth={1.8} />
+                  </div>
+                  <p className="text-sm font-extrabold leading-snug text-slate-900">{title}</p>
+                  <p className="mt-1 text-xs font-medium leading-snug text-slate-600">{description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>
