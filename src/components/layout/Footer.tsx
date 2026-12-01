@@ -35,9 +35,9 @@ export default function Footer() {
               </div>
               <div>
                 <span className="font-extrabold text-base sm:text-lg text-[#0F172A] tracking-tight block">
-                  Lắp Mạng <span className="text-[#C44D06]">FPT Siêu Tốc</span>
+                  Lắp Mạng <span className="text-fpt-dark">FPT Siêu Tốc</span>
                 </span>
-                <span className="text-[11px] text-[#C44D06] font-bold block mt-0.5">
+                <span className="text-[11px] text-fpt-dark font-bold block mt-0.5">
                   {siteConfig.contact.partnerRole || "Kênh Đại Lý Tiếp Nhận Dịch Vụ FPT Telecom"}
                 </span>
               </div>
@@ -73,97 +73,97 @@ export default function Footer() {
           {/* Col 2: Dịch Vụ Tư Vấn */}
           <div>
             <h3 className="text-[#0F172A] font-bold text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-3.5 bg-[#F37021] rounded-full"></span>
+              <span className="w-1.5 h-3.5 bg-fpt-orange rounded-full"></span>
               Dịch Vụ Tư Vấn
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-[13px]">
               <li>
                 <Link
                   href="/lap-mang-fpt"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Lắp Internet Cáp Quang Wi-Fi 6</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/wifi-6"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Modem Wi-Fi 6 Băng Tần Kép</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/combo-ngoai-hang-anh"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Combo Internet + Ngoại Hạng Anh (EPL)</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/truyen-hinh-fpt"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Combo Truyền Hình FPT Play</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/camera-fpt"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Camera FPT AI An Ninh</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/bang-gia"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Bảng Giá Cước Mới Nhất</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/khuyen-mai"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Ưu Đãi &amp; Khuyến Mãi</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/quy-trinh-lap-dat"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Quy Trình Lắp Đặt 24H</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/hoi-dap"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Câu Hỏi Thường Gặp</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/tin-tuc"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Tin Tức &amp; Khuyến Mãi Mới Nhất</span>
                 </Link>
               </li>
@@ -173,7 +173,7 @@ export default function Footer() {
           {/* Col 3: Kênh Tư Vấn 24/7 (Long Châu Style Hotline Cards) */}
           <div>
             <h3 className="text-[#0F172A] font-bold text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-3.5 bg-[#F37021] rounded-full"></span>
+              <span className="w-1.5 h-3.5 bg-fpt-orange rounded-full"></span>
               Kênh Tư Vấn 24/7
             </h3>
             <ul className="space-y-3 text-xs sm:text-[13px]">
@@ -181,7 +181,7 @@ export default function Footer() {
               <li>
                 <div className="p-3 rounded-2xl bg-[#F4F6FB] border border-[#E4E8ED] hover:border-orange-300 transition-all">
                   <div className="flex items-start gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[#FFF4ED] border border-orange-200/70 p-1 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-fpt-light border border-orange-200/70 p-1 flex items-center justify-center shrink-0">
                       <img
                         src="/images/icons/svg/hotline.svg"
                         alt="Hotline"
@@ -194,7 +194,7 @@ export default function Footer() {
                       <span className="block text-[10px] text-[#475569] font-medium">Hotline Bán Hàng &amp; Tư Vấn:</span>
                       <a
                         href={siteConfig.contact.hotlineTel}
-                        className="text-[#0F172A] font-bold hover:text-[#F37021] text-sm sm:text-base tracking-tight transition-colors inline-block"
+                        className="text-[#0F172A] font-bold hover:text-fpt-dark text-sm sm:text-base tracking-tight transition-colors inline-block"
                       >
                         {siteConfig.contact.hotlineDisplay}
                       </a>
@@ -247,7 +247,7 @@ export default function Footer() {
                   <span className="text-[#475569] font-medium">Email hỗ trợ: </span>
                   <a
                     href="mailto:PhucNT51@fpt.com"
-                    className="text-[#0F172A] hover:text-[#C44D06] font-semibold transition-colors"
+                    className="text-[#0F172A] hover:text-fpt-dark font-semibold transition-colors"
                   >
                     PhucNT51@fpt.com
                   </a>
@@ -277,25 +277,25 @@ export default function Footer() {
           {/* Col 4: Pháp Lý & Chứng Nhận */}
           <div className="space-y-3.5">
             <h3 className="text-[#0F172A] font-bold text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-3.5 bg-[#F37021] rounded-full"></span>
+              <span className="w-1.5 h-3.5 bg-fpt-orange rounded-full"></span>
               Chính Sách &amp; Pháp Lý
             </h3>
             <ul className="space-y-2 text-xs sm:text-[13px]">
               <li>
                 <Link
                   href="/chinh-sach-bao-mat"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Chính Sách Bảo Mật Dữ Liệu Cá Nhân</span>
                 </Link>
               </li>
               <li>
                 <Link
                   href="/dieu-khoan"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-[#F37021] transition-all duration-200 hover:translate-x-1"
+                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
                 >
-                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-[#F37021] transition-colors" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] group-hover:text-fpt-dark transition-colors" />
                   <span>Điều Khoản Sử Dụng Dịch Vụ</span>
                 </Link>
               </li>
@@ -308,8 +308,8 @@ export default function Footer() {
 
             {/* Verified Partner Badge (Tuân thủ chuẩn Google Ads, không giả mạo chứng nhận chính phủ) */}
             <div className="pt-1">
-              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#FFF4ED] border border-orange-200/80 text-[#C44D06]">
-                <ShieldCheck className="w-5 h-5 shrink-0 text-[#C44D06]" />
+              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-fpt-light border border-orange-200/80 text-fpt-dark">
+                <ShieldCheck className="w-5 h-5 shrink-0 text-fpt-dark" />
                 <div className="text-[11px] leading-tight text-[#0F172A]">
                   <span className="font-bold block">Kênh Đại Lý FPT Telecom</span>
                   <span className="text-[10px] text-[#475569] font-normal">Tư vấn chính sách khuyến mãi chính hãng</span>

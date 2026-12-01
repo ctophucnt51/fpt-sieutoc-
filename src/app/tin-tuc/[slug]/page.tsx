@@ -152,7 +152,7 @@ export default function ArticleDetailPage({
 
             {/* Featured Image */}
             {article.thumbnail && (
-              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-2xs bg-gradient-to-br from-[#FFF4ED] via-slate-50 to-slate-100 flex items-center justify-center">
+              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-2xs bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
                 <img
                   src={article.thumbnail}
                   alt={article.title}
@@ -178,12 +178,12 @@ export default function ArticleDetailPage({
             <div
               className="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed
                 prose-headings:tracking-tight
-                prose-h2:text-lg sm:prose-h2:text-xl prose-h2:font-black prose-h2:text-fpt-orange prose-h2:pt-6 prose-h2:pb-2 prose-h2:border-b prose-h2:border-slate-200 prose-h2:mt-6 prose-h2:mb-3
+                prose-h2:text-lg sm:prose-h2:text-xl prose-h2:font-black prose-h2:text-fpt-dark prose-h2:pt-6 prose-h2:pb-2 prose-h2:border-b prose-h2:border-slate-200 prose-h2:mt-6 prose-h2:mb-3
                 prose-h3:text-base sm:prose-h3:text-lg prose-h3:font-bold prose-h3:text-slate-900 prose-h3:mt-5 prose-h3:mb-2
                 prose-p:leading-relaxed prose-p:text-slate-700 prose-p:my-3
                 prose-ul:my-3 prose-li:text-slate-700 prose-li:my-1
                 prose-strong:text-slate-900 prose-strong:font-bold
-                prose-a:text-fpt-orange prose-a:font-semibold hover:prose-a:underline"
+                prose-a:text-fpt-dark prose-a:font-semibold hover:prose-a:underline"
               dangerouslySetInnerHTML={{ __html: article.content }}
             />
 
@@ -199,7 +199,7 @@ export default function ArticleDetailPage({
               </div>
               <a
                 href={siteConfig.contact.hotlineTel}
-                className="px-4 py-2.5 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                className="px-4 py-2.5 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Phone className="w-3.5 h-3.5 fill-current" />
                 <span>Gọi {siteConfig.contact.hotlineDisplay}</span>
@@ -287,9 +287,9 @@ export default function ArticleDetailPage({
                     <Link
                       key={rel.id}
                       href={`/tin-tuc/${rel.slug}`}
-                      className="py-3 block group hover:text-fpt-orange transition-colors"
+                      className="py-3 block group hover:text-fpt-dark transition-colors"
                     >
-                      <h5 className="font-bold text-xs text-slate-800 group-hover:text-fpt-orange line-clamp-2 leading-snug">
+                      <h5 className="font-bold text-xs text-slate-800 group-hover:text-fpt-dark line-clamp-2 leading-snug">
                         {rel.title}
                       </h5>
                       <span className="text-[10px] text-slate-400 mt-1 block">

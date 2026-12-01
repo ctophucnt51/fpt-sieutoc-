@@ -57,7 +57,7 @@ function CamOnContent() {
       <div className="my-6 p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 text-left text-xs sm:text-sm space-y-2.5 shadow-2xs">
         <div className="flex justify-between items-center border-b border-slate-200/80 pb-2.5">
           <span className="text-slate-500 font-medium">Mã tiếp nhận hồ sơ:</span>
-          <span className="font-mono font-bold text-fpt-orange bg-orange-50 px-2.5 py-0.5 rounded-lg border border-orange-200/80 text-xs sm:text-sm shadow-2xs">
+          <span className="font-mono font-bold text-fpt-dark bg-orange-50 px-2.5 py-0.5 rounded-lg border border-orange-200/80 text-xs sm:text-sm shadow-2xs">
             {confirmation?.leadId || codeParam}
           </span>
         </div>
@@ -69,7 +69,7 @@ function CamOnContent() {
             </div>
             <div className="flex justify-between items-center">
               <span className="text-slate-500 font-medium">Gói quan tâm:</span>
-              <span className="font-bold text-fpt-orange">{confirmation.packageInterested}</span>
+              <span className="font-bold text-fpt-dark">{confirmation.packageInterested}</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-slate-500 font-medium">Khu vực:</span>
@@ -82,12 +82,12 @@ function CamOnContent() {
       {/* Next Steps Guide */}
       <div className="text-left bg-white/90 border border-slate-200/80 rounded-2xl p-4 sm:p-5 mb-6 space-y-3 shadow-2xs">
         <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-2">
-          <Clock className="w-4 h-4 text-fpt-orange" />
+          <Clock className="w-4 h-4 text-fpt-dark" />
           Các bước tiếp theo:
         </h3>
         <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600">
           <li className="flex items-start gap-2.5">
-            <span className="w-5 h-5 rounded-full bg-orange-100 text-fpt-orange text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+            <span className="w-5 h-5 rounded-full bg-orange-100 text-fpt-dark text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
               1
             </span>
             <span>
@@ -95,7 +95,7 @@ function CamOnContent() {
             </span>
           </li>
           <li className="flex items-start gap-2.5">
-            <span className="w-5 h-5 rounded-full bg-orange-100 text-fpt-orange text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+            <span className="w-5 h-5 rounded-full bg-orange-100 text-fpt-dark text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
               2
             </span>
             <span>
@@ -103,7 +103,7 @@ function CamOnContent() {
             </span>
           </li>
           <li className="flex items-start gap-2.5">
-            <span className="w-5 h-5 rounded-full bg-orange-100 text-fpt-orange text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+            <span className="w-5 h-5 rounded-full bg-orange-100 text-fpt-dark text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
               3
             </span>
             <span>
@@ -119,7 +119,7 @@ function CamOnContent() {
         <a
           href={siteConfig.contact.hotlineTel}
           onClick={handleHotlineCall}
-          className="w-full py-3.5 px-6 rounded-full bg-fpt-orange hover:bg-fpt-hover text-white font-bold text-xs sm:text-sm shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+          className="w-full py-3.5 px-6 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-bold text-xs sm:text-sm shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
         >
           <Phone className="w-4 h-4" />
           <span>GỌI HOTLINE: {siteConfig.contact.hotlineDisplay}</span>
@@ -127,7 +127,7 @@ function CamOnContent() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-fpt-orange transition-colors font-medium mt-2"
+            className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-fpt-dark transition-colors font-medium mt-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Quay về trang chủ</span>
@@ -150,7 +150,7 @@ export default function CamOnPage() {
       <Suspense
         fallback={
           <div className="max-w-xl w-full bg-white rounded-2xl border border-[#E4E8ED] p-8 text-center flex flex-col items-center justify-center shadow-[0_0_8px_-2px_rgba(243,112,33,0.08)]">
-            <Loader2 className="w-8 h-8 animate-spin text-fpt-orange" />
+            <Loader2 className="w-8 h-8 animate-spin text-fpt-dark" />
             <p className="mt-3 text-sm text-slate-500">Đang tải thông tin hồ sơ...</p>
           </div>
         }

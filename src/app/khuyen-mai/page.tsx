@@ -21,7 +21,7 @@ export default function KhuyenMaiPage() {
         headline={
           <>
             Ưu Đãi Lắp Mạng FPT:{" "}
-            <span className="text-[#F37021]">Tặng Wi-Fi 6 &amp; Camera AI 0đ</span>
+            <span className="text-fpt-dark">Tặng Wi-Fi 6 &amp; Camera AI 0đ</span>
           </>
         }
         subheadline="Đăng ký online để nhận tư vấn gói cước phù hợp, hỗ trợ khảo sát hạ tầng tận nơi và áp dụng ưu đãi tặng thêm tháng cước khi trả trước theo quy định."

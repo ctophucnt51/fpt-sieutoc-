@@ -89,10 +89,10 @@ export default function PricingSection({
                   key={pkg.id}
                   className={`flex min-w-0 flex-col rounded-[22px] border bg-white shadow-sm ${pkg.highlight ? "border-orange-300" : "border-slate-200"}`}
                 >
-                  <div className={`rounded-t-[21px] border-b border-slate-200/80 px-4 py-4 sm:px-5 ${isCombo ? "bg-[#FFF5ED]" : "bg-[#F0F6FE]"}`}>
+                  <div className={`rounded-t-[21px] border-b border-slate-200/80 px-4 py-4 sm:px-5 ${isCombo ? "bg-fpt-light" : "bg-[#F0F6FE]"}`}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span className={`grid size-10 shrink-0 place-items-center rounded-xl border bg-white ${isCombo ? "border-orange-200 text-[#9A3412]" : "border-blue-200 text-blue-800"}`}>
+                        <span className={`grid size-10 shrink-0 place-items-center rounded-xl border bg-white ${isCombo ? "border-orange-200 text-fpt-dark" : "border-blue-200 text-blue-800"}`}>
                           <CategoryIcon aria-hidden="true" className="size-[18px]" />
                         </span>
                         <div className="min-w-0">
@@ -101,7 +101,7 @@ export default function PricingSection({
                         </div>
                       </div>
                       {pkg.highlight && (
-                        <span className="shrink-0 rounded-full bg-[#FFEDD5] px-2 py-1 text-[10px] font-bold text-[#9A3412]">Nổi bật</span>
+                        <span className="shrink-0 rounded-full bg-[#FFEDD5] px-2 py-1 text-[10px] font-bold text-fpt-dark">Nổi bật</span>
                       )}
                     </div>
 
@@ -144,7 +144,7 @@ export default function PricingSection({
                       type="button"
                       onClick={() => openLeadModal(pkg.name)}
                       className={`mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors ${pkg.highlight
-                        ? "bg-[#C2410C] text-white hover:bg-[#9A3412]"
+                        ? "bg-fpt-orange text-fpt-navy hover:bg-fpt-hover"
                         : "border border-slate-300 bg-white text-slate-900 hover:border-slate-900 hover:bg-slate-50"}`}
                     >
                       <span>Chọn gói {pkg.name}</span>

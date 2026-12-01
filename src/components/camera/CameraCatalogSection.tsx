@@ -157,7 +157,7 @@ export default function CameraCatalogSection() {
         {/* Heading + Filter */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-[#C44D06] border border-orange-200 font-bold text-xs uppercase tracking-wider mb-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-fpt-dark border border-orange-200 font-bold text-xs uppercase tracking-wider mb-2">
               <Camera className="w-3.5 h-3.5" />
               <span>Danh Mục Thiết Bị Chính Hãng FPT</span>
             </span>
@@ -184,7 +184,7 @@ export default function CameraCatalogSection() {
                 onClick={() => setFilter(tab.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                   filter === tab.id
-                    ? "bg-fpt-orange text-white border-fpt-orange shadow-xs"
+                    ? "bg-fpt-orange text-fpt-navy border-fpt-orange shadow-xs"
                     : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                 }`}
               >
@@ -219,7 +219,7 @@ export default function CameraCatalogSection() {
               <div className="p-5 flex-1 flex flex-col">
                 <h3 className="text-lg font-black text-slate-900">{cam.name}</h3>
                 {cam.price && (
-                  <div className="mt-1.5 text-lg font-black text-fpt-orange">
+                  <div className="mt-1.5 text-lg font-black text-fpt-dark">
                     {cam.price}{" "}
                     <span className="text-xs font-normal text-slate-500">/ thiết bị</span>
                   </div>
@@ -227,7 +227,7 @@ export default function CameraCatalogSection() {
 
                 <div className="mt-3 space-y-1.5 text-xs text-slate-600">
                   <div className="flex items-start gap-2">
-                    <Cpu className="w-3.5 h-3.5 text-fpt-orange shrink-0 mt-0.5" />
+                    <Cpu className="w-3.5 h-3.5 text-fpt-dark shrink-0 mt-0.5" />
                     <span>
                       <strong className="text-slate-800">Độ phân giải:</strong> {cam.resolution} • {cam.lens}
                     </span>
@@ -268,7 +268,7 @@ export default function CameraCatalogSection() {
                   <button
                     type="button"
                     onClick={() => openLeadModal(`Camera AI - ${cam.name}`)}
-                    className="w-full py-2.5 px-4 rounded-xl bg-fpt-orange hover:bg-orange-600 text-white text-xs font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy text-xs font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <PhoneCall className="w-3.5 h-3.5" />
                     <span>Nhận Báo Giá &amp; Tư Vấn Lắp Đặt</span>
@@ -307,14 +307,14 @@ export default function CameraCatalogSection() {
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="font-black text-sm text-slate-900">{plan.name}</span>
                   {plan.highlight && (
-                    <span className="px-2 py-0.5 rounded-full bg-orange-100 text-[#C44D06] text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-orange-100 text-fpt-dark text-[10px] font-bold">
                       Ưu đãi
                     </span>
                   )}
                 </div>
                 <div className="text-xs font-semibold text-blue-700 mb-3">{plan.retention}</div>
                 <div className="mb-3">
-                  <span className="text-2xl font-black text-fpt-orange">{plan.price}</span>
+                  <span className="text-2xl font-black text-fpt-dark">{plan.price}</span>
                   <span className="text-xs text-slate-500 font-medium"> {plan.unit}</span>
                 </div>
                 <p className="text-[11.5px] text-slate-600 leading-relaxed mb-4 flex-1">
@@ -334,7 +334,7 @@ export default function CameraCatalogSection() {
           {/* Combo Internet FPT + Gift 1 Camera Promo */}
           <div className="mt-6 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50/70 to-white border border-orange-200 p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-fpt-orange text-white flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-11 h-11 rounded-2xl bg-fpt-orange text-fpt-navy flex items-center justify-center shrink-0 shadow-xs">
                 <Gift className="w-5 h-5" />
               </div>
               <div>
@@ -349,7 +349,7 @@ export default function CameraCatalogSection() {
             <button
               type="button"
               onClick={() => openLeadModal("Combo Internet FPT + Tặng 1 Camera (Miễn phí lưu trữ)")}
-              className="shrink-0 px-5 py-3 rounded-xl bg-fpt-orange hover:bg-orange-600 text-white text-xs font-extrabold uppercase tracking-wide shadow-xs transition-colors cursor-pointer"
+              className="shrink-0 px-5 py-3 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy text-xs font-extrabold uppercase tracking-wide shadow-xs transition-colors cursor-pointer"
             >
               Nhận Ưu Đãi Combo Ngay
             </button>

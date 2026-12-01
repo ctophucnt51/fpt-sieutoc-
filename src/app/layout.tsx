@@ -19,7 +19,7 @@ export const revalidate = 60;
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F37021",
+  themeColor: "#FF7A1A",
 };
 
 export const metadata: Metadata = {
@@ -164,7 +164,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen flex flex-col font-sans antialiased text-[#2F364A] bg-[#F4F6FB] selection:bg-[#FFF4ED] selection:text-[#F37021]">
+      <body className="min-h-screen flex flex-col font-sans antialiased text-[#2F364A] bg-[#F4F6FB] selection:bg-fpt-light selection:text-fpt-dark">
         <ConfigProvider initialConfig={dynamicConfig}>
           <LeadModalProvider>
             <TrackingLoader />

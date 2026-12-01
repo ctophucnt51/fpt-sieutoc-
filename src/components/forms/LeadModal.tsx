@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import CoverageCheckForm from "./CoverageCheckForm";
 
 interface LeadModalProps {
@@ -10,22 +10,18 @@ interface LeadModalProps {
 }
 
 export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModalProps) {
-  // Close on Escape key press
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    if (isOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+      dialog.querySelector<HTMLButtonElement>('[aria-label="Đóng cửa sổ"]')?.focus({ preventScroll: true });
+    } else if (!isOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isOpen]);
 
   const isGeneralModal =
     !selectedPackage ||
@@ -33,26 +29,32 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
     /top bar|header|kiểm tra hạ tầng|yêu cầu tư vấn/i.test(selectedPackage);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      {/* Backdrop */}
-      <div
-        onClick={onClose}
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs animate-backdrop-in"
-        aria-hidden="true"
-      />
-
-      {/* Modal Dialog Card Container */}
-      <div className="relative w-full max-w-lg z-10 overflow-y-auto my-auto max-h-[96vh] flex flex-col animate-modal-in">
-        <CoverageCheckForm
-          id="modal-lead-form"
-          layout="compact"
-          lockPackage={!isGeneralModal}
-          defaultPackage={isGeneralModal ? "Combo Ngoại Hạng Anh" : selectedPackage}
-          formLocation="lead-modal-form"
-          onSuccess={onClose}
-          onClose={onClose}
-        />
-      </div>
-    </div>
+    <dialog
+      ref={dialogRef}
+      id="site-lead-dialog"
+      aria-label="Kiểm tra khu vực lắp đặt"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[22px] bg-transparent p-0 backdrop:bg-slate-950/55 sm:inset-0 sm:m-auto sm:w-[calc(100%_-_2rem)] sm:max-w-lg sm:rounded-[22px]"
+    >
+      {isOpen && (
+        <div className="bg-white pb-[env(safe-area-inset-bottom)] sm:pb-0">
+          <CoverageCheckForm
+            id="modal-lead-form"
+            layout="compact"
+            lockPackage={!isGeneralModal}
+            defaultPackage={isGeneralModal ? "Combo Ngoại Hạng Anh" : selectedPackage}
+            formLocation="lead-modal-form"
+            onSuccess={onClose}
+            onClose={onClose}
+          />
+        </div>
+      )}
+    </dialog>
   );
 }

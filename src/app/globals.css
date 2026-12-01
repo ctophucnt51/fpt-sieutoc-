@@ -5,14 +5,16 @@
 :root {
   --font-inter: "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   
-  /* Brand colors (Long Chau blue -> FPT orange) */
-  --fpt-orange: #F37021;
-  --fpt-orange-hover: #E05D10;
-  --fpt-orange-light: #FFF4ED;
-  
-  /* Long Chau Design Tokens */
-  --lc-primary: #F37021;
-  --lc-primary-hover: #E05D10;
+  /* Shared GoFPT colors. RGB channels keep Tailwind opacity modifiers available. */
+  --fpt-orange: 255 122 26;
+  --fpt-orange-hover: 245 108 16;
+  --fpt-orange-light: 255 244 234;
+  --fpt-orange-border: 254 215 170;
+  --fpt-orange-dark: 154 52 18;
+  --fpt-orange-action: 194 65 12;
+
+  --lc-primary: rgb(var(--fpt-orange));
+  --lc-primary-hover: rgb(var(--fpt-orange-hover));
   --lc-bg-layer: #F4F6FB;
   --lc-card-border: #E4E8ED;
   --lc-title: #20283D;
@@ -58,7 +60,7 @@ body {
 
 /* Accessibility: Focus visible styling */
 :focus-visible {
-  outline: 2px solid #F37021;
+  outline: 2px solid rgb(var(--fpt-orange-action));
   outline-offset: 2px;
 }
 
@@ -101,7 +103,7 @@ h1, h2, h3, h4 {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F37021;
+  background: rgb(var(--fpt-orange));
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
@@ -168,13 +170,13 @@ h1, h2, h3, h4 {
 .animate-shimmer-orange {
   background: linear-gradient(
     120deg,
-    #F37021 0%,
-    #F37021 40%,
+    rgb(var(--fpt-orange)) 0%,
+    rgb(var(--fpt-orange)) 40%,
     #FFE3D1 50%,
     #FFFFFF 52%,
     #FFE3D1 54%,
-    #F37021 64%,
-    #F37021 100%
+    rgb(var(--fpt-orange)) 64%,
+    rgb(var(--fpt-orange)) 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -209,4 +211,16 @@ body:has(#mobile-site-menu[open]) {
   to {
     transform: translateX(0);
   }
+}
+
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 639px) {
+  #site-lead-dialog[open] {
+    animation: lead-sheet-enter 200ms ease-out;
+  }
+}
+
+@keyframes lead-sheet-enter {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }

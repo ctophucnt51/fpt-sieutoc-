@@ -110,7 +110,7 @@ export default function SearchableAreaSelect({
         }}
         className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer bg-[#F8FAFC] hover:bg-white focus-within:bg-white ${
           isOpen
-            ? "border-[#F37021] ring-2 ring-orange-500/15 bg-white"
+            ? "border-fpt-orange ring-2 ring-orange-500/15 bg-white"
             : "border-[#E2E8F0] hover:border-slate-300"
         }`}
       >

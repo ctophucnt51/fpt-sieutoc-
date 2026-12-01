@@ -68,8 +68,8 @@ export default function TinTucPage({
               href={cat.id === "all" ? "/tin-tuc" : `/tin-tuc?category=${cat.id}`}
               className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                 currentCategory === cat.id
-                  ? "bg-[#C2410C] text-white shadow-[0_2px_10px_rgba(194,65,12,0.3)]"
-                  : "bg-white text-[#2F364A] border border-[#E4E8ED] hover:border-orange-200 hover:text-[#F37021] shadow-[0_0_8px_-2px_rgba(243,112,33,0.06)]"
+                  ? "bg-fpt-action text-white shadow-[0_2px_10px_rgba(194,65,12,0.3)]"
+                  : "bg-white text-[#2F364A] border border-[#E4E8ED] hover:border-orange-200 hover:text-fpt-dark shadow-[0_0_8px_-2px_rgba(243,112,33,0.06)]"
               }`}
             >
               {cat.name}
@@ -81,7 +81,7 @@ export default function TinTucPage({
         {currentCategory === "all" && featuredArticle && (
           <div className="mb-10 rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs hover:border-slate-300 transition-all group">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-7 overflow-hidden relative aspect-video lg:aspect-auto lg:min-h-[300px] bg-gradient-to-br from-[#FFF4ED] via-slate-50 to-slate-100 flex items-center justify-center">
+              <div className="lg:col-span-7 overflow-hidden relative aspect-video lg:aspect-auto lg:min-h-[300px] bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
                 <img
                   src={featuredArticle.thumbnail}
                   alt={featuredArticle.title}
@@ -111,7 +111,7 @@ export default function TinTucPage({
                     </span>
                   </div>
 
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug group-hover:text-fpt-orange transition-colors">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug group-hover:text-fpt-dark transition-colors">
                     <Link href={`/tin-tuc/${featuredArticle.slug}`}>
                       {featuredArticle.title}
                     </Link>
@@ -128,7 +128,7 @@ export default function TinTucPage({
                   </span>
                   <Link
                     href={`/tin-tuc/${featuredArticle.slug}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-fpt-orange transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 hover:text-fpt-dark transition-colors"
                   >
                     <span>Đọc tiếp</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -147,7 +147,7 @@ export default function TinTucPage({
               className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all overflow-hidden flex flex-col justify-between group"
             >
               <div>
-                <div className="relative overflow-hidden aspect-video bg-gradient-to-br from-[#FFF4ED] via-slate-50 to-slate-100 flex items-center justify-center">
+                <div className="relative overflow-hidden aspect-video bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
                   <img
                     src={article.thumbnail}
                     alt={article.title}
@@ -181,7 +181,7 @@ export default function TinTucPage({
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-sm sm:text-base text-slate-900 group-hover:text-fpt-orange transition-colors line-clamp-2 leading-snug">
+                  <h3 className="font-bold text-sm sm:text-base text-slate-900 group-hover:text-fpt-dark transition-colors line-clamp-2 leading-snug">
                     <Link href={`/tin-tuc/${article.slug}`}>
                       {article.title}
                     </Link>
@@ -199,7 +199,7 @@ export default function TinTucPage({
                 </span>
                 <Link
                   href={`/tin-tuc/${article.slug}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:text-fpt-orange transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:text-fpt-dark transition-colors"
                 >
                   <span>Chi tiết</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -223,7 +223,7 @@ export default function TinTucPage({
           <div className="flex items-center gap-3 shrink-0">
             <a
               href={siteConfig.contact.hotlineTel}
-              className="px-5 py-2.5 rounded-full bg-fpt-orange hover:bg-fpt-hover text-white font-bold text-xs shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95"
+              className="px-5 py-2.5 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-bold text-xs shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95"
             >
               <Phone className="w-3.5 h-3.5 fill-current" />
               <span>Gọi {siteConfig.contact.hotlineDisplay}</span>

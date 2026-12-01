@@ -19,7 +19,7 @@ export default function HeroSection({
   badge = "Đại lý tiếp nhận đăng ký Internet FPT",
   headline = (
     <>
-      Lắp Mạng FPT <span className="text-[#F37021]">Wi-Fi 6 Siêu Tốc</span>
+      Lắp Mạng FPT <span className="text-fpt-dark">Wi-Fi 6 Siêu Tốc</span>
     </>
   ),
   subheadline,
@@ -31,7 +31,7 @@ export default function HeroSection({
   const { openLeadModal } = useLeadModal();
 
   return (
-    <section className="relative bg-gradient-to-br from-[#F8FAFC] via-white to-[#FFF7F2] pt-3.5 pb-6 sm:pt-7 sm:pb-11 border-b border-[#E4E8ED] overflow-hidden max-w-full">
+    <section className="relative bg-gradient-to-br from-[#F8FAFC] via-white to-fpt-light pt-3.5 pb-6 sm:pt-7 sm:pb-11 border-b border-[#E4E8ED] overflow-hidden max-w-full">
       {/* Subtle Nationwide Fiber Optic Infrastructure Map Backdrop (Desktop) */}
       <div className="hidden lg:block absolute right-[38%] top-1/2 -translate-y-1/2 w-[540px] h-[540px] pointer-events-none select-none opacity-[0.12]">
         <img
@@ -83,7 +83,7 @@ export default function HeroSection({
                 <div className="hidden sm:flex lg:hidden items-center justify-center gap-2 pt-0.5">
                   <a
                     href="#lead-form"
-                    className="flex-1 py-2.5 px-3 rounded-full bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white font-extrabold text-xs text-center shadow-sm active:scale-95 transition-transform whitespace-nowrap"
+                    className="flex-1 py-2.5 px-3 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-extrabold text-xs text-center shadow-sm active:scale-95 transition-transform whitespace-nowrap"
                   >
                     Kiểm tra lắp đặt ↓
                   </a>
@@ -134,7 +134,7 @@ export default function HeroSection({
                     <span className="text-[11px] sm:text-xs font-extrabold text-[#0F172A] leading-tight whitespace-nowrap">
                       Camera FPT AI
                     </span>
-                    <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold text-[#9A3412] bg-[#FFF4ED] px-2 py-0.5 rounded-full whitespace-nowrap">
+                    <span className="mt-1 text-[9.5px] sm:text-[10px] font-bold text-fpt-dark bg-fpt-light px-2 py-0.5 rounded-full whitespace-nowrap">
                       Tùy gói và khu vực
                     </span>
                   </div>
@@ -165,7 +165,7 @@ export default function HeroSection({
                 <div className="grid grid-cols-2 gap-2 sm:gap-4">
                   {/* Card 1: Combo Net + Ngoại Hạng Anh 220K */}
                   <div
-                    className="rounded-2xl bg-white p-2.5 sm:p-4 border border-[#E4E8ED] border-t-[3px] border-t-[#F37021] hover:border-[#F37021] shadow-[0_4px_16px_rgba(243,112,33,0.08)] hover:shadow-[0_8px_24px_rgba(243,112,33,0.16)] transition-all group flex flex-col justify-between"
+                    className="rounded-2xl bg-white p-2.5 sm:p-4 border border-[#E4E8ED] border-t-[3px] border-t-fpt-orange hover:border-fpt-orange shadow-[0_4px_16px_rgba(243,112,33,0.08)] hover:shadow-[0_8px_24px_rgba(243,112,33,0.16)] transition-all group flex flex-col justify-between"
                   >
                     <div>
                       <div className="hidden sm:flex items-center justify-between gap-1.5 mb-2">
@@ -179,19 +179,19 @@ export default function HeroSection({
                           />
                           <span>Bản quyền Ngoại hạng Anh</span>
                         </span>
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#C2410C] text-white whitespace-nowrap">
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fpt-action text-white whitespace-nowrap">
                           PHỔ BIẾN
                         </span>
                       </div>
 
-                      <h2 className="text-xs sm:text-[15px] font-black text-[#0F172A] group-hover:text-[#F37021] transition-colors leading-snug">
+                      <h2 className="text-xs sm:text-[15px] font-black text-[#0F172A] group-hover:text-fpt-dark transition-colors leading-snug">
                         <span className="sm:hidden">Combo Ngoại Hạng Anh</span>
                         <span className="hidden sm:inline">Combo Internet + Ngoại Hạng Anh</span>
                       </h2>
 
                       <div className="flex flex-col sm:flex-row items-start sm:items-baseline justify-between gap-1 sm:gap-2 my-2">
                         <div className="flex items-baseline gap-1 whitespace-nowrap">
-                          <span className="text-[clamp(1rem,4.6vw,1.25rem)] sm:text-2xl font-black text-[#9A3412] tracking-tight leading-none">
+                          <span className="text-[clamp(1rem,4.6vw,1.25rem)] sm:text-2xl font-black text-fpt-dark tracking-tight leading-none">
                             220.000đ
                           </span>
                           <span className="text-[10px] sm:text-xs text-[#475569] font-semibold">/tháng</span>
@@ -215,7 +215,7 @@ export default function HeroSection({
 
                     <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                       <span className="hidden sm:inline text-[11px] font-semibold text-[#475569] whitespace-nowrap">Lắp đặt 24h</span>
-                      <button type="button" onClick={() => openLeadModal("Combo GIGA")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
+                      <button type="button" onClick={() => openLeadModal("Combo GIGA")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
                         <span>Đăng ký gói này</span>
                         <ArrowRight className="hidden sm:block w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                       </button>
@@ -224,7 +224,7 @@ export default function HeroSection({
 
                   {/* Card 2: Gói chỉ Internet Wi-Fi 6 195K */}
                   <div
-                    className="rounded-2xl bg-white p-2.5 sm:p-4 border border-[#E4E8ED] border-t-[3px] border-t-[#0F172A] hover:border-[#F37021] shadow-2xs hover:shadow-[0_8px_24px_rgba(15,23,42,0.1)] transition-all group flex flex-col justify-between"
+                    className="rounded-2xl bg-white p-2.5 sm:p-4 border border-[#E4E8ED] border-t-[3px] border-t-[#0F172A] hover:border-fpt-orange shadow-2xs hover:shadow-[0_8px_24px_rgba(15,23,42,0.1)] transition-all group flex flex-col justify-between"
                   >
                     <div>
                       <div className="hidden sm:flex items-center justify-between gap-1.5 mb-2">
@@ -243,7 +243,7 @@ export default function HeroSection({
                         </span>
                       </div>
 
-                      <h2 className="text-xs sm:text-[15px] font-black text-[#0F172A] group-hover:text-[#F37021] transition-colors leading-snug">
+                      <h2 className="text-xs sm:text-[15px] font-black text-[#0F172A] group-hover:text-fpt-dark transition-colors leading-snug">
                         <span className="sm:hidden">Internet Wi-Fi 6</span>
                         <span className="hidden sm:inline">Chỉ Internet Wi-Fi 6 Siêu Tốc</span>
                       </h2>
@@ -274,7 +274,7 @@ export default function HeroSection({
 
                     <div className="mt-2 sm:mt-3 pt-2 sm:pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                       <span className="hidden sm:inline text-[11px] font-semibold text-[#475569] whitespace-nowrap">Khảo sát 0đ</span>
-                      <button type="button" onClick={() => openLeadModal("SKY")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full bg-[#0F172A] group-hover:bg-[#F37021] text-white text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
+                      <button type="button" onClick={() => openLeadModal("SKY")} className="inline-flex w-full sm:w-auto min-h-10 items-center justify-center gap-1 px-1.5 sm:px-3 py-1.5 rounded-full bg-[#0F172A] group-hover:bg-fpt-orange group-hover:text-fpt-navy text-white text-xs font-bold shadow-2xs transition-all whitespace-nowrap shrink-0">
                         <span>Đăng ký gói này</span>
                         <ArrowRight className="hidden sm:block w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                       </button>
@@ -287,7 +287,7 @@ export default function HeroSection({
                   <div className="grid grid-cols-5 gap-2">
                     <a
                       href="#lead-form"
-                      className="col-span-3 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(184,67,0,0.25)] active:scale-[0.98] transition-transform whitespace-nowrap"
+                      className="col-span-3 py-2.5 px-3 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(184,67,0,0.25)] active:scale-[0.98] transition-transform whitespace-nowrap"
                     >
                       <Sparkles className="w-3.5 h-3.5 shrink-0" />
                       <span>Kiểm tra lắp đặt</span>
@@ -296,7 +296,7 @@ export default function HeroSection({
                       href={siteConfig.contact.hotlineTel}
                       className="col-span-2 py-2.5 px-2.5 rounded-xl bg-white border border-[#E4E8ED] text-[#0F172A] font-extrabold text-xs flex items-center justify-center gap-1 shadow-2xs active:scale-[0.98] transition-transform whitespace-nowrap"
                     >
-                      <PhoneCall className="w-3.5 h-3.5 text-[#F37021] shrink-0" />
+                      <PhoneCall className="w-3.5 h-3.5 text-fpt-dark shrink-0" />
                       <span>Gọi ngay</span>
                     </a>
                   </div>
@@ -348,7 +348,7 @@ export default function HeroSection({
                         <span className="text-[11px] font-extrabold text-[#0F172A] leading-tight">
                           Camera AI
                         </span>
-                        <span className="text-[9px] font-semibold text-[#9A3412] leading-tight mt-0.5">
+                        <span className="text-[9px] font-semibold text-fpt-dark leading-tight mt-0.5">
                           Tùy gói và khu vực
                         </span>
                       </div>
@@ -427,7 +427,7 @@ export default function HeroSection({
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-[#0F172A] truncate">Modem Wi-Fi 6</p>
-                      <p className="text-[10px] text-[#9A3412] font-semibold truncate">195K/th &bull; 1 Gbps</p>
+                      <p className="text-[10px] text-fpt-dark font-semibold truncate">195K/th &bull; 1 Gbps</p>
                     </div>
                   </div>
 

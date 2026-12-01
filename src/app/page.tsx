@@ -26,7 +26,7 @@ export default function HomePage() {
           <>
             Lắp Mạng FPT Wi-Fi 6 &amp;{" "}
             <br className="hidden sm:inline" />
-            <span className="text-[#F37021]">Combo Internet Ngoại Hạng Anh</span>
+            <span className="text-fpt-dark">Combo Internet Ngoại Hạng Anh</span>
           </>
         }
         showPriorityCards={true}

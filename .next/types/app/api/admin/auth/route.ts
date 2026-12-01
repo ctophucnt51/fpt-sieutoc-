@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-pricing-release.iduxIh/src/app/api/admin/auth/route.ts
+// File: /private/tmp/gofpt-form-orange-release.waXQyB/src/app/api/admin/auth/route.ts
 import * as entry from '../../../../../../src/app/api/admin/auth/route.js'
 import type { NextRequest } from 'next/server.js'
 

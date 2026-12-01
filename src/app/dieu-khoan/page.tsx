@@ -21,13 +21,13 @@ export default function DieuKhoanPage() {
           <div className="border-b border-[#E4E8ED] pb-6">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-fpt-orange hover:underline mb-4 min-h-[44px]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-fpt-dark hover:underline mb-4 min-h-[44px]"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Quay lại trang chủ</span>
             </Link>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 text-fpt-orange flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 text-fpt-dark flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div>

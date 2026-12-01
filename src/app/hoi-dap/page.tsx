@@ -19,7 +19,7 @@ export default function HoiDapPage() {
         badge="Trung Tâm Hỗ Trợ • Giải Đáp Nhanh 24/7"
         headline={
           <>
-            Câu Hỏi Thường Gặp <span className="text-[#F37021]">Dịch Vụ FPT</span>
+            Câu Hỏi Thường Gặp <span className="text-fpt-dark">Dịch Vụ FPT</span>
           </>
         }
         subheadline="Tổng hợp chi tiết các câu hỏi về thủ tục đăng ký, gói cước, thiết bị Wi-Fi 6, Camera AI và chính sách bảo trì kỹ thuật."

@@ -93,7 +93,7 @@ export default function Header() {
       href: "/khuyen-mai",
       label: "Ưu Đãi",
       badge: "HOT",
-      badgeColor: "bg-[#C2410C] text-white",
+      badgeColor: "bg-fpt-action text-white",
     },
     {
       href: "/tin-tuc",
@@ -107,11 +107,11 @@ export default function Header() {
     <>
     <header className="sticky-header sticky top-0 z-40 w-full transition-all bg-white">
       {/* TẦNG 1: TOP PROMO BAR (Chỉ hiển thị trên Desktop, Ẩn hoàn toàn trên Mobile theo yêu cầu) */}
-      <div className="hidden lg:block bg-[#FFF4ED] border-b border-orange-200/60 text-slate-800 text-[11px] sm:text-xs py-1 px-3 sm:px-6">
+      <div className="hidden lg:block bg-fpt-light border-b border-orange-200/60 text-slate-800 text-[11px] sm:text-xs py-1 px-3 sm:px-6">
         <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-2 min-h-[26px]">
           {/* Desktop Left: Announcement */}
           <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C2410C] text-white text-[9px] font-extrabold tracking-wide uppercase shrink-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-fpt-action text-white text-[9px] font-extrabold tracking-wide uppercase shrink-0">
               <Flame className="w-3 h-3 shrink-0" />
               {siteConfig.promo?.topBarBadge || "Ưu Đãi"}
             </span>
@@ -131,7 +131,7 @@ export default function Header() {
             <span className="text-slate-300 inline">|</span>
             <button
               onClick={() => handleOpenPromoModal("Top Bar Kiểm Tra Hạ Tầng")}
-              className="inline-flex items-center gap-1 text-[#9A3412] hover:text-[#F37021] font-bold hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-fpt-dark hover:text-fpt-dark font-bold hover:underline cursor-pointer"
             >
               <span>Kiểm tra hạ tầng</span>
               <ArrowRight className="w-3 h-3" />
@@ -179,7 +179,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => handleOpenPromoModal("GENERAL")}
-              className="hidden min-[405px]:flex px-3.5 py-2 rounded-2xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] active:scale-95 text-white font-extrabold text-[11px] shadow-[0_3px_10px_rgba(243,112,33,0.3)] transition-all items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
+              className="hidden min-[405px]:flex px-3.5 py-2 rounded-2xl bg-fpt-orange hover:bg-fpt-hover active:scale-95 text-fpt-navy font-extrabold text-[11px] shadow-[0_3px_10px_rgba(243,112,33,0.3)] transition-all items-center gap-1.5 shrink-0 cursor-pointer whitespace-nowrap"
             >
               <Headset className="w-3.5 h-3.5 shrink-0" />
               <span>Tư vấn ngay</span>
@@ -207,7 +207,7 @@ export default function Header() {
               <span className="font-black text-base xl:text-[17px] text-[#20283D] tracking-tight whitespace-nowrap leading-none">
                 FPT <span className="animate-shimmer-orange">Siêu Tốc</span>
               </span>
-              <span className="text-[10px] xl:text-[10.5px] text-[#9A3412] font-bold leading-none mt-1 whitespace-nowrap">
+              <span className="text-[10px] xl:text-[10.5px] text-fpt-dark font-bold leading-none mt-1 whitespace-nowrap">
                 Tiếp nhận đăng ký 24/7
               </span>
             </div>
@@ -228,8 +228,8 @@ export default function Header() {
                   href={link.href}
                   className={`flex items-center gap-1 px-2.5 xl:px-3 py-1.5 rounded-xl text-[12.5px] xl:text-[13px] font-bold transition-all whitespace-nowrap ${
                     isActive
-                      ? "text-[#F37021] bg-[#FFF4ED]"
-                      : "text-[#2F364A] hover:text-[#F37021] hover:bg-[#F4F6FB]"
+                      ? "text-fpt-dark bg-fpt-light"
+                      : "text-[#2F364A] hover:text-fpt-dark hover:bg-[#F4F6FB]"
                   }`}
                 >
                   <span>{link.label}</span>
@@ -248,16 +248,16 @@ export default function Header() {
             <a
               href={siteConfig.contact.hotlineTel}
               onClick={() => handleHotlineClick("Header Hotline Pill")}
-              className="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F4F6FB] hover:bg-[#FFF4ED] border border-[#E4E8ED] hover:border-orange-300 text-[#20283D] transition-all"
+              className="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F4F6FB] hover:bg-fpt-light border border-[#E4E8ED] hover:border-orange-300 text-[#20283D] transition-all"
             >
               <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-2xs">
-                <Phone className="w-3.5 h-3.5 text-[#F37021] fill-current" />
+                <Phone className="w-3.5 h-3.5 text-fpt-dark fill-current" />
               </div>
               <div className="text-left">
                 <span className="block text-[9px] text-[#475569] font-medium leading-none">
                   Hotline 24/7
                 </span>
-                <span className="text-xs font-black text-[#9A3412] leading-tight">
+                <span className="text-xs font-black text-fpt-dark leading-tight">
                   {siteConfig.contact.hotlineDisplay}
                 </span>
               </div>
@@ -269,7 +269,7 @@ export default function Header() {
                 handleHotlineClick("Header CTA Button");
                 handleOpenPromoModal("Desktop Header CTA");
               }}
-              className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] text-white font-extrabold text-xs xl:text-sm shadow-[0_4px_14px_rgba(243,112,33,0.3)] active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-extrabold text-xs xl:text-sm shadow-[0_4px_14px_rgba(243,112,33,0.3)] active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Đăng Ký Ngay</span>
             </button>
@@ -323,7 +323,7 @@ export default function Header() {
                 href="/bang-gia"
                 onClick={closeMobileMenu}
                 aria-current={pathname === "/bang-gia" ? "page" : undefined}
-                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-1 text-xs font-bold text-[#9A3412] hover:bg-orange-100"
+                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-1 text-xs font-bold text-fpt-dark hover:bg-orange-100"
               >
                 <Tag aria-hidden="true" className="size-4 shrink-0" />
                 <span>Xem bảng giá</span>
@@ -334,7 +334,7 @@ export default function Header() {
                   closeMobileMenu();
                   handleOpenPromoModal("GENERAL");
                 }}
-                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#C2410C] px-1 text-xs font-bold text-white hover:bg-[#9A3412]"
+                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-fpt-orange px-1 text-xs font-bold text-fpt-navy hover:bg-fpt-hover"
               >
                 <MapPin aria-hidden="true" className="size-4 shrink-0" />
                 <span>Kiểm tra lắp đặt</span>
@@ -355,7 +355,7 @@ export default function Header() {
                       href={href}
                       onClick={closeMobileMenu}
                       aria-current={pathname === href ? "page" : undefined}
-                      className="flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-[#9A3412]"
+                      className="flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-fpt-dark"
                     >
                       <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
                         <Icon aria-hidden="true" className="size-4" />
@@ -382,7 +382,7 @@ export default function Header() {
                       href={href}
                       onClick={closeMobileMenu}
                       aria-current={pathname === href ? "page" : undefined}
-                      className="flex min-h-11 items-center rounded-xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-[#9A3412]"
+                      className="flex min-h-11 items-center rounded-xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-fpt-dark"
                     >
                       {label}
                     </Link>
@@ -396,7 +396,7 @@ export default function Header() {
             <a
               href={siteConfig.contact.hotlineTel}
               onClick={() => handleHotlineClick("Mobile Drawer Hotline")}
-              className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-2 text-xs font-bold text-[#9A3412] hover:bg-orange-100"
+              className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-2 text-xs font-bold text-fpt-dark hover:bg-orange-100"
             >
               <Phone aria-hidden="true" className="size-4 shrink-0" />
               <span>Gọi tư vấn</span>

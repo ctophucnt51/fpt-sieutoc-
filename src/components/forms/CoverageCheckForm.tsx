@@ -8,7 +8,7 @@ import { PackageItem } from "@/config/siteConfig";
 import { captureAttribution } from "@/lib/trackingUtils";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
-import { CheckCircle2, AlertCircle, Loader2, Pencil } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, CheckCircle2, Loader2, Pencil, X } from "lucide-react";
 
 export interface CoverageCheckFormProps {
   /** Package ID or name (e.g. "combo-giga" or "Combo GIGA") or null for "Chưa chọn gói · Nhờ tư vấn" */
@@ -72,25 +72,18 @@ function markPhoneSubmitted(cleaned: string): void {
 }
 
 const GENERAL_SERVICE_OPTIONS = [
-  {
-    id: "Internet",
-    title: "Internet",
-    subtitle: "Wi-Fi 6 tốc độ cao",
-    icon: "/images/icons/liquid-glass/wifi-6.webp",
-  },
-  {
-    id: "Combo Ngoại Hạng Anh",
-    title: "Combo",
-    subtitle: "Ngoại Hạng Anh",
-    icon: "/images/icons/liquid-glass/ngoai-hang-anh.webp",
-  },
-  {
-    id: "Combo Tặng Camera",
-    title: "Combo",
-    subtitle: "Tặng Camera AI",
-    icon: "/images/icons/liquid-glass/camera-ai.webp",
-  },
+  { id: "Internet", label: "Internet" },
+  { id: "Combo Ngoại Hạng Anh", label: "Combo Ngoại Hạng Anh" },
+  { id: "Combo Tặng Camera", label: "Combo Camera" },
 ] as const;
+
+const primaryButtonClass = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-fpt-orange px-4 py-2.5 text-sm font-bold text-fpt-navy transition-colors hover:bg-fpt-hover disabled:cursor-not-allowed disabled:opacity-60";
+
+function fieldClass(hasError: boolean) {
+  return `min-h-12 w-full rounded-xl border bg-white px-3 py-2.5 text-base text-fpt-navy placeholder:text-slate-500 focus-visible:outline-none ${hasError
+    ? "border-red-700 focus:ring-2 focus:ring-red-100"
+    : "border-slate-300 focus:border-fpt-action focus:ring-2 focus:ring-fpt-orange/25"}`;
+}
 
 function resolveGeneralOption(input: string | null | undefined): string {
   if (!input) return "Combo Ngoại Hạng Anh";
@@ -393,417 +386,222 @@ export default function CoverageCheckForm({
     setStep(1);
   };
 
-  const isSplit = layout === "split";
+  const priceLabel = matchedPackage?.priceDisplay
+    ? `${matchedPackage.priceDisplay}${matchedPackage.billingCycle || ""}`
+    : "";
 
   return (
     <section
       id={id}
       aria-label="Kiểm tra khu vực lắp đặt"
-      className={`w-full ${isSplit ? "max-w-[920px] mx-auto" : ""} ${className}`}
+      className={`w-full min-w-0 scroll-mt-20 ${layout === "split" ? "mx-auto max-w-[640px]" : ""} ${className}`}
     >
-      <div
-        className={`rounded-[24px] overflow-hidden border border-[#FFD8BF] shadow-[0_14px_40px_rgba(243,112,33,0.10)] bg-[#FFFCF9] relative ${
-          isSplit ? "grid grid-cols-1 lg:grid-cols-12" : "flex flex-col"
-        }`}
-      >
+      <div className={`relative rounded-[22px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6 ${onClose ? "rounded-b-none sm:rounded-b-[22px]" : ""}`}>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-600 hover:text-slate-900 flex items-center justify-center text-lg leading-none transition-colors cursor-pointer z-20 shadow-xs"
+            autoFocus
+            className="absolute right-3 top-3 grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:bg-slate-700 focus-visible:text-white focus-visible:outline-none"
             aria-label="Đóng cửa sổ"
           >
-            ✕
+            <X aria-hidden="true" className="size-5" />
           </button>
         )}
 
-        {/* CỘT TRÁI (Split desktop) hoặc HEADER (Compact/Mobile): Nền cam đào sáng, Logo Header, Tiêu đề, Ảnh modem xoá nền */}
-        <div
-          className={`${
-            isSplit
-              ? "lg:col-span-5 px-6 pt-6 pb-5 lg:p-8 flex flex-col justify-between"
-              : "px-5 pt-5 pb-4 flex flex-col items-center text-center"
-          } bg-gradient-to-br from-[#FFE8D6] to-[#FFDCC2]`}
-        >
-          <div
-            className={`flex flex-col ${
-              isSplit ? "items-center lg:items-start text-center lg:text-left" : "items-center text-center"
-            }`}
-          >
-            <Link href="/" className="inline-flex items-center gap-2.5 mb-3">
-              <img
-                src="/images/logo-ftel.svg"
-                alt="FPT Telecom"
-                width={110}
-                height={36}
-                loading="eager"
-                decoding="async"
-                className="h-7 lg:h-8 w-auto object-contain shrink-0"
-              />
-              <div className="h-5 w-px bg-[#E5B89B]" />
-              <span className="font-black text-sm lg:text-base tracking-tight text-[#1E2433] whitespace-nowrap">
-                FPT <span className="text-[#F37021]">Siêu Tốc</span>
-              </span>
-            </Link>
-
-            <h2
-              className={`font-black text-[#1E2433] leading-[1.2] tracking-tight ${
-                isSplit ? "text-2xl sm:text-[26px] lg:text-[28px]" : "text-xl sm:text-2xl"
-              }`}
-            >
-              Kiểm tra khu vực lắp đặt
-            </h2>
-          </div>
-
-          {isSplit && (
-            <div className="hidden lg:flex items-end justify-center mt-4 pt-1">
-              <img
-                src="/images/products/modem-fpt-wifi6-real.png"
-                alt="Modem Wi-Fi 6 FPT"
-                width={320}
-                height={320}
-                loading="eager"
-                decoding="async"
-                className="w-full max-w-[300px] h-auto object-contain drop-shadow-[0_14px_22px_rgba(243,112,33,0.18)]"
-              />
+        {isSuccess ? (
+          <div role="status" className="space-y-3">
+            <div className="grid size-11 place-items-center rounded-full bg-emerald-100 text-emerald-800">
+              <CheckCircle2 aria-hidden="true" className="size-6" />
             </div>
-          )}
-        </div>
-
-        {/* CỘT PHẢI: Nền trắng ngà, thanh tiến trình 2 bước, nội dung bước đang chọn */}
-        <div
-          className={`${
-            isSplit ? "lg:col-span-7 px-5 py-6 sm:px-8 sm:py-8" : "px-5 py-5 sm:px-6 sm:py-6"
-          } bg-[#FFFCF9] flex flex-col justify-center`}
-        >
-          {/* Thanh tiến trình: Khu vực -> Liên hệ (Cam sáng #F37021) */}
-          <div className="mb-5 max-w-[240px] mx-auto w-full" aria-label="Tiến trình 2 bước">
-            <div className="flex items-center justify-between relative">
-              <div className="absolute left-5 right-5 top-2.5 h-[2px] bg-[#E2E8F0]" />
-              <div
-                className={`absolute left-5 top-2.5 h-[2px] bg-[#F37021] transition-all duration-300 ${
-                  step === 2 || isSuccess ? "right-5" : "right-1/2"
-                }`}
-              />
-
-              <div className="relative z-10 flex flex-col items-center">
-                <span className="w-5 h-5 rounded-full border-2 flex items-center justify-center bg-[#F37021] border-[#F37021]">
-                  <span className="w-2 h-2 rounded-full bg-white" />
-                </span>
-                <span
-                  className={`mt-1.5 text-xs font-bold ${
-                    step === 1 && !isSuccess ? "text-[#F37021]" : "text-[#1E2433]"
-                  }`}
-                >
-                  Khu vực
-                </span>
-              </div>
-
-              <div className="relative z-10 flex flex-col items-center">
-                <span
-                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                    step === 2 || isSuccess
-                      ? "bg-[#F37021] border-[#F37021]"
-                      : "bg-white border-[#94A3B8]"
-                  }`}
-                >
-                  {(step === 2 || isSuccess) && (
-                    <span className="w-2 h-2 rounded-full bg-white" />
-                  )}
-                </span>
-                <span
-                  className={`mt-1.5 text-xs font-bold ${
-                    step === 2 || isSuccess ? "text-[#F37021]" : "text-[#64748B]"
-                  }`}
-                >
-                  Liên hệ
-                </span>
-              </div>
+            <h2 className="text-xl font-bold tracking-tight text-fpt-navy">Đã nhận yêu cầu</h2>
+            <p className="text-sm leading-relaxed text-slate-600">
+              Tư vấn viên sẽ liên hệ để xác nhận khả năng lắp đặt và giá tại địa chỉ bạn đã nhập.
+            </p>
+            <div className="space-y-1 break-words rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+              <p><strong>Địa chỉ:</strong> {address}</p>
+              <p><strong>Gói quan tâm:</strong> {packageDisplayLabel}</p>
             </div>
-          </div>
-
-          {isSuccess ? (
-            <div className="rounded-2xl bg-[#FFF6F0] border border-[#FFD4B8] p-5 space-y-3 text-center">
-              {previewMode && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F37021]/15 text-[#D95D14] text-xs font-extrabold uppercase tracking-wider">
-                  Chế độ thử nghiệm
-                </span>
-              )}
-              <div className="w-11 h-11 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <p className="text-sm sm:text-base font-bold text-[#1E2433] leading-relaxed">
-                Đã nhận yêu cầu. Tư vấn viên sẽ liên hệ để kiểm tra hạ tầng và xác nhận giá tại địa chỉ lắp đặt.
-              </p>
-              <div className="text-xs text-[#475569] bg-white rounded-xl p-3 border border-[#FFE0CC] text-left space-y-1">
-                <div>
-                  <span className="font-semibold">Địa chỉ:</span> {address}
-                </div>
-                <div>
-                  <span className="font-semibold">Gói quan tâm:</span> {packageDisplayLabel}
-                </div>
-                <div>
-                  <span className="font-semibold">Liên hệ:</span> {fullName} • {phone}
-                </div>
-              </div>
+            {previewMode && (
               <button
                 type="button"
                 onClick={handleResetDemo}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-[#FFD4B8] bg-white hover:bg-orange-50/50 text-[#1E2433] text-sm font-bold cursor-pointer transition-colors"
+                className="min-h-11 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-fpt-dark hover:bg-fpt-light"
               >
                 Thử lại từ đầu
               </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <div aria-live="polite" className={onClose ? "pr-12" : ""}>
+              <p className="text-xs font-bold text-fpt-dark">Bước {step}/2</p>
+              <h2 className="mt-1 text-xl font-bold leading-tight tracking-tight text-fpt-navy sm:text-2xl">
+                {step === 1 ? "Địa chỉ lắp đặt" : "Thông tin liên hệ"}
+              </h2>
             </div>
-          ) : step === 1 ? (
-            <form onSubmit={handleContinueStep1} noValidate className="space-y-4">
-              <input
-                type="text"
-                name="website"
-                value={honeypot}
-                onChange={(e) => setHoneypot(e.target.value)}
-                className="hidden"
-                tabIndex={-1}
-                autoComplete="off"
-              />
+            <div aria-hidden="true" className="mb-4 mt-3 grid grid-cols-2 gap-1.5 sm:mb-5">
+              <div className="h-1 rounded-full bg-fpt-orange" />
+              <div className={`h-1 rounded-full ${step === 2 ? "bg-fpt-orange" : "bg-slate-200"}`} />
+            </div>
 
-              <div>
-                <label
-                  htmlFor={addressInputId}
-                  className="block text-sm font-bold text-[#1E2433] mb-1.5"
-                >
-                  Địa chỉ lắp đặt <span className="text-[#F37021]">*</span>
-                </label>
+            {step === 1 ? (
+              <form onSubmit={handleContinueStep1} noValidate className="space-y-3.5">
                 <input
-                  ref={addressRef}
-                  id={addressInputId}
                   type="text"
-                  required
-                  value={address}
-                  onChange={(e) => {
-                    setAddress(e.target.value);
-                    if (addressError) setAddressError(null);
-                  }}
-                  placeholder="Số nhà, đường/ấp, xã/phường, tỉnh/thành"
-                  aria-invalid={Boolean(addressError)}
-                  className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white text-[#1E2433] text-base placeholder:text-[#64748B] outline-none border transition-all ${
-                    addressError
-                      ? "border-red-600 ring-2 ring-red-600/15"
-                      : "border-[#CBD5E1] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20"
-                  }`}
+                  name="website"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  className="hidden"
+                  tabIndex={-1}
+                  autoComplete="off"
                 />
-                {addressError && (
-                  <p role="alert" className="mt-1.5 text-xs font-semibold text-red-700">
-                    {addressError}
-                  </p>
-                )}
-              </div>
+                <div>
+                  <label htmlFor={addressInputId} className="mb-1.5 block text-sm font-semibold text-fpt-navy">
+                    Địa chỉ lắp đặt <span className="text-fpt-dark">*</span>
+                  </label>
+                  <input
+                    ref={addressRef}
+                    id={addressInputId}
+                    name="address"
+                    type="text"
+                    autoComplete="street-address"
+                    required
+                    value={address}
+                    onChange={(e) => {
+                      setAddress(e.target.value);
+                      if (addressError) setAddressError(null);
+                    }}
+                    placeholder="Số nhà, đường/ấp, xã/phường, tỉnh/thành"
+                    aria-invalid={Boolean(addressError)}
+                    aria-describedby={addressError ? `${addressInputId}-error` : undefined}
+                    className={fieldClass(Boolean(addressError))}
+                  />
+                  {addressError && (
+                    <p id={`${addressInputId}-error`} role="alert" className="mt-1.5 text-xs font-medium text-red-800">{addressError}</p>
+                  )}
+                </div>
 
-              <div>
-                <span className="block text-sm font-bold text-[#1E2433] mb-2">
-                  Gói quan tâm
-                </span>
                 {lockPackage ? (
-                  <div className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[#FFEFE3] border border-[#FFD4B8] text-[#1E2433] font-bold text-base sm:text-[15px] flex items-center justify-between gap-2">
-                    <span>{packageDisplayLabel}</span>
-                    {matchedPackage?.priceDisplay && (
-                      <span className="text-xs font-extrabold text-[#D95D14] shrink-0">
-                        {matchedPackage.priceDisplay}
-                      </span>
-                    )}
+                  <div className="flex items-start gap-2 rounded-xl border border-fpt-border bg-fpt-light px-3 py-2.5 text-sm font-semibold text-fpt-dark">
+                    <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                    <p className="min-w-0 break-words">
+                      {packageDisplayLabel}
+                      {priceLabel && <> <span aria-hidden="true">·</span> {priceLabel}</>}
+                    </p>
                   </div>
                 ) : (
-                  <div
-                    role="radiogroup"
-                    aria-label="Chọn gói quan tâm"
-                    className="grid grid-cols-3 gap-2 sm:gap-2.5"
-                  >
-                    {GENERAL_SERVICE_OPTIONS.map((opt) => {
-                      const isSelected = chosenPkgKey === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          onClick={() => setChosenPkgKey(opt.id)}
-                          className={`relative rounded-2xl p-2 sm:p-2.5 min-h-[92px] sm:min-h-[100px] flex flex-col items-center justify-center text-center transition-all duration-200 cursor-pointer ${
-                            isSelected
-                              ? "border-2 border-[#F37021] bg-[#FFEFE3] shadow-[0_4px_14px_rgba(243,112,33,0.16)] scale-[1.01]"
-                              : "border border-[#E5D5CA] bg-white hover:border-[#F37021]/60 hover:bg-[#FFF8F3]"
-                          }`}
-                        >
-                          <span
-                            className={`absolute top-2 right-2 w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                              isSelected
-                                ? "border-[#F37021] bg-[#F37021]"
-                                : "border-slate-300 bg-white"
-                            }`}
-                          >
-                            {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                          </span>
-
-                          <img
-                            src={opt.icon}
-                            alt={opt.id}
-                            width={36}
-                            height={36}
-                            className="w-8 h-8 sm:w-9 sm:h-9 object-contain mb-1.5"
-                          />
-                          <span className="text-[11.5px] sm:text-xs font-extrabold text-[#1E2433] leading-tight">
-                            {opt.title}
-                          </span>
-                          <span
-                            className={`text-[10px] sm:text-[10.5px] font-bold leading-tight mt-0.5 ${
-                              isSelected ? "text-[#D95D14]" : "text-[#64748B]"
-                            }`}
-                          >
-                            {opt.subtitle}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <fieldset>
+                    <legend className="mb-1.5 text-sm font-semibold text-fpt-navy">Gói quan tâm</legend>
+                    <div className="grid gap-1.5">
+                      {GENERAL_SERVICE_OPTIONS.map(({ id: optionId, label }) => (
+                        <label key={optionId} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-fpt-border has-[:checked]:border-fpt-action has-[:checked]:bg-fpt-light has-[:checked]:font-semibold has-[:checked]:text-fpt-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-fpt-action">
+                          <input type="radio" name={`${uid}-package`} value={optionId} checked={chosenPkgKey === optionId} onChange={() => setChosenPkgKey(optionId)} className="size-4 shrink-0 accent-fpt-action focus-visible:outline-none" />
+                          <span>{label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                 )}
-              </div>
 
-              <button
-                type="submit"
-                className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] active:scale-[0.99] text-white font-bold text-base shadow-[0_6px_18px_rgba(243,112,33,0.30)] transition-all cursor-pointer"
-              >
-                Tiếp tục
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleSubmitStep2} noValidate className="space-y-4">
-              <div className="rounded-xl bg-[#FFEFE3] border border-[#FFD4B8] p-3.5 flex items-start justify-between gap-3">
-                <div className="space-y-1 text-xs sm:text-sm text-[#1E2433] min-w-0">
-                  <div className="break-words">
-                    <span className="font-bold">Địa chỉ:</span> {address}
-                  </div>
-                  <div>
-                    <span className="font-bold">Gói quan tâm:</span> {packageDisplayLabel}
-                    {matchedPackage?.priceDisplay ? ` (${matchedPackage.priceDisplay})` : ""}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitError(null);
-                    setStep(1);
-                  }}
-                  className="inline-flex items-center gap-1 min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#D95D14] hover:bg-white/80 shrink-0 cursor-pointer"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  <span>Sửa</span>
+                <button type="submit" className={primaryButtonClass}>
+                  Tiếp tục <ArrowRight aria-hidden="true" className="size-4" />
                 </button>
-              </div>
-
-              {submitError && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold flex items-start gap-2"
-                >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{submitError}</span>
+              </form>
+            ) : (
+              <form onSubmit={handleSubmitStep2} noValidate className="space-y-3.5">
+                <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                  <div className="min-w-0 flex-1 space-y-1 break-words text-xs leading-relaxed text-slate-600">
+                    <p><strong className="text-fpt-navy">Địa chỉ:</strong> {address}</p>
+                    <p><strong className="text-fpt-navy">Gói quan tâm:</strong> {packageDisplayLabel}{priceLabel && <> · {priceLabel}</>}</p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      setSubmitError(null);
+                      setStep(1);
+                    }}
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-bold text-fpt-dark hover:bg-fpt-light disabled:opacity-60"
+                  >
+                    <Pencil aria-hidden="true" className="size-3.5" /> Sửa
+                  </button>
                 </div>
-              )}
 
-              <div>
-                <label
-                  htmlFor={phoneInputId}
-                  className="block text-sm font-bold text-[#1E2433] mb-1.5"
-                >
-                  Số điện thoại <span className="text-[#F37021]">*</span>
-                </label>
-                <input
-                  ref={phoneRef}
-                  id={phoneInputId}
-                  type="tel"
-                  required
-                  inputMode="tel"
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(e.target.value);
-                    if (phoneError) {
-                      setPhoneError(validateVietnamesePhone(e.target.value));
-                    }
-                  }}
-                  placeholder="Ví dụ: 0878 800 400"
-                  aria-invalid={Boolean(phoneError)}
-                  className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white text-[#1E2433] text-base placeholder:text-[#64748B] outline-none border transition-all ${
-                    phoneError
-                      ? "border-red-600 ring-2 ring-red-600/15"
-                      : "border-[#CBD5E1] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20"
-                  }`}
-                />
-                {phoneError && (
-                  <p role="alert" className="mt-1.5 text-xs font-semibold text-red-700">
-                    {phoneError}
-                  </p>
+                {submitError && (
+                  <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                    <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                    <span>{submitError}</span>
+                  </div>
                 )}
-              </div>
 
-              <div>
-                <label
-                  htmlFor={fullNameInputId}
-                  className="block text-sm font-bold text-[#1E2433] mb-1.5"
-                >
-                  Họ và tên <span className="text-[#F37021]">*</span>
-                </label>
-                <input
-                  ref={fullNameRef}
-                  id={fullNameInputId}
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    if (fullNameError) setFullNameError(null);
-                  }}
-                  placeholder="Ví dụ: Nguyễn Văn An"
-                  aria-invalid={Boolean(fullNameError)}
-                  className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white text-[#1E2433] text-base placeholder:text-[#64748B] outline-none border transition-all ${
-                    fullNameError
-                      ? "border-red-600 ring-2 ring-red-600/15"
-                      : "border-[#CBD5E1] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20"
-                  }`}
-                />
-                {fullNameError && (
-                  <p role="alert" className="mt-1.5 text-xs font-semibold text-red-700">
-                    {fullNameError}
-                  </p>
-                )}
-              </div>
+                <div>
+                  <label htmlFor={phoneInputId} className="mb-1.5 block text-sm font-semibold text-fpt-navy">
+                    Số điện thoại <span className="text-fpt-dark">*</span>
+                  </label>
+                  <input
+                    ref={phoneRef}
+                    id={phoneInputId}
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (phoneError) setPhoneError(validateVietnamesePhone(e.target.value));
+                    }}
+                    placeholder="Nhập số điện thoại của bạn"
+                    aria-invalid={Boolean(phoneError)}
+                    aria-describedby={phoneError ? `${phoneInputId}-error` : undefined}
+                    className={fieldClass(Boolean(phoneError))}
+                  />
+                  {phoneError && (
+                    <p id={`${phoneInputId}-error`} role="alert" className="mt-1.5 text-xs font-medium text-red-800">{phoneError}</p>
+                  )}
+                </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full min-h-[46px] px-5 py-3 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] disabled:opacity-70 disabled:cursor-not-allowed active:scale-[0.99] text-white font-bold text-base shadow-[0_6px_18px_rgba(243,112,33,0.30)] transition-all cursor-pointer flex items-center justify-center gap-2"
-              >
-                {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                <span>{isSubmitting ? "Đang gửi…" : "Gửi yêu cầu tư vấn"}</span>
-              </button>
+                <div>
+                  <label htmlFor={fullNameInputId} className="mb-1.5 block text-sm font-semibold text-fpt-navy">
+                    Họ và tên <span className="text-fpt-dark">*</span>
+                  </label>
+                  <input
+                    ref={fullNameRef}
+                    id={fullNameInputId}
+                    name="fullName"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    value={fullName}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      if (fullNameError) setFullNameError(null);
+                    }}
+                    placeholder="Nhập họ và tên của bạn"
+                    aria-invalid={Boolean(fullNameError)}
+                    aria-describedby={fullNameError ? `${fullNameInputId}-error` : undefined}
+                    className={fieldClass(Boolean(fullNameError))}
+                  />
+                  {fullNameError && (
+                    <p id={`${fullNameInputId}-error`} role="alert" className="mt-1.5 text-xs font-medium text-red-800">{fullNameError}</p>
+                  )}
+                </div>
 
-              <p className="text-center text-xs text-[#475569] leading-relaxed">
-                Khi gửi yêu cầu, bạn đồng ý với{" "}
-                <Link
-                  href="/chinh-sach-bao-mat"
-                  className="font-semibold text-[#1E2433] underline hover:text-[#F37021]"
-                >
-                  Chính sách bảo mật
-                </Link>{" "}
-                và{" "}
-                <Link
-                  href="/dieu-khoan"
-                  className="font-semibold text-[#1E2433] underline hover:text-[#F37021]"
-                >
-                  Điều khoản dịch vụ
-                </Link>
-                .
-              </p>
-            </form>
-          )}
-        </div>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  Khi gửi yêu cầu, bạn đồng ý với{" "}
+                  <Link href="/chinh-sach-bao-mat" className="font-semibold text-fpt-dark underline">Chính sách bảo mật</Link>
+                  {" và "}
+                  <Link href="/dieu-khoan" className="font-semibold text-fpt-dark underline">Điều khoản dịch vụ</Link>.
+                </p>
+                <button type="submit" disabled={isSubmitting} className={primaryButtonClass}>
+                  {isSubmitting && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
+                  {isSubmitting ? "Đang gửi…" : "Gửi yêu cầu kiểm tra"}
+                </button>
+              </form>
+            )}
+          </>
+        )}
       </div>
     </section>
   );

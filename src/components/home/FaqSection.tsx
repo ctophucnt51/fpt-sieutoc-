@@ -74,7 +74,7 @@ export default function FaqSection() {
       />
       <div className="max-w-5xl xl:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-6 sm:mb-8 max-w-2xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#9A3412] border border-[#E4E8ED] font-bold text-xs uppercase tracking-wider mb-2.5 shadow-xs">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-fpt-dark border border-[#E4E8ED] font-bold text-xs uppercase tracking-wider mb-2.5 shadow-xs">
             <img
               src="/images/icons/svg/cau-hoi.svg"
               alt="Hỏi đáp"
@@ -103,7 +103,7 @@ export default function FaqSection() {
                 key={idx}
                 className={`rounded-2xl transition-all duration-200 overflow-hidden bg-white ${
                   isOpen
-                    ? "border-2 border-[#F37021] shadow-[0_8px_25px_rgba(243,112,33,0.12)]"
+                    ? "border-2 border-fpt-orange shadow-[0_8px_25px_rgba(243,112,33,0.12)]"
                     : "border border-[#E4E8ED] hover:border-orange-200 shadow-xs hover:shadow-sm"
                 }`}
               >
@@ -114,7 +114,7 @@ export default function FaqSection() {
                   aria-expanded={isOpen}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-[#FFF4ED] border border-orange-100 p-1 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-xl bg-fpt-light border border-orange-100 p-1 flex items-center justify-center shrink-0 mt-0.5">
                       <img
                         src={faq.icon}
                         alt="FAQ Icon"
@@ -125,13 +125,13 @@ export default function FaqSection() {
                         className="w-5 h-5 object-contain"
                       />
                     </div>
-                    <span className="font-bold text-xs sm:text-sm text-[#0F172A] group-hover:text-[#F37021] transition-colors leading-snug">
+                    <span className="font-bold text-xs sm:text-sm text-[#0F172A] group-hover:text-fpt-dark transition-colors leading-snug">
                       {faq.q}
                     </span>
                   </div>
                   <ChevronDown
                     className={`w-4 h-4 text-[#94A3B8] shrink-0 transition-transform duration-200 mt-1 ${
-                      isOpen ? "rotate-180 text-[#F37021]" : ""
+                      isOpen ? "rotate-180 text-fpt-dark" : ""
                     }`}
                   />
                 </button>
@@ -148,7 +148,7 @@ export default function FaqSection() {
         <div className="mt-6 text-center">
           <Link
             href="/hoi-dap"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-[#FFF4ED] border border-[#E4E8ED] hover:border-orange-300 text-xs sm:text-sm font-bold text-[#0F172A] hover:text-[#9A3412] shadow-2xs transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-fpt-light border border-[#E4E8ED] hover:border-orange-300 text-xs sm:text-sm font-bold text-[#0F172A] hover:text-fpt-dark shadow-2xs transition-all whitespace-nowrap"
           >
             <span>Xem trang Hỏi Đáp &amp; Hỗ Trợ Kỹ Thuật</span>
             <ArrowRight className="w-4 h-4" />

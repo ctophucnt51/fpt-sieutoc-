@@ -25,7 +25,7 @@ export default function ProvinceLandingView({
         badge={`FPT ${shortName} • Hỗ Trợ Khảo Sát & Lắp Đặt 24h`}
         headline={
           <>
-            Lắp Mạng <span className="text-[#F37021]">FPT {shortName}</span>{" "}
+            Lắp Mạng <span className="text-fpt-dark">FPT {shortName}</span>{" "}
             <br className="hidden sm:inline" />
             Wi-Fi 6 Siêu Tốc &amp; Combo Ngoại Hạng Anh
           </>

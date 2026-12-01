@@ -16,7 +16,7 @@ export default function PricingComparisonMatrix() {
       <section id="so-sanh-nhanh" className="py-10 sm:py-14 bg-white border-b border-[#E4E8ED]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#FFF4ED] text-[#C44D06] border border-orange-200/80 text-xs font-bold uppercase tracking-wider mb-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-fpt-light text-fpt-dark border border-orange-200/80 text-xs font-bold uppercase tracking-wider mb-2">
               So Sánh Trực Diện
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-[#0F172A]">
@@ -53,7 +53,7 @@ export default function PricingComparisonMatrix() {
                   type="button"
                   onClick={() => openLeadModal(pkg.name)}
                   aria-label={`Chọn gói ${pkg.name} từ bảng so sánh`}
-                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-[#9A3412] hover:bg-orange-50"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-bold text-fpt-dark hover:bg-orange-50"
                 >
                   Chọn gói
                   <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -80,14 +80,14 @@ export default function PricingComparisonMatrix() {
                   <tr
                     key={pkg.id}
                     className={`hover:bg-[#FFF9F5] transition-colors ${
-                      pkg.highlight ? "bg-[#FFF6EF]/50" : ""
+                      pkg.highlight ? "bg-fpt-light/50" : ""
                     }`}
                   >
                     <td className="py-3.5 px-4 font-black text-[#0F172A] whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <span>{pkg.name}</span>
                         {pkg.badge && (
-                          <span className="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-[#C2410C] text-white">
+                          <span className="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-fpt-action text-white">
                             {pkg.badge}
                           </span>
                         )}
@@ -102,7 +102,7 @@ export default function PricingComparisonMatrix() {
                     <td className="py-3.5 px-4 text-xs text-slate-600">
                       {pkg.equipment.join(" • ")}
                     </td>
-                    <td className="py-3.5 px-4 font-black text-[#C44D06] whitespace-nowrap">
+                    <td className="py-3.5 px-4 font-black text-fpt-dark whitespace-nowrap">
                       {pkg.priceDisplay}
                       <span className="text-[11px] font-normal text-slate-500">
                         {pkg.billingCycle}
@@ -111,7 +111,7 @@ export default function PricingComparisonMatrix() {
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <button
                         onClick={() => openLeadModal(pkg.name)}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-bold shadow-2xs transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-fpt-action hover:bg-fpt-dark text-white text-xs font-bold shadow-2xs transition-all cursor-pointer"
                       >
                         <span>Chọn</span>
                         <ArrowRight className="w-3 h-3" />
@@ -149,7 +149,7 @@ export default function PricingComparisonMatrix() {
             </div>
 
             <div className="bg-white rounded-2xl p-5 sm:p-6 border border-orange-200 shadow-2xs space-y-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#FFF4ED] text-[#F37021] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-fpt-light text-fpt-dark flex items-center justify-center">
                 <CreditCard className="w-5 h-5" />
               </div>
               <h3 className="text-base font-black text-[#0F172A]">Trả Trước 6 Tháng</h3>
@@ -158,9 +158,9 @@ export default function PricingComparisonMatrix() {
               </p>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border-2 border-[#F37021] shadow-sm space-y-2.5">
+            <div className="bg-white rounded-2xl p-5 sm:p-6 border-2 border-fpt-orange shadow-sm space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-[#F37021] text-white flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-fpt-orange text-fpt-navy flex items-center justify-center">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">

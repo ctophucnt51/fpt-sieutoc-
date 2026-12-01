@@ -141,7 +141,7 @@ export default function SportsEplSection() {
                   </div>
                   <div className="flex items-baseline gap-1 sm:text-right">
                     <span className="text-xs text-slate-200 font-medium">Chỉ</span>
-                    <span className="text-xl sm:text-2xl font-black text-[#FF7A00] drop-shadow-xs">220.000đ</span>
+                    <span className="text-xl sm:text-2xl font-black text-fpt-orange drop-shadow-xs">220.000đ</span>
                     <span className="text-xs text-slate-200 font-medium">/tháng</span>
                   </div>
                 </div>

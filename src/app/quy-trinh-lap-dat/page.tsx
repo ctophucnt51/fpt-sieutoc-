@@ -20,7 +20,7 @@ export default function QuyTrinhLapDatPage() {
         badge="Thủ Tục Đơn Giản • Chỉ Cần CCCD • Lắp Đặt Trong 24H"
         headline={
           <>
-            Quy Trình Lắp Đặt <span className="text-[#F37021]">FPT Siêu Tốc 24H</span>
+            Quy Trình Lắp Đặt <span className="text-fpt-dark">FPT Siêu Tốc 24H</span>
           </>
         }
         subheadline="Không cần hộ khẩu, không đặt cọc phức tạp. Đăng ký online chỉ trong 30 giây, kỹ thuật viên có mặt khảo sát và thi công ngay trong ngày."
@@ -35,7 +35,7 @@ export default function QuyTrinhLapDatPage() {
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             <div className="lg:col-span-6 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E4E8ED] text-[#C44D06] text-xs font-bold uppercase">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E4E8ED] text-fpt-dark text-xs font-bold uppercase">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>Hạ Tầng Phủ Sóng Toàn Quốc</span>
               </span>
@@ -48,7 +48,7 @@ export default function QuyTrinhLapDatPage() {
 
               <div className="space-y-3 pt-1">
                 <div className="p-4 rounded-2xl bg-white border border-[#E4E8ED] flex items-start gap-3">
-                  <FileCheck2 className="w-5 h-5 text-[#F37021] shrink-0 mt-0.5" />
+                  <FileCheck2 className="w-5 h-5 text-fpt-dark shrink-0 mt-0.5" />
                   <div>
                     <h3 className="text-sm font-bold text-[#0F172A]">Đối với Cá nhân &amp; Hộ gia đình</h3>
                     <p className="text-xs text-[#475569] mt-0.5">

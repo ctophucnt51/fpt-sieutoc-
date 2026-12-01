@@ -9,18 +9,20 @@ module.exports = {
     extend: {
       colors: {
         fpt: {
-          orange: "#F37021",
-          hover: "#E05D10",
-          light: "#FFF4ED",
-          dark: "#C65310",
+          orange: "rgb(var(--fpt-orange) / <alpha-value>)",
+          hover: "rgb(var(--fpt-orange-hover) / <alpha-value>)",
+          light: "rgb(var(--fpt-orange-light) / <alpha-value>)",
+          border: "rgb(var(--fpt-orange-border) / <alpha-value>)",
+          dark: "rgb(var(--fpt-orange-dark) / <alpha-value>)",
+          action: "rgb(var(--fpt-orange-action) / <alpha-value>)",
           navy: "#0F172A",
           blue: "#0284C7",
           green: "#059669",
         },
         lc: {
-          primary: "#F37021", // Long Chau primary adapted to FPT orange
-          primaryHover: "#E05D10",
-          light: "#FFF4ED",
+          primary: "rgb(var(--fpt-orange) / <alpha-value>)",
+          primaryHover: "rgb(var(--fpt-orange-hover) / <alpha-value>)",
+          light: "rgb(var(--fpt-orange-light) / <alpha-value>)",
           bgLayer: "#F4F6FB", // Long Chau signature bg-layer-gray
           cardBorder: "#E4E8ED", // Long Chau card border
           title: "#20283D", // Long Chau dark heading

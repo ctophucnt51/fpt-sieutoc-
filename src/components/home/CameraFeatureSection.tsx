@@ -10,7 +10,7 @@ export default function CameraFeatureSection() {
     <section className="py-8 sm:py-12 lg:py-16 bg-[#F4F6FB] border-b border-[#E4E8ED]">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-[#C44D06] border border-orange-200/80 font-bold text-xs uppercase tracking-wider mb-2 shadow-[0_0_8px_-2px_rgba(243,112,33,0.08)]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-fpt-dark border border-orange-200/80 font-bold text-xs uppercase tracking-wider mb-2 shadow-[0_0_8px_-2px_rgba(243,112,33,0.08)]">
             <img
               src="/images/icons/svg/camera-ai.svg"
               alt="Camera AI"
@@ -33,7 +33,7 @@ export default function CameraFeatureSection() {
         {/* 4 Feature Cards - White Glass Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6 sm:mb-8">
           <div className="p-5 rounded-2xl bg-white border border-[#E4E8ED] hover:border-orange-200 hover:shadow-[0_4px_16px_rgba(243,112,33,0.12)] transition-all shadow-[0_0_8px_-2px_rgba(243,112,33,0.06)]">
-            <div className="w-10 h-10 rounded-2xl bg-orange-100 text-[#F37021] flex items-center justify-center mb-3">
+            <div className="w-10 h-10 rounded-2xl bg-orange-100 text-fpt-dark flex items-center justify-center mb-3">
               <Cloud className="w-5 h-5" />
             </div>
             <h3 className="font-extrabold text-sm sm:text-base text-slate-900 mb-1.5">Lưu Trữ Cloud FPT</h3>
@@ -104,10 +104,10 @@ export default function CameraFeatureSection() {
               </div>
               <h3 className="text-xl font-black text-slate-900">FPT Camera Play 4</h3>
               <p className="text-xs text-slate-500 mt-1">Camera AI trong nhà xoay toàn cảnh phòng khách, cửa hàng, phòng bé</p>
-              <div className="mt-3 text-2xl font-black text-fpt-orange">
+              <div className="mt-3 text-2xl font-black text-fpt-dark">
                 400.000đ <span className="text-xs text-slate-500 font-normal">/ thiết bị</span>
               </div>
-              <div className="my-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-fpt-orange text-xs font-extrabold border border-orange-200/80">
+              <div className="my-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-fpt-dark text-xs font-extrabold border border-orange-200/80">
                 Ưu đãi: Tặng 1 Camera khi lắp Internet FPT (Miễn phí lưu trữ)
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
@@ -127,10 +127,10 @@ export default function CameraFeatureSection() {
           </div>
 
           {/* Camera IQ4S */}
-          <div className="rounded-2xl border-2 border-[#F37021] p-6 sm:p-7 bg-white flex flex-col justify-between shadow-[0_4px_16px_rgba(243,112,33,0.15)] ring-4 ring-orange-500/10">
+          <div className="rounded-2xl border-2 border-fpt-orange p-6 sm:p-7 bg-white flex flex-col justify-between shadow-[0_4px_16px_rgba(243,112,33,0.15)] ring-4 ring-orange-500/10">
             <div>
               <div className="flex items-start justify-between gap-4 mb-2">
-                <span className="inline-block px-3 py-1 rounded-full bg-fpt-orange text-white text-xs font-bold uppercase shadow-2xs">
+                <span className="inline-block px-3 py-1 rounded-full bg-fpt-orange text-fpt-navy text-xs font-bold uppercase shadow-2xs">
                   Ngoài Trời &bull; Chuẩn IP67 &bull; 3MP
                 </span>
               </div>
@@ -147,10 +147,10 @@ export default function CameraFeatureSection() {
               </div>
               <h3 className="text-xl font-black text-slate-900">FPT Camera IQ 4S</h3>
               <p className="text-xs text-slate-500 mt-1">Chịu mưa nắng bền bỉ trước cổng nhà, sân vườn, kho bãi</p>
-              <div className="mt-3 text-2xl font-black text-fpt-orange">
+              <div className="mt-3 text-2xl font-black text-fpt-dark">
                 400.000đ <span className="text-xs text-slate-500 font-normal">/ thiết bị</span>
               </div>
-              <div className="my-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-fpt-orange text-xs font-extrabold border border-orange-200/80">
+              <div className="my-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-fpt-dark text-xs font-extrabold border border-orange-200/80">
                 Ưu đãi: Tặng 1 Camera khi lắp Internet FPT (Miễn phí lưu trữ)
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
@@ -162,7 +162,7 @@ export default function CameraFeatureSection() {
             </div>
             <button
               onClick={() => openLeadModal("FPT Camera IQ 4S")}
-              className="mt-6 w-full py-3.5 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-white font-bold text-xs uppercase shadow-[0_4px_16px_rgba(243,112,33,0.3)] hover:shadow-[0_6px_20px_rgba(243,112,33,0.4)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+              className="mt-6 w-full py-3.5 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-fpt-navy font-bold text-xs uppercase shadow-[0_4px_16px_rgba(243,112,33,0.3)] hover:shadow-[0_6px_20px_rgba(243,112,33,0.4)] transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
             >
               <span>Đăng Ký Tư Vấn Camera IQ 4S</span>
               <ArrowRight className="w-4 h-4" />

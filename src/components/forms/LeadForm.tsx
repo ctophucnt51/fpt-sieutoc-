@@ -325,8 +325,8 @@ export default function LeadForm({
 
       {/* 1. Tiêu đề chính & Tiêu đề phụ */}
       <div className="text-center">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF4ED] text-[#9A3412] text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2">
-          <span className="w-2 h-2 rounded-full bg-[#C2410C] animate-pulse" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fpt-light text-fpt-dark text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2">
+          <span className="w-2 h-2 rounded-full bg-fpt-action animate-pulse" />
           <span>Tiếp Nhận Đăng Ký Siêu Tốc</span>
         </div>
         <h3 className="text-xl sm:text-2xl lg:text-[26px] font-black text-[#0F172A] uppercase tracking-tight leading-tight">
@@ -369,7 +369,7 @@ export default function LeadForm({
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#F8FAFC] focus:bg-white text-slate-900 text-base sm:text-sm font-medium outline-none border border-[#E2E8F0] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20 transition-all"
+              className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#F8FAFC] focus:bg-white text-slate-900 text-base sm:text-sm font-medium outline-none border border-[#E2E8F0] focus:border-fpt-orange focus:ring-2 focus:ring-fpt-orange/20 transition-all"
             />
           </div>
 
@@ -387,7 +387,7 @@ export default function LeadForm({
               className={`w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#F8FAFC] focus:bg-white text-slate-900 text-base sm:text-sm font-medium outline-none border transition-all ${
                 phoneError
                   ? "border-red-500 ring-2 ring-red-500/20"
-                  : "border-[#E2E8F0] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20"
+                  : "border-[#E2E8F0] focus:border-fpt-orange focus:ring-2 focus:ring-fpt-orange/20"
               }`}
             />
             {phoneError && (
@@ -408,7 +408,7 @@ export default function LeadForm({
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#F8FAFC] focus:bg-white text-slate-900 text-base sm:text-sm font-medium outline-none border border-[#E2E8F0] focus:border-[#F37021] focus:ring-2 focus:ring-[#F37021]/20 transition-all"
+              className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-[#F8FAFC] focus:bg-white text-slate-900 text-base sm:text-sm font-medium outline-none border border-[#E2E8F0] focus:border-fpt-orange focus:ring-2 focus:ring-fpt-orange/20 transition-all"
             />
           </div>
         </div>
@@ -425,7 +425,7 @@ export default function LeadForm({
               onClick={() => setSelectedService("Internet")}
               className={`rounded-2xl p-2.5 sm:p-3 text-center cursor-pointer transition-all duration-200 relative flex flex-col items-center justify-center min-h-[105px] sm:min-h-[120px] border-2 ${
                 selectedService === "Internet"
-                  ? "border-[#F37021] bg-[#FFF5EE] ring-2 ring-[#F37021]/20 shadow-xs scale-[1.02]"
+                  ? "border-fpt-orange bg-[#FFF5EE] ring-2 ring-fpt-orange/20 shadow-xs scale-[1.02]"
                   : "border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 hover:border-slate-300"
               }`}
             >
@@ -433,7 +433,7 @@ export default function LeadForm({
               <div
                 className={`absolute top-2 right-2 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${
                   selectedService === "Internet"
-                    ? "border-[#F37021] bg-[#F37021]"
+                    ? "border-fpt-orange bg-fpt-orange"
                     : "border-slate-300 bg-white"
                 }`}
               >
@@ -462,14 +462,14 @@ export default function LeadForm({
               onClick={() => setSelectedService("Combo Ngoại Hạng Anh")}
               className={`rounded-2xl p-2.5 sm:p-3 text-center cursor-pointer transition-all duration-200 relative flex flex-col items-center justify-center min-h-[105px] sm:min-h-[120px] border-2 ${
                 selectedService === "Combo Ngoại Hạng Anh"
-                  ? "border-[#F37021] bg-[#FFF5EE] ring-2 ring-[#F37021]/20 shadow-xs scale-[1.02]"
+                  ? "border-fpt-orange bg-[#FFF5EE] ring-2 ring-fpt-orange/20 shadow-xs scale-[1.02]"
                   : "border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 hover:border-slate-300"
               }`}
             >
               <div
                 className={`absolute top-2 right-2 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${
                   selectedService === "Combo Ngoại Hạng Anh"
-                    ? "border-[#F37021] bg-[#F37021]"
+                    ? "border-fpt-orange bg-fpt-orange"
                     : "border-slate-300 bg-white"
                 }`}
               >
@@ -501,14 +501,14 @@ export default function LeadForm({
               onClick={() => setSelectedService("Combo Tặng Camera")}
               className={`rounded-2xl p-2.5 sm:p-3 text-center cursor-pointer transition-all duration-200 relative flex flex-col items-center justify-center min-h-[105px] sm:min-h-[120px] border-2 ${
                 selectedService === "Combo Tặng Camera"
-                  ? "border-[#F37021] bg-[#FFF5EE] ring-2 ring-[#F37021]/20 shadow-xs scale-[1.02]"
+                  ? "border-fpt-orange bg-[#FFF5EE] ring-2 ring-fpt-orange/20 shadow-xs scale-[1.02]"
                   : "border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 hover:border-slate-300"
               }`}
             >
               <div
                 className={`absolute top-2 right-2 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${
                   selectedService === "Combo Tặng Camera"
-                    ? "border-[#F37021] bg-[#F37021]"
+                    ? "border-fpt-orange bg-fpt-orange"
                     : "border-slate-300 bg-white"
                 }`}
               >
@@ -542,7 +542,7 @@ export default function LeadForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full sm:w-auto px-8 sm:px-12 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] active:scale-98 text-white font-black text-sm sm:text-base shadow-[0_8px_20px_rgba(184,67,0,0.3)] hover:shadow-[0_10px_25px_rgba(184,67,0,0.4)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75"
+            className="w-full sm:w-auto px-8 sm:px-12 py-3 sm:py-3.5 rounded-full bg-fpt-orange hover:bg-fpt-hover active:scale-98 text-fpt-navy font-black text-sm sm:text-base shadow-[0_8px_20px_rgba(184,67,0,0.3)] hover:shadow-[0_10px_25px_rgba(184,67,0,0.4)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75"
           >
             {isSubmitting ? (
               "Đang gửi thông tin..."
@@ -555,11 +555,11 @@ export default function LeadForm({
           </button>
           <p className="text-[11px] text-[#64748B] font-medium mt-3 text-center leading-relaxed">
             Bằng việc gửi thông tin, bạn đồng ý với{" "}
-            <Link href="/chinh-sach-bao-mat" className="text-[#0F172A] underline hover:text-[#F37021]">
+            <Link href="/chinh-sach-bao-mat" className="text-[#0F172A] underline hover:text-fpt-dark">
               Chính sách bảo mật
             </Link>{" "}
             và{" "}
-            <Link href="/dieu-khoan" className="text-[#0F172A] underline hover:text-[#F37021]">
+            <Link href="/dieu-khoan" className="text-[#0F172A] underline hover:text-fpt-dark">
               Điều khoản dịch vụ
             </Link>
             .
