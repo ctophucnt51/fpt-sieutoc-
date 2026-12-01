@@ -168,18 +168,22 @@ export async function syncFptVnImagePool(forceRefresh = false): Promise<FptImage
 }
 
 const LOCAL_CURATED_POOL: { url: string; tags: string[] }[] = [
+  { url: "/images/products/modem-fpt-wifi6-real.png", tags: ["wifi", "wifi6", "modem", "cong-nghe"] },
   { url: "/images/products/modem-wifi6-official.png", tags: ["wifi", "wifi6", "modem", "cong-nghe"] },
-  { url: "/images/banners/fpt-official-banner.jpg", tags: ["internet", "lap-mang", "wifi", "banner"] },
+  { url: "/images/products/internet-family.png", tags: ["wifi", "wifi6", "internet", "lap-mang", "cap-quang"] },
+  { url: "/images/products/internet-gamer.png", tags: ["game", "f-game", "wifi", "cong-nghe"] },
+  { url: "/images/products/camera-ai-clean.png", tags: ["camera", "an-ninh", "ai"] },
+  { url: "/images/products/camera-official.png", tags: ["camera", "an-ninh", "ai"] },
   { url: "/images/banners/combo-epl-official.jpg", tags: ["combo", "ngoai-hang-anh", "epl", "fpt-play"] },
   { url: "/images/banners/combo-vvip-official.jpg", tags: ["combo", "truyen-hinh", "fpt-play", "vvip"] },
-  { url: "/images/banners/fpt-award-banner.jpg", tags: ["camera", "ai", "an-ninh", "banner"] },
-  { url: "/images/banners/ngoai-hang-anh-vong-12-fpt-play.jpg", tags: ["ngoai-hang-anh", "epl", "fpt-play"] },
-  { url: "/images/banners/vietnam-network-map.png", tags: ["lap-mang", "cap-quang", "cong-nghe"] },
+  { url: "/images/products/tv-entertainment.png", tags: ["combo", "truyen-hinh", "fpt-play"] },
+  { url: "/images/banners/fpt-official-banner.jpg", tags: ["internet", "lap-mang", "wifi", "cap-quang"] },
+  { url: "/images/banners/vietnam-network-map.png", tags: ["lap-mang", "cap-quang", "internet"] },
 ];
 
 /**
  * Chọn ảnh bìa đa dạng, khớp chủ đề từ kho ảnh fpt.vn + ảnh sản phẩm FPT,
- * tự động tránh lặp lại ảnh đã dùng ở các bài viết gần đây.
+ * tự động tránh lặp lại ảnh đã dùng ở các bài viết gần đây và loại bỏ ảnh lệch chủ đề.
  */
 export async function pickDiverseFptVnCover(params: {
   keyword: string;
@@ -192,19 +196,22 @@ export async function pickDiverseFptVnCover(params: {
   const text = `${params.keyword} ${params.title || ""} ${params.category || ""}`.toLowerCase();
 
   const desiredTags: string[] = [];
+  if (text.includes("game") || text.includes("f-game") || text.includes("ping") || text.includes("livestream")) {
+    desiredTags.push("game", "f-game", "wifi", "cong-nghe");
+  }
   if (text.includes("modem") || text.includes("wifi 7") || text.includes("wi-fi 7") || text.includes("công nghệ")) {
-    desiredTags.push("wifi7", "wifi", "modem", "cong-nghe");
-  } else if (text.includes("wifi") || text.includes("wi-fi") || text.includes("tốc độ")) {
+    desiredTags.push("modem", "wifi6", "wifi", "cong-nghe");
+  } else if (text.includes("wifi") || text.includes("wi-fi") || text.includes("tốc độ") || text.includes("hi fpt") || text.includes("mật khẩu")) {
     desiredTags.push("wifi", "wifi6", "modem", "cong-nghe");
   }
-  if (text.includes("camera") || text.includes("an ninh")) {
+  if (text.includes("camera") || text.includes("an ninh") || text.includes("cloud")) {
     desiredTags.push("camera", "an-ninh", "ai");
   }
-  if (text.includes("ngoại hạng") || text.includes("epl") || text.includes("truyền hình") || text.includes("fpt play") || text.includes("combo")) {
-    desiredTags.push("combo", "fpt-play", "ngoai-hang-anh", "vvip");
+  if (text.includes("ngoại hạng") || text.includes("epl") || text.includes("truyền hình") || text.includes("fpt play")) {
+    desiredTags.push("combo", "fpt-play", "ngoai-hang-anh", "vvip", "truyen-hinh");
   }
   if (desiredTags.length === 0) {
-    desiredTags.push("internet", "lap-mang", "cap-quang", "banner", "desktop");
+    desiredTags.push("internet", "lap-mang", "cap-quang", "wifi");
   }
 
   type Candidate = { url: string; score: number; source: "fpt-vn-official" | "local-curated" };
@@ -212,19 +219,27 @@ export async function pickDiverseFptVnCover(params: {
     ...fptPool.map((item) => ({ url: item.url, tags: item.tags, source: "fpt-vn-official" as const })),
     ...LOCAL_CURATED_POOL.map((item) => ({ url: item.url, tags: item.tags, source: "local-curated" as const })),
   ].map((c) => {
-    let score = c.source === "fpt-vn-official" ? 15 : 5;
+    let matchedCount = 0;
     for (const tag of desiredTags) {
-      if (c.tags.includes(tag)) score += 10;
+      if (c.tags.includes(tag)) matchedCount += 1;
     }
-    if (usedSet.has(c.url)) score -= 100; // strongly avoid recently used covers
-    score += Math.random() * 4; // diversify among equal matches
+
+    // Strongly penalize images that do NOT match any topic tag (prevents unrelated fpt.vn banners)
+    let score = matchedCount > 0 ? matchedCount * 20 : -50;
+    if (matchedCount > 0 && c.source === "fpt-vn-official") {
+      score += 3;
+    }
+    if (usedSet.has(c.url)) {
+      score -= 100;
+    }
+    score += Math.random() * 2;
     return { url: c.url, score, source: c.source };
   });
 
   candidates.sort((a, b) => b.score - a.score);
   const best = candidates[0];
   return {
-    url: best?.url || "/images/banners/fpt-official-banner.jpg",
+    url: best?.url || "/images/products/modem-fpt-wifi6-real.png",
     source: best?.source || "local-curated",
   };
 }
