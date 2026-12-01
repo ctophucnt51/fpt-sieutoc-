@@ -116,7 +116,12 @@ async function callGeminiJson(prompt: string): Promise<{ ok: boolean; data?: any
 
   const preferred = process.env.GEMINI_SEO_MODEL?.trim();
   const candidates = Array.from(
-    new Set([preferred || "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash"])
+    new Set([
+      ...(preferred ? [preferred] : []),
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+    ])
   );
 
   let lastError = "Lỗi khi gọi Gemini SEO Engine.";
@@ -212,22 +217,33 @@ async function callAiJson(prompt: string): Promise<{ ok: boolean; data?: any; er
 
   if (provider === "openai") {
     const res = await callOpenAiJson(prompt);
+    if (res.ok) return { ...res, usedProvider: "openai" };
+    if (isGeminiConfigured()) {
+      const res2 = await callGeminiJson(prompt);
+      if (res2.ok) return { ...res2, usedProvider: "gemini (fallback)" };
+      return { ok: false, error: `OpenAI: ${res.error} | Gemini: ${res2.error}` };
+    }
     return { ...res, usedProvider: "openai" };
   }
 
   if (provider === "gemini") {
     const res = await callGeminiJson(prompt);
+    if (res.ok) return { ...res, usedProvider: "gemini" };
+    if (isOpenAiConfigured()) {
+      const res2 = await callOpenAiJson(prompt);
+      if (res2.ok) return { ...res2, usedProvider: "openai (fallback)" };
+    }
     return { ...res, usedProvider: "gemini" };
   }
 
-  // Auto mode: thử provider nào có key trước, fallback sang provider kia
+  // Auto mode: thử Gemini trước (miễn phí/nhanh), fallback sang OpenAI nếu Gemini lỗi
   if (isGeminiConfigured()) {
     const res = await callGeminiJson(prompt);
     if (res.ok) return { ...res, usedProvider: "gemini" };
-    // Gemini thất bại → thử OpenAI nếu có
     if (isOpenAiConfigured()) {
       const res2 = await callOpenAiJson(prompt);
-      return { ...res2, usedProvider: "openai (fallback)" };
+      if (res2.ok) return { ...res2, usedProvider: "openai (fallback)" };
+      return { ok: false, error: `Gemini: ${res.error} | OpenAI: ${res2.error}` };
     }
     return { ...res, usedProvider: "gemini" };
   }
