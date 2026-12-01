@@ -168,7 +168,7 @@ export default function Header() {
                 className="h-[26px] w-auto object-contain shrink-0"
               />
               <div className="h-4 w-px bg-slate-200 shrink-0" />
-              <span className="inline-flex items-center gap-1 font-black text-[13.5px] tracking-tight text-[#0F172A] whitespace-nowrap leading-none">
+              <span className="inline-flex items-center gap-1 font-black text-[13.5px] tracking-tight text-[#0F172A] whitespace-nowrap leading-none translate-y-[2px]">
                 FPT <span className="animate-shimmer-orange">Siêu Tốc</span>
               </span>
             </Link>
@@ -203,7 +203,7 @@ export default function Header() {
               className="h-8 xl:h-9 w-auto object-contain transition-transform group-hover:scale-102"
             />
             <div className="h-6 w-px bg-[#E4E8ED]" />
-            <div className="flex flex-col justify-center">
+            <div className="flex flex-col justify-center translate-y-[2px]">
               <span className="inline-flex items-center gap-1 font-black text-base xl:text-[17px] text-[#20283D] tracking-tight whitespace-nowrap leading-none">
                 FPT <span className="animate-shimmer-orange">Siêu Tốc</span>
               </span>
@@ -302,7 +302,7 @@ export default function Header() {
                 className="h-6 w-auto shrink-0 object-contain"
               />
               <span aria-hidden="true" className="h-4 w-px shrink-0 bg-slate-200" />
-              <span className="whitespace-nowrap text-[13.5px] font-black leading-none tracking-tight text-slate-900">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-[13.5px] font-black leading-none tracking-tight text-slate-900 translate-y-[2px]">
                 FPT <span className="animate-shimmer-orange">Siêu Tốc</span>
               </span>
             </Link>
