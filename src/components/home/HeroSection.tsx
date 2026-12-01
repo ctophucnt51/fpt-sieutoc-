@@ -271,7 +271,7 @@ export default function HeroSection({
           </div>
 
           {/* Right Column: Two-Step Coverage Check Form */}
-          <div className="mt-2 w-full lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:mt-0">
+          <div className="mt-2 w-full lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 lg:mt-0 lg:self-center">
             <CoverageCheckForm
               layout="compact"
               defaultPackage={defaultPackage}
