@@ -23,7 +23,7 @@ export default function TruyenHinhFptPage() {
         headline={
           <>
             Combo Giga Wi-Fi 6 + <br />
-            <span className="text-fpt-orange">
+            <span className="text-fpt-dark">
               Truyền Hình FPT Play &amp; Ngoại Hạng Anh
             </span>
           </>
@@ -49,7 +49,7 @@ export default function TruyenHinhFptPage() {
                 />
               </div>
               <h3 className="font-extrabold text-base text-[#20283D] mb-1">Gần 200 Kênh Truyền Hình</h3>
-              <p className="text-xs text-[#657384] leading-relaxed font-normal">Đầy đủ kênh truyền hình quốc gia VTV, HTV, VTC và các kênh quốc tế HBO, Cinemax, Cartoon Network.</p>
+              <p className="text-xs text-slate-600 leading-relaxed font-normal">Đầy đủ kênh truyền hình quốc gia VTV, HTV, VTC và các kênh quốc tế HBO, Cinemax, Cartoon Network.</p>
             </div>
             <div className="p-6 rounded-2xl bg-white border border-[#E4E8ED] shadow-xs hover:border-orange-300 hover:shadow-md transition-all">
               <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-4 p-1">
@@ -62,14 +62,14 @@ export default function TruyenHinhFptPage() {
                 />
               </div>
               <h3 className="font-extrabold text-base text-[#20283D] mb-1">Xem Trực Tiếp Không Cần Box</h3>
-              <p className="text-xs text-[#657384] leading-relaxed font-normal">Cài đặt dễ dàng ứng dụng FPT Play trên Smart TV (Samsung, LG, Sony, Android TV) không cần thêm đầu Box rườm rà.</p>
+              <p className="text-xs text-slate-600 leading-relaxed font-normal">Cài đặt dễ dàng ứng dụng FPT Play trên Smart TV (Samsung, LG, Sony, Android TV) không cần thêm đầu Box rườm rà.</p>
             </div>
             <div className="p-6 rounded-2xl bg-white border border-[#E4E8ED] shadow-xs hover:border-orange-300 hover:shadow-md transition-all">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mb-4">
                 <Film className="w-5 h-5" />
               </div>
               <h3 className="font-extrabold text-base text-[#20283D] mb-1">Kho Phim 4K Đồ Sộ</h3>
-              <p className="text-xs text-[#657384] leading-relaxed font-normal">Hàng ngàn giờ phim bom tấn chiếu rạp, phim bộ Hàn Quốc, Trung Quốc, Âu Mỹ độc quyền cập nhật mỗi ngày.</p>
+              <p className="text-xs text-slate-600 leading-relaxed font-normal">Hàng ngàn giờ phim bom tấn chiếu rạp, phim bộ Hàn Quốc, Trung Quốc, Âu Mỹ độc quyền cập nhật mỗi ngày.</p>
             </div>
           </div>
         </div>

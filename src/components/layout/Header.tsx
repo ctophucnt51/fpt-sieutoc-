@@ -302,8 +302,8 @@ export default function Header() {
                 className="h-6 w-auto shrink-0 object-contain"
               />
               <span aria-hidden="true" className="h-4 w-px shrink-0 bg-slate-200" />
-              <span className="whitespace-nowrap text-sm font-bold tracking-tight">
-                FPT <span className="text-fpt-dark">Siêu Tốc</span>
+              <span className="whitespace-nowrap text-[13.5px] font-black leading-none tracking-tight text-slate-900">
+                FPT <span className="animate-shimmer-orange">Siêu Tốc</span>
               </span>
             </Link>
             <button
@@ -342,7 +342,7 @@ export default function Header() {
             </div>
 
             <section aria-labelledby="mobile-service-links" className="mt-5">
-              <h2 id="mobile-service-links" className="px-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Dịch vụ</h2>
+              <h2 id="mobile-service-links" className="px-2 text-[11px] font-bold uppercase tracking-wide text-slate-600">Dịch vụ</h2>
               <ul className="mt-1 space-y-0.5">
                 {[
                   { href: "/lap-mang-fpt", label: "Internet Wi-Fi 6", icon: Wifi },
@@ -361,7 +361,7 @@ export default function Header() {
                         <Icon aria-hidden="true" className="size-4" />
                       </span>
                       <span className="min-w-0 flex-1">{label}</span>
-                      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-slate-400" />
+                      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
                     </Link>
                   </li>
                 ))}
@@ -369,7 +369,7 @@ export default function Header() {
             </section>
 
             <section aria-labelledby="mobile-info-links" className="mt-3 border-t border-slate-100 pt-3">
-              <h2 id="mobile-info-links" className="px-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Thông tin</h2>
+              <h2 id="mobile-info-links" className="px-2 text-[11px] font-bold uppercase tracking-wide text-slate-600">Thông tin</h2>
               <ul className="mt-1 grid grid-cols-2">
                 {[
                   { href: "/khuyen-mai", label: "Ưu đãi" },

@@ -23,7 +23,7 @@ export default function LapMangFptPage() {
         headline={
           <>
             Lắp Mạng FPT Wi-Fi 6 <br />
-            <span className="text-fpt-orange">Gói Sky 1 Gbps</span>{" "}
+            <span className="text-fpt-dark">Gói Sky 1 Gbps</span>{" "}
             <span>Siêu Tốc Chỉ 195K/Tháng</span>
           </>
         }

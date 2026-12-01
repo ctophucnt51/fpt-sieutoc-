@@ -1,6 +1,6 @@
 "use client";
 
-import { Wifi, Cpu, Layers, Zap, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Router } from "lucide-react";
 
 export default function Wifi6Explainer() {
   return (
@@ -144,7 +144,7 @@ export default function Wifi6Explainer() {
                   />
                 </div>
                 <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Tốc Độ Siêu Tốc 1 Gbps</h3>
-                <p className="text-xs text-slate-500 leading-relaxed font-normal">
+                <p className="text-xs text-slate-600 leading-relaxed font-normal">
                   Tải phim 4K trong vài giây, xem livestream sắc nét, không còn xoay tròn chờ đợi.
                 </p>
               </div>
@@ -162,7 +162,7 @@ export default function Wifi6Explainer() {
                   />
                 </div>
                 <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Độ Trễ Thấp (Low Ping)</h3>
-                <p className="text-xs text-slate-500 leading-relaxed font-normal">
+                <p className="text-xs text-slate-600 leading-relaxed font-normal">
                   Công nghệ OFDMA &amp; MU-MIMO truyền dữ liệu đa luồng, chơi game online cực êm.
                 </p>
               </div>
@@ -180,7 +180,7 @@ export default function Wifi6Explainer() {
                   />
                 </div>
                 <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Công Nghệ Mesh Mở Rộng</h3>
-                <p className="text-xs text-slate-500 leading-relaxed font-normal">
+                <p className="text-xs text-slate-600 leading-relaxed font-normal">
                   Phủ sóng toàn bộ nhà nhiều tầng, chung cư lớn chỉ với 1 tên Wi-Fi duy nhất.
                 </p>
               </div>
@@ -198,46 +198,43 @@ export default function Wifi6Explainer() {
                   />
                 </div>
                 <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Bảo Hành Thiết Bị Trọn Đời</h3>
-                <p className="text-xs text-slate-500 leading-relaxed font-normal">
+                <p className="text-xs text-slate-600 leading-relaxed font-normal">
                   Trang bị miễn phí modem Wi-Fi 6 và đổi mới ngay khi phát sinh lỗi kỹ thuật.
                 </p>
               </div>
             </div>
 
-            {/* Official Modem Showcase Strip - Clean Transparent PNG Showcase */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-orange-200/80 shadow-[0_0_8px_-2px_rgba(243,112,33,0.08)] flex items-center gap-3 sm:gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-orange-50/90 via-white to-slate-50 border border-orange-100 p-2 flex items-center justify-center shrink-0">
-                <img
-                  src="/images/products/modem-wifi6-transparent.png"
-                  alt="Modem Wi-Fi 6 FPT Chính Hãng"
-                  width={74}
-                  height={151}
-                  className="h-full w-auto max-w-full object-contain drop-shadow-xs"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-orange-50 text-fpt-dark border border-orange-200/70 text-[10px] font-bold uppercase whitespace-nowrap mb-1">
+            <article id="thiet-bi-fpt" className="scroll-mt-20 overflow-hidden rounded-[22px] border border-slate-200 bg-white lg:scroll-mt-28">
+              <div className="grid min-w-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                <div className="grid min-h-36 place-items-center border-b border-fpt-border/50 bg-fpt-light px-4 py-3 sm:min-h-full sm:border-b-0 sm:border-r">
                   <img
-                    src="/images/icons/svg/modem.svg"
-                    alt="Modem"
-                    width={13}
-                    height={13}
+                    src="/images/products/modem-fpt-wifi6-real.png"
+                    alt="Modem Wi-Fi 6 FPT"
+                    width={399}
+                    height={408}
+                    className="h-32 w-full max-w-[220px] object-contain sm:h-36"
                     loading="lazy"
                     decoding="async"
-                    className="w-3.5 h-3.5 object-contain shrink-0"
                   />
-                  <span>Thiết Bị Tiêu Chuẩn FPT</span>
-                </span>
-                <div className="text-xs sm:text-sm font-bold text-slate-900 leading-snug break-normal hyphens-none">
-                  Modem Wi-Fi 6 Băng Tần Kép AX3000
                 </div>
-                <p className="text-[11px] text-slate-500 leading-snug mt-0.5 break-normal font-normal">
-                  Được trang bị hoàn toàn 0 đồng khi đăng ký gói Internet Cáp Quang hôm nay.
-                </p>
+                <div className="flex min-w-0 flex-col justify-center gap-2.5 p-4 sm:p-5">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-fpt-dark">
+                    <Router aria-hidden="true" className="size-4 shrink-0" />
+                    Thiết bị tiêu chuẩn FPT
+                  </p>
+                  <h3 className="text-lg font-bold leading-tight tracking-tight text-slate-950 sm:text-xl">
+                    Modem Wi-Fi 6 AX3000
+                  </h3>
+                  <ul aria-label="Thông số thiết bị" className="flex flex-wrap gap-1.5 text-xs font-semibold text-slate-700">
+                    <li className="rounded-lg bg-slate-100 px-2 py-1">Wi-Fi 6</li>
+                    <li className="rounded-lg bg-slate-100 px-2 py-1">Băng tần kép</li>
+                  </ul>
+                  <p className="text-sm leading-relaxed text-slate-600">
+                    Thiết bị được trang bị theo chính sách từng gói cước và khu vực lắp đặt.
+                  </p>
+                </div>
               </div>
-            </div>
+            </article>
           </div>
         </div>
       </div>

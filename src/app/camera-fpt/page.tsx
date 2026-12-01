@@ -22,7 +22,7 @@ export default function CameraFptPage() {
         badge="FPT Camera AI • Tặng 1 Camera Khi Lắp Internet FPT"
         headline={
           <>
-            Lắp Đặt <span className="text-fpt-orange">FPT Camera AI</span> <br />
+            Lắp Đặt <span className="text-fpt-dark">FPT Camera AI</span> <br />
             Giám Sát An Ninh Thông Minh 24/7
           </>
         }

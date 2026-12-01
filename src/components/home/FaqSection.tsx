@@ -130,7 +130,7 @@ export default function FaqSection() {
                     </span>
                   </div>
                   <ChevronDown
-                    className={`w-4 h-4 text-[#94A3B8] shrink-0 transition-transform duration-200 mt-1 ${
+                    className={`w-4 h-4 text-slate-600 shrink-0 transition-transform duration-200 mt-1 ${
                       isOpen ? "rotate-180 text-fpt-dark" : ""
                     }`}
                   />

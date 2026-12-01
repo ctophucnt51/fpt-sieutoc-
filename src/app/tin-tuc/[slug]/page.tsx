@@ -120,8 +120,8 @@ export default function ArticleDetailPage({
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                   {article.categoryName}
                 </span>
-                <span className="text-xs text-slate-400">•</span>
-                <span className="flex items-center gap-1 text-xs text-slate-500">
+                <span className="text-xs text-slate-600">•</span>
+                <span className="flex items-center gap-1 text-xs text-slate-600">
                   <Calendar className="w-3.5 h-3.5" />
                   {new Date(article.createdAt).toLocaleDateString("vi-VN", {
                     day: "2-digit",
@@ -129,13 +129,13 @@ export default function ArticleDetailPage({
                     year: "numeric",
                   })}
                 </span>
-                <span className="text-xs text-slate-400">•</span>
-                <span className="flex items-center gap-1 text-xs text-slate-500">
+                <span className="text-xs text-slate-600">•</span>
+                <span className="flex items-center gap-1 text-xs text-slate-600">
                   <Clock className="w-3.5 h-3.5" />
                   {article.readTimeMinutes} phút đọc
                 </span>
-                <span className="text-xs text-slate-400">•</span>
-                <span className="flex items-center gap-1 text-xs text-slate-500">
+                <span className="text-xs text-slate-600">•</span>
+                <span className="flex items-center gap-1 text-xs text-slate-600">
                   <Eye className="w-3.5 h-3.5" />
                   {article.views} lượt xem
                 </span>
@@ -145,7 +145,7 @@ export default function ArticleDetailPage({
                 {article.title}
               </h1>
 
-              <div className="text-xs text-slate-500 font-medium">
+              <div className="text-xs text-slate-600 font-medium">
                 Tác giả: <strong className="text-slate-800">{article.author}</strong>
               </div>
             </div>
@@ -193,7 +193,7 @@ export default function ArticleDetailPage({
                 <h4 className="font-bold text-slate-900 text-sm sm:text-base">
                   Cần đăng ký lắp mạng FPT siêu tốc tại Cần Thơ?
                 </h4>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Gói Sky 1 Gbps chỉ 195K/tháng • Combo EPL 220K/tháng • Tặng Camera AI miễn phí
                 </p>
               </div>
@@ -223,10 +223,10 @@ export default function ArticleDetailPage({
                     1 Gbps
                   </span>
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-600">
                   Chỉ <strong className="text-base font-bold text-slate-900">195.000đ</strong>/tháng
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-600">
                   Tặng kèm Camera FPT AI an ninh thông minh miễn phí
                 </p>
                 <Link
@@ -245,10 +245,10 @@ export default function ArticleDetailPage({
                     HOT
                   </span>
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-600">
                   Chỉ <strong className="text-base font-bold text-red-600">220.000đ</strong>/tháng
                 </div>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-600">
                   Bản quyền Ngoại hạng Anh • Xem Smart TV không cần Box
                 </p>
                 <Link
@@ -265,7 +265,7 @@ export default function ArticleDetailPage({
               <h3 className="font-black text-slate-900 text-sm mb-2 text-center">
                 Đăng Ký Khảo Sát Tuyến Cáp 0đ
               </h3>
-              <p className="text-[11px] text-slate-500 mb-4 text-center">
+              <p className="text-[11px] text-slate-600 mb-4 text-center">
                 Chuyên viên FPT sẽ liên hệ tư vấn vị trí lắp đặt và cổng quang gần nhất
               </p>
               <CoverageCheckForm
@@ -292,7 +292,7 @@ export default function ArticleDetailPage({
                       <h5 className="font-bold text-xs text-slate-800 group-hover:text-fpt-dark line-clamp-2 leading-snug">
                         {rel.title}
                       </h5>
-                      <span className="text-[10px] text-slate-400 mt-1 block">
+                      <span className="text-[10px] text-slate-600 mt-1 block">
                         {new Date(rel.createdAt).toLocaleDateString("vi-VN", {
                           day: "2-digit",
                           month: "2-digit",

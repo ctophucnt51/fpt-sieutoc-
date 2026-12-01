@@ -316,7 +316,7 @@ export default function LeadForm({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center text-lg leading-none transition-colors cursor-pointer z-10"
+          className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-800 flex items-center justify-center text-lg leading-none transition-colors cursor-pointer z-10"
           aria-label="Đóng cửa sổ"
         >
           ✕
@@ -553,7 +553,7 @@ export default function LeadForm({
               </>
             )}
           </button>
-          <p className="text-[11px] text-[#64748B] font-medium mt-3 text-center leading-relaxed">
+          <p className="text-[11px] text-slate-600 font-medium mt-3 text-center leading-relaxed">
             Bằng việc gửi thông tin, bạn đồng ý với{" "}
             <Link href="/chinh-sach-bao-mat" className="text-[#0F172A] underline hover:text-fpt-dark">
               Chính sách bảo mật

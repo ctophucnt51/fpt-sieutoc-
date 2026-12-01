@@ -16,7 +16,7 @@ export default function BreadcrumbTrail({ items }: { items: BreadcrumbItem[] }) 
           const current = index === items.length - 1;
           return (
             <li key={index} className="flex min-w-0 max-w-full items-baseline gap-2">
-              <ChevronRight aria-hidden="true" className="relative top-0.5 size-3.5 shrink-0 self-baseline text-slate-500" />
+              <ChevronRight aria-hidden="true" className="relative top-0.5 size-3.5 shrink-0 self-baseline text-slate-600" />
               {current ? (
                 <span aria-current="page" className="min-w-0 break-words font-bold text-slate-900">{item.label}</span>
               ) : item.href ? (

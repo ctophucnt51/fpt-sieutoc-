@@ -221,7 +221,7 @@ export default function CameraCatalogSection() {
                 {cam.price && (
                   <div className="mt-1.5 text-lg font-black text-fpt-dark">
                     {cam.price}{" "}
-                    <span className="text-xs font-normal text-slate-500">/ thiết bị</span>
+                    <span className="text-xs font-normal text-slate-600">/ thiết bị</span>
                   </div>
                 )}
 
@@ -315,7 +315,7 @@ export default function CameraCatalogSection() {
                 <div className="text-xs font-semibold text-blue-700 mb-3">{plan.retention}</div>
                 <div className="mb-3">
                   <span className="text-2xl font-black text-fpt-dark">{plan.price}</span>
-                  <span className="text-xs text-slate-500 font-medium"> {plan.unit}</span>
+                  <span className="text-xs text-slate-600 font-medium"> {plan.unit}</span>
                 </div>
                 <p className="text-[11.5px] text-slate-600 leading-relaxed mb-4 flex-1">
                   {plan.note}
@@ -355,7 +355,7 @@ export default function CameraCatalogSection() {
             </button>
           </div>
 
-          <p className="text-[11px] text-slate-500 mt-4 leading-relaxed">
+          <p className="text-[11px] text-slate-600 mt-4 leading-relaxed">
             * Lưu ý minh bạch: Gói lưu trữ Cloud 7 ngày áp dụng mức 35.000đ/tháng cho 1 thiết bị hoặc 50.000đ/tháng cho từ 2 thiết bị trở lên. Điều kiện áp dụng ưu đãi tặng 1 Camera (miễn phí lưu trữ) và chi phí lắp đặt cụ thể sẽ được nhân viên tư vấn báo chi tiết trước khi ký hợp đồng.
           </p>
         </div>

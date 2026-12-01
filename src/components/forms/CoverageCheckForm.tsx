@@ -80,7 +80,7 @@ const GENERAL_SERVICE_OPTIONS = [
 const primaryButtonClass = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl fpt-primary-action px-4 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 function fieldClass(hasError: boolean) {
-  return `min-h-12 w-full rounded-xl border bg-white px-3 py-2.5 text-base text-fpt-navy placeholder:text-slate-500 focus-visible:outline-none ${hasError
+  return `min-h-12 w-full rounded-xl border bg-white px-3 py-2.5 text-base text-fpt-navy placeholder:text-slate-600 focus-visible:outline-none ${hasError
     ? "border-red-700 focus:ring-2 focus:ring-red-100"
     : "border-slate-300 focus:border-fpt-action focus:ring-2 focus:ring-fpt-orange/25"}`;
 }

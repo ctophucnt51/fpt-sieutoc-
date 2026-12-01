@@ -184,7 +184,7 @@ export default function PricingSection({
         )}
 
         <p className="mx-auto mt-5 flex max-w-3xl items-start gap-2 text-xs leading-relaxed text-slate-600 sm:mt-7">
-          <Info aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
+          <Info aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
           <span>Giá và chính sách trang bị thiết bị áp dụng theo gói cước, hình thức trả trước và khu vực lắp đặt.</span>
         </p>
       </div>

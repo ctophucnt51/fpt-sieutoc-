@@ -56,7 +56,7 @@ function CamOnContent() {
       {/* Lead Details Card */}
       <div className="my-6 p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80 text-left text-xs sm:text-sm space-y-2.5 shadow-2xs">
         <div className="flex justify-between items-center border-b border-slate-200/80 pb-2.5">
-          <span className="text-slate-500 font-medium">Mã tiếp nhận hồ sơ:</span>
+          <span className="text-slate-600 font-medium">Mã tiếp nhận hồ sơ:</span>
           <span className="font-mono font-bold text-fpt-dark bg-orange-50 px-2.5 py-0.5 rounded-lg border border-orange-200/80 text-xs sm:text-sm shadow-2xs">
             {confirmation?.leadId || codeParam}
           </span>
@@ -64,15 +64,15 @@ function CamOnContent() {
         {confirmation && (
           <>
             <div className="flex justify-between items-center pt-0.5">
-              <span className="text-slate-500 font-medium">Người đăng ký:</span>
+              <span className="text-slate-600 font-medium">Người đăng ký:</span>
               <span className="font-bold text-slate-900">{confirmation.fullName}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-slate-500 font-medium">Gói quan tâm:</span>
+              <span className="text-slate-600 font-medium">Gói quan tâm:</span>
               <span className="font-bold text-fpt-dark">{confirmation.packageInterested}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-slate-500 font-medium">Khu vực:</span>
+              <span className="text-slate-600 font-medium">Khu vực:</span>
               <span className="font-semibold text-slate-900">{confirmation.area}</span>
             </div>
           </>
@@ -115,7 +115,7 @@ function CamOnContent() {
 
       {/* Urgent Call Hotline */}
       <div className="space-y-3">
-        <p className="text-xs text-slate-500 font-medium">Cần hỗ trợ khảo sát gấp hoặc kết nối ngay?</p>
+        <p className="text-xs text-slate-600 font-medium">Cần hỗ trợ khảo sát gấp hoặc kết nối ngay?</p>
         <a
           href={siteConfig.contact.hotlineTel}
           onClick={handleHotlineCall}
@@ -127,7 +127,7 @@ function CamOnContent() {
         <div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-fpt-dark transition-colors font-medium mt-2"
+            className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-fpt-dark transition-colors font-medium mt-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Quay về trang chủ</span>
@@ -136,7 +136,7 @@ function CamOnContent() {
       </div>
 
       {/* Security badge */}
-      <div className="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-center gap-2 text-xs text-slate-500">
+      <div className="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-center gap-2 text-xs text-slate-600">
         <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
         <span>Thông tin của bạn được cam kết bảo mật 100% theo quy định pháp luật.</span>
       </div>
@@ -151,7 +151,7 @@ export default function CamOnPage() {
         fallback={
           <div className="max-w-xl w-full bg-white rounded-2xl border border-[#E4E8ED] p-8 text-center flex flex-col items-center justify-center shadow-[0_0_8px_-2px_rgba(243,112,33,0.08)]">
             <Loader2 className="w-8 h-8 animate-spin text-fpt-dark" />
-            <p className="mt-3 text-sm text-slate-500">Đang tải thông tin hồ sơ...</p>
+            <p className="mt-3 text-sm text-slate-600">Đang tải thông tin hồ sơ...</p>
           </div>
         }
       >

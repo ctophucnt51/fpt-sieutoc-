@@ -104,7 +104,7 @@ export default function PricingComparisonMatrix() {
                     </td>
                     <td className="py-3.5 px-4 font-black text-fpt-dark whitespace-nowrap">
                       {pkg.priceDisplay}
-                      <span className="text-[11px] font-normal text-slate-500">
+                      <span className="text-[11px] font-normal text-slate-600">
                         {pkg.billingCycle}
                       </span>
                     </td>

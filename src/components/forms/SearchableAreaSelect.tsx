@@ -123,7 +123,7 @@ export default function SearchableAreaSelect({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Gõ tên phường, xã, khu vực..."
-              className="w-full bg-transparent text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8] font-normal"
+              className="w-full bg-transparent text-sm text-[#0F172A] outline-none placeholder:text-slate-600 font-normal"
               autoFocus
             />
           ) : (
@@ -139,14 +139,14 @@ export default function SearchableAreaSelect({
               type="button"
               onClick={handleClear}
               aria-label="Xóa nội dung tìm kiếm"
-              className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              className="p-1 rounded-md text-slate-600 hover:text-slate-700 hover:bg-slate-100"
               title="Xóa tìm kiếm"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
           <ChevronDown
-            className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+            className={`w-4 h-4 text-slate-600 transition-transform duration-200 ${
               isOpen ? "rotate-180 text-slate-900" : ""
             }`}
           />
@@ -159,7 +159,7 @@ export default function SearchableAreaSelect({
           {/* Quick Notice */}
           <div className="p-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-xs text-slate-600">
             <span className="font-medium text-slate-700 flex items-center gap-1">
-              <Search className="w-3.5 h-3.5 text-slate-400" />
+              <Search className="w-3.5 h-3.5 text-slate-600" />
               <span>Gõ tên phường/xã để lọc nhanh:</span>
             </span>
             <span className="text-[11px] font-medium text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200">
@@ -169,15 +169,15 @@ export default function SearchableAreaSelect({
 
           {/* Empty state */}
           {filteredAreas.length === 0 ? (
-            <div className="p-5 text-center text-xs text-slate-500 space-y-1">
+            <div className="p-5 text-center text-xs text-slate-600 space-y-1">
               <p className="font-semibold text-slate-700">Không tìm thấy xã/phường &quot;{searchQuery}&quot;</p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-600">
                 Nếu địa bàn của quý khách ở ngoài danh sách, quý khách có thể chọn mục bên dưới:
               </p>
               <button
                 type="button"
                 onClick={() => handleSelect({ code: "OTHER", name: "Các Tỉnh / Thành Phố Khác (Toàn Quốc)", isPopular: false })}
-                className="mt-2 text-xs font-bold text-fpt-orange underline"
+                className="mt-2 text-xs font-bold text-fpt-dark underline"
               >
                 Chọn: Các Tỉnh / Thành Phố Khác (Toàn Quốc)
               </button>
@@ -187,7 +187,7 @@ export default function SearchableAreaSelect({
               {/* Group 1: 31 Phường */}
               {phuongList.length > 0 && (
                 <div>
-                  <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50 rounded-lg">
+                  <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-600 bg-slate-50 rounded-lg">
                     31 Phường Trực Thuộc TP. Cần Thơ (Sau sáp nhập 07/2025 - Bỏ cấp Quận)
                   </div>
                   <div className="mt-1 space-y-0.5">
@@ -205,7 +205,7 @@ export default function SearchableAreaSelect({
                           }`}
                         >
                           <span className="truncate">{item.name}</span>
-                          {isSelected && <Check className="w-4 h-4 text-fpt-orange shrink-0 ml-2" />}
+                          {isSelected && <Check className="w-4 h-4 text-fpt-dark shrink-0 ml-2" />}
                         </button>
                       );
                     })}
@@ -216,7 +216,7 @@ export default function SearchableAreaSelect({
               {/* Group 2: 72 Xã */}
               {xaList.length > 0 && (
                 <div>
-                  <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50 rounded-lg">
+                  <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-600 bg-slate-50 rounded-lg">
                     72 Xã Trực Thuộc TP. Cần Thơ (Sau sáp nhập 07/2025 - Bỏ cấp Huyện)
                   </div>
                   <div className="mt-1 space-y-0.5">
@@ -234,7 +234,7 @@ export default function SearchableAreaSelect({
                           }`}
                         >
                           <span className="truncate">{item.name}</span>
-                          {isSelected && <Check className="w-4 h-4 text-fpt-orange shrink-0 ml-2" />}
+                          {isSelected && <Check className="w-4 h-4 text-fpt-dark shrink-0 ml-2" />}
                         </button>
                       );
                     })}
@@ -245,7 +245,7 @@ export default function SearchableAreaSelect({
               {/* Group 3: Ngoài thành phố */}
               {otherList.length > 0 && (
                 <div>
-                  <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 bg-slate-50 rounded-lg">
+                  <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-600 bg-slate-50 rounded-lg">
                     Khu Vực Khác
                   </div>
                   <div className="mt-1 space-y-0.5">
@@ -263,7 +263,7 @@ export default function SearchableAreaSelect({
                           }`}
                         >
                           <span className="truncate">{item.name}</span>
-                          {isSelected && <Check className="w-4 h-4 text-fpt-orange shrink-0 ml-2" />}
+                          {isSelected && <Check className="w-4 h-4 text-fpt-dark shrink-0 ml-2" />}
                         </button>
                       );
                     })}

@@ -23,8 +23,8 @@ export default function Wifi6Page() {
         headline={
           <>
             Nâng Cấp Ngay Lên <br />
-            <span className="text-fpt-orange">Internet FPT Wi-Fi 6</span>{" "}
-            <span className="text-fpt-orange">Gói Sky 195K</span>
+            <span className="text-fpt-dark">Internet FPT Wi-Fi 6</span>{" "}
+            <span className="text-fpt-dark">Gói Sky 195K</span>
           </>
         }
         subheadline="Độ trễ siêu thấp dưới 10ms, tốc độ 1 Gbps cực khủng, phủ sóng xuyên tường cực mạnh cho nhà nhiều tầng. Gói Sky 1 Gbps giá ưu đãi chỉ 195.000đ/tháng, đặc biệt tặng kèm Camera FPT AI an ninh thông minh miễn phí."

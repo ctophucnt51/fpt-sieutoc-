@@ -34,7 +34,7 @@ export default function ChinhSachBaoMatPage() {
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-[#20283D] tracking-tight">
                   Chính Sách Bảo Mật Dữ Liệu Cá Nhân
                 </h1>
-                <p className="text-xs text-[#657384] mt-1">
+                <p className="text-xs text-slate-600 mt-1">
                   Tuân thủ Nghị định 13/2023/NĐ-CP về Bảo vệ dữ liệu cá nhân tại Việt Nam
                 </p>
               </div>
@@ -42,7 +42,7 @@ export default function ChinhSachBaoMatPage() {
           </div>
 
           {/* Content Sections */}
-          <div className="space-y-6 text-sm text-[#657384] leading-relaxed">
+          <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
             <section className="space-y-3">
               <h2 className="text-base sm:text-lg font-bold text-[#20283D] flex items-center gap-2">
                 1. Mục Đích & Phạm Vi Thu Thập Dữ Liệu

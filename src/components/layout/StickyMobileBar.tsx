@@ -8,6 +8,10 @@ import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
 import { Home, Tag, Send, MessageCircle, PhoneCall } from "lucide-react";
 
+const itemClass = "flex min-h-[52px] min-w-0 select-none flex-col items-center justify-center gap-1 rounded-[14px] px-0.5 text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-offset-0";
+const activeItemClass = "bg-fpt-light text-fpt-dark";
+const inactiveItemClass = "text-slate-700 hover:bg-slate-100 active:bg-slate-200";
+
 export default function StickyMobileBar() {
   const pathname = usePathname();
   const siteConfig = useSiteConfig();
@@ -45,75 +49,54 @@ export default function StickyMobileBar() {
   return (
     <nav
       aria-label="Thanh điều hướng di động"
-      className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-slate-200 shadow-[0_-4px_24px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-[21px] border border-slate-200 bg-white p-1.5 shadow-[0_6px_24px_rgba(15,23,42,0.14)] md:hidden"
     >
-      <div className="max-w-lg mx-auto px-2 h-[64px] grid grid-cols-5 items-center gap-1">
-        {/* 1. Trang chủ */}
+      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,1.25fr)_repeat(2,minmax(0,1fr))] items-stretch gap-0.5">
         <Link
           href="/"
-          className={`relative flex flex-col items-center justify-center h-full rounded-xl transition-colors select-none ${
-            isHomeActive
-              ? "text-fpt-dark font-extrabold"
-              : "text-slate-600 hover:text-slate-900 font-semibold"
-          }`}
+          aria-current={isHomeActive ? "page" : undefined}
+          className={`${itemClass} ${isHomeActive ? activeItemClass : inactiveItemClass}`}
         >
-          {isHomeActive && (
-            <span className="absolute top-0 w-6 h-0.5 rounded-full bg-fpt-orange" />
-          )}
-          <Home className={`w-5 h-5 ${isHomeActive ? "stroke-[2.4]" : "stroke-[1.9]"}`} />
-          <span className="text-[10px] leading-tight mt-1 whitespace-nowrap">Trang chủ</span>
+          <Home aria-hidden="true" className="size-[19px] shrink-0" />
+          <span className="whitespace-nowrap">Trang chủ</span>
         </Link>
 
-        {/* 2. Bảng giá */}
         <Link
           href="/bang-gia"
-          className={`relative flex flex-col items-center justify-center h-full rounded-xl transition-colors select-none ${
-            isPricingActive
-              ? "text-fpt-dark font-extrabold"
-              : "text-slate-600 hover:text-slate-900 font-semibold"
-          }`}
+          aria-current={pathname === "/bang-gia" ? "page" : undefined}
+          className={`${itemClass} ${isPricingActive ? activeItemClass : inactiveItemClass}`}
         >
-          {isPricingActive && (
-            <span className="absolute top-0 w-6 h-0.5 rounded-full bg-fpt-orange" />
-          )}
-          <Tag className={`w-5 h-5 ${isPricingActive ? "stroke-[2.4]" : "stroke-[1.9]"}`} />
-          <span className="text-[10px] leading-tight mt-1 whitespace-nowrap">Bảng giá</span>
+          <Tag aria-hidden="true" className="size-[19px] shrink-0" />
+          <span className="whitespace-nowrap">Bảng giá</span>
         </Link>
 
-        {/* 3. Đăng ký (Nút CTA nổi bật ở trung tâm) */}
-        <div className="flex items-center justify-center px-0.5">
-          <button
-            type="button"
-            onClick={handleOpenRegister}
-            className="w-full py-2 px-2 rounded-2xl fpt-primary-action shadow-[0_4px_14px_rgba(184,67,0,0.3)] active:scale-95 transition-all flex flex-col items-center justify-center cursor-pointer select-none"
-          >
-            <Send className="w-4 h-4 stroke-[2.3]" />
-            <span className="text-[10px] font-black leading-tight mt-0.5 whitespace-nowrap">
-              Đăng ký
-            </span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenRegister}
+          className={`${itemClass} fpt-primary-action font-bold`}
+        >
+          <Send aria-hidden="true" className="size-[19px] shrink-0" />
+          <span className="whitespace-nowrap">Đăng ký</span>
+        </button>
 
-        {/* 4. Chat Zalo */}
         <a
           href={siteConfig.contact.zaloUrl}
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleZaloClick}
-          className="flex flex-col items-center justify-center h-full rounded-xl text-[#0068FF] hover:bg-blue-50/70 active:scale-95 transition-all select-none font-bold"
+          className={`${itemClass} text-blue-700 hover:bg-blue-50 active:bg-blue-100`}
         >
-          <MessageCircle className="w-5 h-5 stroke-[2.2]" />
-          <span className="text-[10px] leading-tight mt-1 whitespace-nowrap">Chat Zalo</span>
+          <MessageCircle aria-hidden="true" className="size-[19px] shrink-0" />
+          <span className="whitespace-nowrap">Chat Zalo</span>
         </a>
 
-        {/* 5. Gọi Hotline */}
         <a
           href={siteConfig.contact.hotlineTel}
           onClick={handleContactClick}
-          className="flex flex-col items-center justify-center h-full rounded-xl text-emerald-700 hover:bg-emerald-50/70 active:scale-95 transition-all select-none font-bold"
+          className={`${itemClass} text-emerald-800 hover:bg-emerald-50 active:bg-emerald-100`}
         >
-          <PhoneCall className="w-5 h-5 stroke-[2.2]" />
-          <span className="text-[10px] leading-tight mt-1 whitespace-nowrap">Gọi ngay</span>
+          <PhoneCall aria-hidden="true" className="size-[19px] shrink-0" />
+          <span className="whitespace-nowrap">Gọi ngay</span>
         </a>
       </div>
     </nav>

@@ -34,7 +34,7 @@ export default function DieuKhoanPage() {
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-[#20283D] tracking-tight">
                   Điều Khoản Sử Dụng & Tuyên Bố Độc Lập
                 </h1>
-                <p className="text-xs text-[#657384] mt-1">
+                <p className="text-xs text-slate-600 mt-1">
                   Cập nhật lần cuối: Tháng {new Date().getMonth() + 1}/{new Date().getFullYear()}
                 </p>
               </div>
@@ -50,7 +50,7 @@ export default function DieuKhoanPage() {
           </div>
 
           {/* Content */}
-          <div className="space-y-6 text-sm text-[#657384] leading-relaxed">
+          <div className="space-y-6 text-sm text-slate-600 leading-relaxed">
             <section className="space-y-3">
               <h2 className="text-base sm:text-lg font-bold text-[#20283D]">
                 1. Quyền Sở Hữu Trí Tuệ & Thương Hiệu

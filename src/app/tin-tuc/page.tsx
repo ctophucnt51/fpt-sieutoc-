@@ -55,7 +55,7 @@ export default function TinTucPage({
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
             Lắp Mạng FPT Cần Thơ: Tin Tức &amp; Bảng Giá FPT Cần Thơ Mới Nhất
           </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-slate-500 leading-relaxed font-normal">
+          <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
             Tổng hợp thông tin chính thống về dịch vụ <strong>lắp mạng FPT Cần Thơ</strong>, các gói cước Wi-Fi 6 siêu tốc từ 195K/tháng, ưu đãi tặng Camera AI và thủ tục đăng ký lắp mạng nhanh chóng tại văn phòng giao dịch <strong>FPT Cần Thơ</strong>.
           </p>
         </div>
@@ -100,12 +100,12 @@ export default function TinTucPage({
 
               <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <div className="flex items-center gap-2 text-xs text-slate-600">
                     <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium text-[10px]">
                       {featuredArticle.categoryName}
                     </span>
                     <span>•</span>
-                    <span className="flex items-center gap-1 text-slate-400">
+                    <span className="flex items-center gap-1 text-slate-600">
                       <Clock className="w-3 h-3" />
                       {featuredArticle.readTimeMinutes} phút đọc
                     </span>
@@ -117,13 +117,13 @@ export default function TinTucPage({
                     </Link>
                   </h2>
 
-                  <p className="text-xs sm:text-sm text-slate-500 line-clamp-3 leading-relaxed font-normal">
+                  <p className="text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed font-normal">
                     {featuredArticle.excerpt}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-xs text-slate-400 font-normal">
+                  <span className="text-xs text-slate-600 font-normal">
                     {featuredArticle.author}
                   </span>
                   <Link
@@ -165,7 +165,7 @@ export default function TinTucPage({
                 </div>
 
                 <div className="p-5 space-y-2">
-                  <div className="flex items-center gap-3 text-[11px] text-slate-400">
+                  <div className="flex items-center gap-3 text-[11px] text-slate-600">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
                       {new Date(article.createdAt).toLocaleDateString("vi-VN", {
@@ -187,14 +187,14 @@ export default function TinTucPage({
                     </Link>
                   </h3>
 
-                  <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed font-normal">
+                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed font-normal">
                     {article.excerpt}
                   </p>
                 </div>
               </div>
 
               <div className="px-5 pb-5 pt-2 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[11px] text-slate-400 font-normal truncate max-w-[60%]">
+                <span className="text-[11px] text-slate-600 font-normal truncate max-w-[60%]">
                   {article.author}
                 </span>
                 <Link
