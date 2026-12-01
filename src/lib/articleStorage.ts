@@ -295,6 +295,20 @@ export function upsertArticle(articleData: Partial<Article>): { success: boolean
         return { success: false, error: "Vui lòng nhập tiêu đề và nội dung bài viết." };
       }
 
+      const normNewTitle = normalizeViDedupText(articleData.title);
+      const baseNewSlug = normalizeBaseSlug(articleData.slug || articleData.title);
+      const duplicate = articles.find(
+        (a) =>
+          normalizeViDedupText(a.title) === normNewTitle ||
+          normalizeBaseSlug(a.slug) === baseNewSlug
+      );
+      if (duplicate) {
+        return {
+          success: false,
+          error: `Bài viết trùng tiêu đề hoặc đường dẫn đã tồn tại ("${duplicate.title}").`,
+        };
+      }
+
       const id = `art-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       let slug = articleData.slug ? slugifyVietnamese(articleData.slug) : slugifyVietnamese(articleData.title);
 
@@ -353,6 +367,114 @@ export function upsertArticle(articleData: Partial<Article>): { success: boolean
   } catch (err: any) {
     return { success: false, error: err.message || "Lỗi lưu bài viết." };
   }
+}
+
+const VI_BOILERPLATE_STOPWORDS = new Set([
+  "fpt", "telecom", "can", "tho", "tp", "phuong", "xa", "quan", "huyen", "tinh",
+  "toan", "quoc", "viet", "nam", "2025", "2026", "2027", "cach", "huong", "dan",
+  "meo", "chia", "se", "tim", "hieu", "danh", "gia", "moi", "nhat", "chinh", "thuc",
+  "tai", "cho", "va", "voi", "khi", "khong", "nhung", "cac", "bao", "nhieu", "nen",
+  "hay", "la", "cua", "trong", "tren", "tu", "den", "lap", "mang", "internet", "cap",
+  "quang", "goi", "cuoc", "bang", "gia", "uu", "dai", "khuyen", "mai", "dang", "ky",
+  "nha", "wifi", "6", "nhanh", "on", "dinh", "sieu", "toc", "chi", "tiet", "chuan",
+]);
+
+export function normalizeViDedupText(input: string): string {
+  return String(input || "")
+    .toLowerCase()
+    .replace(/đ/g, "d")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/wi[\s-]+fi/g, "wifi")
+    .replace(/f[\s-]+game/g, "fgame")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function normalizeBaseSlug(slug: string): string {
+  return slugifyVietnamese(String(slug || ""))
+    .replace(/wi-fi/g, "wifi")
+    .replace(/f-game/g, "fgame")
+    .replace(/-\d+$/, "");
+}
+
+function extractCoreTopicTokens(input: string): string[] {
+  const norm = normalizeViDedupText(input);
+  if (!norm) return [];
+  return Array.from(
+    new Set(
+      norm
+        .split(" ")
+        .filter((t) => t.length >= 2 && !VI_BOILERPLATE_STOPWORDS.has(t))
+    )
+  );
+}
+
+/**
+ * Kiểm tra 2 tiêu đề / từ khóa / slug có trùng lặp hoặc cùng 1 chủ đề quá giống nhau hay không.
+ * Được thiết kế để chặn bài viết lặp lại (vd: "cách đặt modem wi-fi 6..." vs "hướng dẫn đặt modem wifi 6..."),
+ * nhưng KHÔNG chặn nhầm các bài Local SEO ở các phường/xã khác nhau (vd: Ninh Kiều vs Cái Răng).
+ */
+export function isSimilarArticleTopic(
+  candidateText: string,
+  existingTitle: string,
+  existingSlug = "",
+  candidateSlug = ""
+): boolean {
+  const normCand = normalizeViDedupText(candidateText);
+  const normTitle = normalizeViDedupText(existingTitle);
+  if (!normCand || !normTitle) return false;
+  if (normCand === normTitle) return true;
+
+  const baseCandSlug = normalizeBaseSlug(candidateSlug || candidateText);
+  const baseExistSlug = normalizeBaseSlug(existingSlug || existingTitle);
+  if (baseCandSlug && baseExistSlug) {
+    if (baseCandSlug === baseExistSlug) return true;
+    if (
+      baseCandSlug.length >= 16 &&
+      baseExistSlug.length >= 16 &&
+      (baseExistSlug.includes(baseCandSlug) || baseCandSlug.includes(baseExistSlug))
+    ) {
+      return true;
+    }
+  }
+
+  const rawA = new Set(normCand.split(" ").filter(Boolean));
+  const rawB = new Set(normTitle.split(" ").filter(Boolean));
+  const rawIntersection = Array.from(rawA).filter((t) => rawB.has(t)).length;
+  const rawUnion = new Set(Array.from(rawA).concat(Array.from(rawB))).size;
+  if (rawUnion > 0 && rawIntersection / rawUnion >= 0.75) {
+    return true;
+  }
+
+  const coreA = extractCoreTopicTokens(candidateText);
+  const coreB = extractCoreTopicTokens(existingTitle);
+  if (coreA.length >= 2 && coreB.length >= 2) {
+    const setB = new Set(coreB);
+    const coreInter = coreA.filter((t) => setB.has(t)).length;
+    const coreUnion = new Set([...coreA, ...coreB]).size;
+    const coreJaccard = coreUnion > 0 ? coreInter / coreUnion : 0;
+    const coreContainment = coreInter / Math.min(coreA.length, coreB.length);
+    if (coreJaccard >= 0.6 || (coreInter >= 2 && coreContainment >= 0.75)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function findSimilarArticle<T extends { title: string; slug: string }>(
+  candidateTitleOrKeyword: string,
+  articles: T[],
+  candidateSlug = ""
+): T | null {
+  for (const art of articles) {
+    if (isSimilarArticleTopic(candidateTitleOrKeyword, art.title, art.slug, candidateSlug)) {
+      return art;
+    }
+  }
+  return null;
 }
 
 // Delete article

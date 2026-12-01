@@ -1,5 +1,13 @@
 import { AUDITED_ROUTES, auditSingleRoute, runQaSafetyCheck } from "./seoAuditor";
-import { getAllArticles, saveAllArticles, Article } from "./articleStorage";
+import {
+  getAllArticles,
+  saveAllArticles,
+  Article,
+  findSimilarArticle,
+  isSimilarArticleTopic,
+  normalizeBaseSlug,
+  normalizeViDedupText,
+} from "./articleStorage";
 import { getSeoConfig, saveSeoConfig } from "./seoStorage";
 import { readTrafficStore } from "./trafficStorage";
 import { getAllLeads } from "./leadStorage";
@@ -525,9 +533,57 @@ export function runSeoMasterCycle(): {
     },
   ];
 
+  const approvals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []);
+  const activeArticleDrafts = approvals
+    .filter(
+      (a) =>
+        a.type === "article_draft" &&
+        (a.status === "pending" || a.status === "approved") &&
+        a.afterProposal?.title
+    )
+    .map((a) => ({
+      title: String(a.afterProposal.title || ""),
+      slug: String(a.afterProposal.slug || ""),
+    }));
+
+  // Auto-clean exact duplicate articles (same normalized title or base slug) keeping highest views / newest
+  const seenTitleKeys = new Map<string, Article>();
+  const seenBaseSlugs = new Map<string, Article>();
+  let removedDupes = 0;
+  const dedupedArticles: Article[] = [];
+  const sortedForDedup = [...articles].sort(
+    (a, b) => (b.views || 0) - (a.views || 0) || new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+  );
+  for (const art of sortedForDedup) {
+    const tKey = normalizeViDedupText(art.title);
+    const sKey = normalizeBaseSlug(art.slug);
+    if ((tKey && seenTitleKeys.has(tKey)) || (sKey && seenBaseSlugs.has(sKey))) {
+      removedDupes++;
+      continue;
+    }
+    if (tKey) seenTitleKeys.set(tKey, art);
+    if (sKey) seenBaseSlugs.set(sKey, art);
+    dedupedArticles.push(art);
+  }
+  if (removedDupes > 0) {
+    dedupedArticles.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    saveAllArticles(dedupedArticles);
+    articles.splice(0, articles.length, ...dedupedArticles);
+  }
+
   let pillarQueuedThisCycle = 0;
   for (const pillar of contentPillars) {
-    const covered = articles.some((a) => a.slug.includes(pillar.slugHint));
+    const covered =
+      articles.some(
+        (a) =>
+          a.slug.replace(/wi-fi/g, "wifi").includes(pillar.slugHint) ||
+          isSimilarArticleTopic(pillar.keyword, a.title, a.slug)
+      ) ||
+      activeArticleDrafts.some(
+        (d) =>
+          d.slug.replace(/wi-fi/g, "wifi").includes(pillar.slugHint) ||
+          isSimilarArticleTopic(pillar.keyword, d.title, d.slug)
+      );
     if (!covered) {
       if (seo.autoPilotSettings?.enabled && pillarQueuedThisCycle >= 1) {
         continue;
@@ -563,11 +619,20 @@ export function runSeoMasterCycle(): {
 
   let localQueuedThisCycle = 0;
   for (const area of localAreas) {
-    const covered = articles.some(
-      (a) =>
-        a.slug.includes(area.slugHint) ||
-        a.title.toLowerCase().includes(area.name.toLowerCase().split(",")[0])
-    );
+    const areaShort = area.name.toLowerCase().split(",")[0];
+    const covered =
+      articles.some(
+        (a) =>
+          a.slug.includes(area.slugHint) ||
+          a.title.toLowerCase().includes(areaShort) ||
+          isSimilarArticleTopic(area.name, a.title, a.slug)
+      ) ||
+      activeArticleDrafts.some(
+        (d) =>
+          d.slug.includes(area.slugHint) ||
+          d.title.toLowerCase().includes(areaShort) ||
+          isSimilarArticleTopic(area.name, d.title, d.slug)
+      );
     if (!covered) {
       if (seo.autoPilotSettings?.enabled && localQueuedThisCycle >= 1) {
         continue;
@@ -590,7 +655,6 @@ export function runSeoMasterCycle(): {
   }
 
   // QA Audit existing articles
-  const approvals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []);
   const failingQaTargets = new Set<string>();
   for (const art of articles) {
     const qa = runQaSafetyCheck({
@@ -666,12 +730,24 @@ export async function runKeywordResearchNow(maxToEnqueue = 3): Promise<{
 
   const kwList = readMemoryFile<SeoKeywordMapItem[]>("keywords.json", []);
   const articles = getAllArticles(false);
+  const approvals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []);
+  const activeDrafts = approvals
+    .filter(
+      (a) =>
+        a.type === "article_draft" &&
+        (a.status === "pending" || a.status === "approved") &&
+        a.afterProposal?.title
+    )
+    .map((a) => ({
+      title: String(a.afterProposal.title || ""),
+      slug: String(a.afterProposal.slug || ""),
+    }));
   const competitors = readMemoryFile<SeoCompetitorRecord[]>("competitors.json", []);
   const compTitles = competitors.flatMap((c) => c.topDomains.map((d) => d.title));
 
   const res = await researchSeoKeywords({
     existingKeywords: kwList.map((k) => k.keyword),
-    existingTitles: articles.map((a) => a.title),
+    existingTitles: [...articles.map((a) => a.title), ...activeDrafts.map((d) => d.title)],
     competitorSnippets: compTitles,
   });
 
@@ -690,6 +766,9 @@ export async function runKeywordResearchNow(maxToEnqueue = 3): Promise<{
   for (const s of res.suggestions) {
     if (addedKeywords.length >= maxToEnqueue) break;
     if (kwList.some((k) => k.keyword.toLowerCase() === s.keyword.toLowerCase())) continue;
+    if (findSimilarArticle(s.keyword, articles) || findSimilarArticle(s.keyword, activeDrafts)) {
+      continue;
+    }
 
     kwList.unshift({
       id: `kw_ai_${Date.now()}_${addedKeywords.length}`,
@@ -1278,6 +1357,28 @@ export async function runSeoMasterCycleAsync(options?: {
         );
         if (alreadyDrafted) return false;
 
+        const currentArticles = getAllArticles(false);
+        const activeDrafts = approvals
+          .filter(
+            (a) =>
+              a.type === "article_draft" &&
+              (a.status === "pending" || a.status === "approved") &&
+              a.afterProposal?.title
+          )
+          .map((a) => ({
+            title: String(a.afterProposal.title || ""),
+            slug: String(a.afterProposal.slug || ""),
+          }));
+        const existingSimilar =
+          findSimilarArticle(keyword, currentArticles) ||
+          findSimilarArticle(keyword, activeDrafts);
+        if (existingSimilar) {
+          task.status = "completed";
+          task.updatedAt = new Date().toISOString();
+          tasksModifiedInDrafting = true;
+          return false;
+        }
+
         const draftRes = await generateSeoArticleDraft({
           keyword,
           areaName,
@@ -1285,9 +1386,23 @@ export async function runSeoMasterCycleAsync(options?: {
           lessons,
           generateImage: autoPilot.autoGenerateImages !== false,
           isTopicalContent,
+          existingTitles: [
+            ...currentArticles.map((a) => a.title),
+            ...activeDrafts.map((d) => d.title),
+          ],
         });
 
         if (draftRes.success && draftRes.article) {
+          const dupAfterGen =
+            findSimilarArticle(draftRes.article.title, currentArticles, draftRes.article.slug) ||
+            findSimilarArticle(draftRes.article.title, activeDrafts, draftRes.article.slug);
+          if (dupAfterGen) {
+            task.status = "completed";
+            task.updatedAt = new Date().toISOString();
+            tasksModifiedInDrafting = true;
+            return false;
+          }
+
           approvals.unshift({
             id: `app_art_${Date.now()}_${draftedCount}`,
             taskId: task.id,
@@ -1541,6 +1656,24 @@ export function decideSeoApproval(
     }
 
     const articles = getAllArticles(true);
+    const dupArticle = findSimilarArticle(
+      String(draft.title || ""),
+      articles,
+      String(draft.slug || "")
+    );
+    if (dupArticle) {
+      item.status = "rejected";
+      item.qaPassed = false;
+      item.qaNotes = `Bị chặn do trùng lặp tiêu đề/chủ đề với bài viết đã xuất bản: "${dupArticle.title}".`;
+      item.decidedAt = new Date().toISOString();
+      writeMemoryFile("approvals.json", approvals);
+      reconcileSeoTaskQueue();
+      return {
+        success: false,
+        message: `Chặn xuất bản bài trùng lặp với "${dupArticle.title}".`,
+      };
+    }
+
     const nowIso = new Date().toISOString();
     const newArticle: Article = {
       id: `art-ai-${Date.now()}`,

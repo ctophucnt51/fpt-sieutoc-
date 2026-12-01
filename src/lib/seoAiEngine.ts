@@ -1,7 +1,7 @@
 import { checkAndIncrementApiUsage, FptProductKnowledge } from "./seoMemory";
 import { runQaSafetyCheck } from "./seoAuditor";
 import { generateArticleCoverImage } from "./seoImageGenerator";
-import { getAllArticles } from "./articleStorage";
+import { getAllArticles, isSimilarArticleTopic } from "./articleStorage";
 import { fetchFptReferenceContext } from "./seoFptSources";
 
 export interface AiKeywordSuggestion {
@@ -333,6 +333,7 @@ export async function generateSeoArticleDraft(params: {
   lessons?: string[];
   generateImage?: boolean;
   isTopicalContent?: boolean;
+  existingTitles?: string[];
 }): Promise<AiArticleDraftResult> {
   const isTopical = Boolean(params.isTopicalContent) || !params.areaName || params.areaName === "Toàn quốc";
   const safeArea = isTopical ? "Toàn quốc" : params.areaName.trim() || "Cần Thơ";
@@ -343,6 +344,10 @@ export async function generateSeoArticleDraft(params: {
   const lessonsBlock =
     params.lessons && params.lessons.length > 0
       ? `\nKinh nghiệm SEO đã học từ dữ liệu thực tế:\n- ${params.lessons.slice(0, 3).join("\n- ")}\n`
+      : "";
+  const existingTitlesBlock =
+    params.existingTitles && params.existingTitles.length > 0
+      ? `\nCác bài viết ĐÃ CÓ trên website (TUYỆT ĐỐI KHÔNG viết trùng tiêu đề hoặc lặp lại góc tiếp cận giống hệt):\n- ${params.existingTitles.slice(0, 25).join("\n- ")}\n`
       : "";
 
   const fptRefs = await fetchFptReferenceContext(safeKw).catch(() => "");
@@ -362,7 +367,7 @@ ${knowledgeSummary}
 Gói cước thực tế:
 - Internet Wi-Fi 6: 195.000đ/tháng (lên đến 1 Gbps)
 - Combo Internet + Ngoại Hạng Anh: 220.000đ/tháng (gần 170 kênh FPT Play & EPL)
-${lessonsBlock}${fptRefsBlock}
+${lessonsBlock}${existingTitlesBlock}${fptRefsBlock}
 
 Quy tắc BẮT BUỘC:
 1. Tuân thủ 100% Google Ads: CẤM dùng "số 1", "tốt nhất", "nhanh nhất", "rẻ nhất", "duy nhất", "tuyệt đối", "trọn đời", "100% miễn phí", "giảm 99%", "hoàn hảo".
@@ -518,7 +523,14 @@ Trả về JSON đúng schema:
 
   const normalizedExisting = new Set(params.existingKeywords.map((k) => k.toLowerCase().trim()));
   const filtered: AiKeywordSuggestion[] = list
-    .filter((s: any) => s?.keyword && !normalizedExisting.has(String(s.keyword).toLowerCase().trim()))
+    .filter((s: any) => {
+      const kw = String(s?.keyword || "").trim();
+      if (!kw) return false;
+      if (normalizedExisting.has(kw.toLowerCase())) return false;
+      if (params.existingTitles.some((t) => isSimilarArticleTopic(kw, t))) return false;
+      if (params.existingKeywords.some((k) => isSimilarArticleTopic(kw, k))) return false;
+      return true;
+    })
     .slice(0, 3)
     .map((s: any) => ({
       keyword: String(s.keyword).trim(),

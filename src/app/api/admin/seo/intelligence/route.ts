@@ -26,7 +26,7 @@ import { getSeoConfig, saveSeoConfig } from "@/lib/seoStorage";
 import { generateSeoArticleDraft, pickThumbnail } from "@/lib/seoAiEngine";
 import { generateArticleCoverImage } from "@/lib/seoImageGenerator";
 import { syncFptVnImagePool } from "@/lib/fptImageFetcher";
-import { getAllArticles } from "@/lib/articleStorage";
+import { getAllArticles, findSimilarArticle } from "@/lib/articleStorage";
 
 export async function GET(request: NextRequest) {
   if (!verifyAdminAuth(request)) {
@@ -259,8 +259,25 @@ export async function POST(request: NextRequest) {
       if (!keyword) {
         return NextResponse.json({ success: false, message: "Vui lòng nhập từ khóa mục tiêu." }, { status: 400 });
       }
+      const existingArticles = getAllArticles(true);
+      const dup = findSimilarArticle(keyword, existingArticles);
+      if (dup && body.force !== true) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: `Chủ đề/từ khóa này đã có bài viết tương tự: "${dup.title}" (/tin-tuc/${dup.slug}). Vui lòng chọn từ khóa khác để tránh trùng lặp nội dung.`,
+          },
+          { status: 400 }
+        );
+      }
       const knowledge = readMemoryFile<FptProductKnowledge | null>("fpt_knowledge.json", null);
-      const draftRes = await generateSeoArticleDraft({ keyword, areaName, knowledge, generateImage });
+      const draftRes = await generateSeoArticleDraft({
+        keyword,
+        areaName,
+        knowledge,
+        generateImage,
+        existingTitles: existingArticles.map((a) => a.title),
+      });
       if (!draftRes.success || !draftRes.article) {
         return NextResponse.json(
           { success: false, message: draftRes.error || "Không thể tạo bản nháp bài viết." },
