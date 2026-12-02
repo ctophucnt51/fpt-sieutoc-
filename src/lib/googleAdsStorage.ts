@@ -17,6 +17,9 @@ export interface GoogleAdsConversionEvent {
   utm_term?: string;
   pagePath?: string;
   gtagReady: boolean;
+  isIncognito?: boolean;
+  status?: "sent" | "held_incognito" | "confirmed";
+  confirmedAt?: string;
 }
 
 const PERSISTENT_DIR = path.join(process.cwd(), "data");
@@ -57,6 +60,22 @@ export function appendGoogleAdsEvent(
   const next = [record, ...current].slice(0, MAX_EVENTS);
   fs.writeFileSync(EVENTS_FILE, JSON.stringify(next, null, 2), "utf8");
   return record;
+}
+
+export function confirmGoogleAdsEvent(id: string): GoogleAdsConversionEvent | null {
+  ensureEventsFile();
+  const current = getGoogleAdsEvents();
+  const idx = current.findIndex((e) => e.id === id);
+  if (idx === -1) return null;
+
+  const updated: GoogleAdsConversionEvent = {
+    ...current[idx],
+    status: "confirmed",
+    confirmedAt: new Date().toISOString(),
+  };
+  current[idx] = updated;
+  fs.writeFileSync(EVENTS_FILE, JSON.stringify(current, null, 2), "utf8");
+  return updated;
 }
 
 export function clearGoogleAdsEvents(): void {

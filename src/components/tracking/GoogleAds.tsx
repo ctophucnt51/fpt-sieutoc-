@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { captureAttribution } from "@/lib/trackingUtils";
+import { detectIncognitoMode } from "@/lib/incognitoDetector";
 import { ensureTrackingLoaded } from "./TrackingLoader";
 
 interface TrackingRuntimeConfig {
@@ -34,6 +35,8 @@ function logConversionToAdmin(payload: {
   packageName?: string;
   value: number;
   gtagReady: boolean;
+  isIncognito?: boolean;
+  status?: "sent" | "held_incognito";
 }) {
   if (typeof window === "undefined") return;
   try {
@@ -112,19 +115,33 @@ export function trackGoogleConversion(params?: {
 
   const value = params?.value ?? (googleAdsConversionValue || 1);
   const transactionId = params?.transactionId || `lead_${Date.now()}`;
+  const sendTo = label ? (label.includes("/") ? label : `${googleAdsId}/${label}`) : googleAdsId;
+
+  // Option A: Hold conversion signal when visitor is in Incognito/Private mode so Admin can review & confirm later
+  if (!params?.forceTest && typeof window !== "undefined" && window.__fptIsIncognito === true) {
+    logConversionToAdmin({
+      eventType,
+      sendTo,
+      conversionLabel: label || undefined,
+      leadId: params?.transactionId,
+      packageName: params?.packageName,
+      value,
+      gtagReady: false,
+      isIncognito: true,
+      status: "held_incognito",
+    });
+    return false;
+  }
+
   const gtagReady = typeof window.gtag === "function";
 
-  let sendTo = googleAdsId;
-  if (label) {
-    sendTo = label.includes("/") ? label : `${googleAdsId}/${label}`;
-    if (gtagReady && window.gtag) {
-      window.gtag("event", "conversion", {
-        send_to: sendTo,
-        value,
-        currency: "VND",
-        transaction_id: transactionId,
-      });
-    }
+  if (label && gtagReady && window.gtag) {
+    window.gtag("event", "conversion", {
+      send_to: sendTo,
+      value,
+      currency: "VND",
+      transaction_id: transactionId,
+    });
   }
 
   // Push standard event to GTM dataLayer (hoạt động song song với GTM-N4VB2HJ6)
@@ -216,6 +233,7 @@ export default function GoogleAds() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
+      detectIncognitoMode().catch(() => {});
       window.__FPT_TRACKING_CONFIG__ = {
         googleAdsId: googleAdsId || "",
         googleAdsConversionLabel: googleAdsConversionLabel || "",

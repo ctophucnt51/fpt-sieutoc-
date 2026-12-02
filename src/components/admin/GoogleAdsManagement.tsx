@@ -76,6 +76,7 @@ export default function GoogleAdsManagement({
 
   const [isSaving, setIsSaving] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [events, setEvents] = useState<GoogleAdsConversionEvent[]>([]);
   const [isLoadingEvents, setIsLoadingEvents] = useState(false);
   const [subView, setSubView] = useState<"analytics" | "logs" | "settings">("analytics");
@@ -110,6 +111,78 @@ export default function GoogleAdsManagement({
       enableGoogleAds: Boolean(config.tracking.enableGoogleAds),
     });
   }, [config]);
+
+  const heldIncognitoCount = useMemo(
+    () => events.filter((e) => e.status === "held_incognito").length,
+    [events]
+  );
+
+  const confirmedOfflineCount = useMemo(
+    () => events.filter((e) => e.status === "confirmed" && Boolean(e.gclid)).length,
+    [events]
+  );
+
+  const handleConfirmEvent = async (ev: GoogleAdsConversionEvent) => {
+    setConfirmingId(ev.id);
+    try {
+      const res = await fetch("/api/admin/google-ads", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...getAdminHeaders(),
+        },
+        body: JSON.stringify({ id: ev.id }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.event) {
+        setEvents((prev) => prev.map((item) => (item.id === ev.id ? data.event : item)));
+        showToast(
+          ev.gclid
+            ? "Đã Confirm chuyển đổi! Bạn có thể bấm Xuất CSV Offline để tải lên Google Ads."
+            : "Đã Confirm chuyển đổi (sự kiện này không có GCLID nên chỉ lưu đối soát nội bộ).",
+          "success"
+        );
+      } else {
+        showToast(data.message || "Không thể xác nhận sự kiện.", "error");
+      }
+    } catch {
+      showToast("Lỗi kết nối khi xác nhận sự kiện.", "error");
+    } finally {
+      setConfirmingId(null);
+    }
+  };
+
+  const handleExportConfirmedEventsCsv = () => {
+    const rows = events.filter((e) => e.status === "confirmed" && Boolean(e.gclid));
+    if (rows.length === 0) {
+      showToast("Chưa có sự kiện nào đã Confirm kèm GCLID để xuất CSV.", "error");
+      return;
+    }
+    const formatVnTime = (iso: string) => {
+      const d = new Date(iso);
+      const vn = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+      return vn.toISOString().replace("T", " ").slice(0, 19);
+    };
+    const lines = [
+      "Parameters:TimeZone=+0700",
+      "Google Click ID,Conversion Name,Conversion Time,Conversion Value,Conversion Currency",
+      ...rows.map((r) => {
+        const convName =
+          r.eventType === "hotline_click" || r.eventType === "zalo_click"
+            ? "Click gọi / Zalo GoFPT"
+            : "Đăng ký lắp mạng GoFPT";
+        return `"${r.gclid}","${convName}","${formatVnTime(r.timestamp)}",${r.value || 1},"VND"`;
+      }),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `google-ads-offline-conversions-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Đã xuất ${rows.length} chuyển đổi chuẩn Google Ads Offline CSV!`, "success");
+  };
 
   const googleLeads = useMemo(() => leads.filter(isGoogleAdsLead), [leads]);
   const gclidLeads = useMemo(
@@ -562,7 +635,17 @@ export default function GoogleAdsManagement({
                 Ghi nhận mỗi lần website gọi <code>gtag(&apos;event&apos;, &apos;conversion&apos;)</code> và đẩy sự kiện vào <code>dataLayer</code>.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {confirmedOfflineCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleExportConfirmedEventsCsv}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>Xuất CSV Offline ({confirmedOfflineCount})</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={fetchEvents}
@@ -585,6 +668,16 @@ export default function GoogleAdsManagement({
             </div>
           </div>
 
+          {heldIncognitoCount > 0 && (
+            <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <strong>Chế độ giữ chuyển đổi Ẩn danh:</strong> Đang có{" "}
+                <strong>{heldIncognitoCount}</strong> thao tác từ trình duyệt Ẩn danh được giữ lại (chưa bắn tín hiệu sang Google Ads). Nếu xác minh khách hàng thật, bấm <strong>Confirm</strong> rồi dùng nút <strong>Xuất CSV Offline</strong> để tải lên Google Ads.
+              </div>
+            </div>
+          )}
+
           {events.length === 0 ? (
             <div className="text-xs text-slate-500 py-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
               Chưa có sự kiện chuyển đổi nào được ghi nhận. Bạn có thể bấm nút <strong>&ldquo;Bắn Chuyển Đổi Thử&rdquo;</strong> ở góc trên để kiểm tra ngay.
@@ -600,14 +693,16 @@ export default function GoogleAdsManagement({
                     <th className="py-2.5 px-3">Nội dung / Gói</th>
                     <th className="py-2.5 px-3">GCLID</th>
                     <th className="py-2.5 px-3">Trang</th>
-                    <th className="py-2.5 pl-3">gtag</th>
+                    <th className="py-2.5 pl-3">Trạng thái / Confirm</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {events.map((ev) => {
                     const typeMeta = EVENT_TYPE_LABEL[ev.eventType] || EVENT_TYPE_LABEL.form_submit;
+                    const isHeld = ev.status === "held_incognito";
+                    const isConfirmed = ev.status === "confirmed";
                     return (
-                      <tr key={ev.id} className="hover:bg-slate-50/70">
+                      <tr key={ev.id} className={`hover:bg-slate-50/70 ${isHeld ? "bg-amber-50/40" : ""}`}>
                         <td className="py-2.5 pr-3 whitespace-nowrap text-slate-500">
                           {new Date(ev.timestamp).toLocaleString("vi-VN")}
                         </td>
@@ -633,9 +728,33 @@ export default function GoogleAdsManagement({
                           {ev.gclid || "—"}
                         </td>
                         <td className="py-2.5 px-3 text-slate-500">{ev.pagePath || "/"}</td>
-                        <td className="py-2.5 pl-3">
-                          {ev.gtagReady ? (
-                            <span className="text-emerald-600 font-bold">OK</span>
+                        <td className="py-2.5 pl-3 whitespace-nowrap">
+                          {isHeld ? (
+                            <div className="flex items-center gap-2">
+                              <span className="inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                Ẩn danh (Giữ)
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleConfirmEvent(ev)}
+                                disabled={confirmingId === ev.id}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer disabled:opacity-60"
+                              >
+                                {confirmingId === ev.id ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="w-3 h-3" />
+                                )}
+                                <span>Confirm</span>
+                              </button>
+                            </div>
+                          ) : isConfirmed ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                              <CheckCircle2 className="w-3 h-3" />
+                              Đã Confirm
+                            </span>
+                          ) : ev.gtagReady ? (
+                            <span className="text-emerald-600 font-bold">Đã gửi (OK)</span>
                           ) : (
                             <span className="text-amber-600 font-semibold">dataLayer</span>
                           )}

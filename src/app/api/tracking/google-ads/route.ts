@@ -16,6 +16,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: "Missing sendTo" }, { status: 400 });
     }
 
+    const isIncognito = Boolean(body.isIncognito);
+    const status =
+      body.status === "held_incognito" || isIncognito ? "held_incognito" : "sent";
+
     const record = appendGoogleAdsEvent({
       eventType,
       sendTo: String(body.sendTo).slice(0, 120),
@@ -30,6 +34,8 @@ export async function POST(request: NextRequest) {
       utm_term: body.utm_term ? String(body.utm_term).slice(0, 160) : undefined,
       pagePath: body.pagePath ? String(body.pagePath).slice(0, 200) : "/",
       gtagReady: Boolean(body.gtagReady),
+      isIncognito,
+      status,
     });
 
     return NextResponse.json({ success: true, event: record });
