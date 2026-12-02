@@ -322,20 +322,60 @@ export async function POST(request: NextRequest) {
       }
 
       try {
-        const results = await Promise.all(
-          config.watchlistKeywords.map((kw) =>
-            checkKeywordSerp({
-              keyword: kw.keyword,
-              apiKey: config.serperSettings.apiKey,
-              targetDomain: config.serperSettings.targetDomain,
-              location: config.serperSettings.location,
+        // Serper.dev allows max 5 requests/second: run in batches of 3 with ~1.05s pause
+        const BATCH_SIZE = 3;
+        const BATCH_DELAY_MS = 1050;
+        const results: (Awaited<ReturnType<typeof checkKeywordSerp>> | null)[] = [];
+        let successCount = 0;
+        let lastBatchErr = "";
+
+        for (let i = 0; i < config.watchlistKeywords.length; i += BATCH_SIZE) {
+          if (i > 0) {
+            await new Promise((r) => setTimeout(r, BATCH_DELAY_MS));
+          }
+          const batch = config.watchlistKeywords.slice(i, i + BATCH_SIZE);
+          const batchRes = await Promise.all(
+            batch.map(async (kw) => {
+              const callSerp = () =>
+                checkKeywordSerp({
+                  keyword: kw.keyword,
+                  apiKey: config.serperSettings.apiKey,
+                  targetDomain: config.serperSettings.targetDomain,
+                  location: config.serperSettings.location,
+                });
+              try {
+                const res = await callSerp();
+                successCount++;
+                return res;
+              } catch (err: any) {
+                const msg = err instanceof Error ? err.message : String(err);
+                if (msg.toLowerCase().includes("rate limit") || msg.includes("429")) {
+                  await new Promise((r) => setTimeout(r, 1250));
+                  try {
+                    const retry = await callSerp();
+                    successCount++;
+                    return retry;
+                  } catch (retryErr: any) {
+                    lastBatchErr = retryErr instanceof Error ? retryErr.message : msg;
+                    return null;
+                  }
+                }
+                lastBatchErr = msg;
+                return null;
+              }
             })
-          )
-        );
+          );
+          results.push(...batchRes);
+        }
+
+        if (successCount === 0 && lastBatchErr) {
+          throw new Error(lastBatchErr);
+        }
 
         const nowIso = new Date().toISOString();
         config.watchlistKeywords = config.watchlistKeywords.map((kw, idx) => {
           const r = results[idx];
+          if (!r) return kw;
           return {
             ...kw,
             serpPreviousPosition: kw.serpPosition ?? null,
@@ -352,7 +392,7 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({
           success: true,
-          message: `Đã quét Top đối thủ theo thời gian thực cho ${results.length} từ khóa!`,
+          message: `Đã quét Top đối thủ theo thời gian thực cho ${successCount}/${config.watchlistKeywords.length} từ khóa!`,
           seo: getPublicSafeSeoConfig(config),
         });
       } catch (err) {
