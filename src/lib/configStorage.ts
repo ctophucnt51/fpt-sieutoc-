@@ -32,6 +32,39 @@ function ensureConfigFile(): void {
  * Read the current dynamic site configuration.
  * Falls back safely to default siteConfig if file is missing or corrupted.
  */
+const ADS_STRING_REPLACEMENTS: [RegExp, string][] = [
+  [/bảo\s*mật\s*tuyệt\s*đối/gi, "bảo mật an toàn"],
+  [/an\s*toàn\s*tuyệt\s*đối/gi, "an toàn cao"],
+  [/tuyệt\s*đối\s*cam\s*kết/gi, "cam kết rõ ràng"],
+  [/bảo\s*hành\s*và\s*bảo\s*trì\s*trọn\s*đời/gi, "bảo hành và bảo trì trong suốt thời gian sử dụng"],
+  [/bảo\s*hành\s*thiết\s*bị\s*trọn\s*đời/gi, "bảo hành thiết bị chính hãng"],
+  [/bảo\s*hành\s*trọn\s*đời/gi, "bảo hành theo chính sách gói cước"],
+  [/bảo\s*trì\s*trọn\s*đời/gi, "bảo trì trong suốt thời gian sử dụng"],
+  [/số\s*1\s*(việt\s*nam|thị\s*trường|thế\s*giới)/gi, "hàng đầu"],
+  [/tốt\s*nhất\s*(thị\s*trường|việt\s*nam)/gi, "chất lượng cao"],
+];
+
+function sanitizeAdsText(val: string): string {
+  let out = val;
+  for (const [re, rep] of ADS_STRING_REPLACEMENTS) {
+    out = out.replace(re, rep);
+  }
+  return out;
+}
+
+function sanitizeConfigDeep<T>(obj: T): T {
+  if (typeof obj === "string") return sanitizeAdsText(obj) as unknown as T;
+  if (Array.isArray(obj)) return obj.map((item) => sanitizeConfigDeep(item)) as unknown as T;
+  if (obj && typeof obj === "object") {
+    const res: Record<string, any> = {};
+    for (const [k, v] of Object.entries(obj)) {
+      res[k] = sanitizeConfigDeep(v);
+    }
+    return res as T;
+  }
+  return obj;
+}
+
 export function getDynamicConfig(): SiteConfigType {
   ensureConfigFile();
   try {
@@ -41,8 +74,8 @@ export function getDynamicConfig(): SiteConfigType {
       ...defaultSiteConfig.contact,
       ...(parsed.contact || {}),
     };
-    // Deep merge with defaults to avoid any missing property crashes
-    return {
+    // Deep merge with defaults and sanitize Google Ads prohibited phrases
+    return sanitizeConfigDeep({
       ...defaultSiteConfig,
       ...parsed,
       brand: { ...defaultSiteConfig.brand, ...(parsed.brand || {}) },
@@ -53,7 +86,7 @@ export function getDynamicConfig(): SiteConfigType {
       disclaimer: { ...defaultSiteConfig.disclaimer, ...(parsed.disclaimer || {}) },
       packages: parsed.packages || defaultSiteConfig.packages,
       popularAreas: parsed.popularAreas || defaultSiteConfig.popularAreas,
-    };
+    });
   } catch (error) {
     console.error("Error reading dynamic config file, falling back to defaults:", error);
     return defaultSiteConfig;
@@ -78,7 +111,7 @@ export function saveDynamicConfig(updatedConfig: Partial<SiteConfigType>): SiteC
     cleanContact.hotlineTel = `tel:${cleanContact.hotlineRaw}`;
   }
 
-  const merged: SiteConfigType = {
+  const merged: SiteConfigType = sanitizeConfigDeep({
     ...current,
     ...updatedConfig,
     brand: { ...current.brand, ...(updatedConfig.brand || {}) },
@@ -89,7 +122,7 @@ export function saveDynamicConfig(updatedConfig: Partial<SiteConfigType>): SiteC
     disclaimer: { ...current.disclaimer, ...(updatedConfig.disclaimer || {}) },
     packages: updatedConfig.packages || current.packages,
     popularAreas: updatedConfig.popularAreas || current.popularAreas,
-  };
+  });
 
   fs.writeFileSync(CONFIG_FILE, JSON.stringify(merged, null, 2), "utf8");
   if (fs.existsSync(SEED_DIR)) {
