@@ -67,3 +67,8 @@ Agent sẽ TỰ ĐỘNG thực hiện trọn gói theo **Chuẩn Giao Diện Bá
 3. Gắn Schema cấu trúc `NewsArticle` (JSON-LD) và tự động nạp URL vào `https://gofpt.vn/sitemap.xml`.
 4. Chạy `next build` kiểm tra biên dịch sạch 100%, sau đó `git commit` và `git push origin main`.
 5. Trả lại link bài viết trực tiếp cho người dùng và nhắc bấm **"Đồng bộ từ GitHub"** trên `/admin`.
+
+---
+
+## 3. KHẮC PHỤC SỰ CỐ HOSTING (LITESPEED 403 / ONEPANEL NPROC)
+- Nếu `https://gofpt.vn/` báo `403 Forbidden (LiteSpeed)` nhưng `/bang-gia` vẫn vào được: xem ngay runbook [docs/troubleshooting/LITESPEED_403_FIX.md](docs/troubleshooting/LITESPEED_403_FIX.md) (kiểm tra rule `RewriteRule ^(|.*/)$ /__passenger_dispatch__ [L]` trong `.htaccess` và chỉ số `NPROC` trên OnePanel).

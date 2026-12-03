@@ -87,6 +87,30 @@ async function cleanupStaleProcesses(): Promise<{ killedCount: number; message: 
   };
 }
 
+// Tự động giữ rule RewriteRule chống lỗi 403 LiteSpeed/Passenger trên / và /*/
+function ensurePassengerRootHtaccess(rootDir: string): boolean {
+  try {
+    const htaccessPath = path.join(rootDir, ".htaccess");
+    if (!fs.existsSync(htaccessPath)) return false;
+    const content = fs.readFileSync(htaccessPath, "utf8");
+    if (!content.includes("CLOUDLINUX PASSENGER CONFIGURATION")) return false;
+    if (content.includes("__passenger_dispatch__")) return false;
+
+    const snippet = [
+      "",
+      "# Fix LiteSpeed/Passenger 403 on root and trailing-slash URIs behind proxy",
+      "RewriteEngine On",
+      "RewriteRule ^(|.*/)$ /__passenger_dispatch__ [L]",
+      "",
+    ].join("\n");
+    fs.writeFileSync(htaccessPath, content.trimEnd() + "\n" + snippet, "utf8");
+    return true;
+  } catch (err) {
+    console.error("Không thể cập nhật .htaccess chống 403:", err);
+    return false;
+  }
+}
+
 // GET: Lấy thông tin phiên bản commit hiện tại
 export async function GET(request: NextRequest) {
   if (!verifyAdminAuth(request)) {
@@ -156,10 +180,13 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     if (body?.action === "cleanup") {
       const cleanResult = await cleanupStaleProcesses();
+      const htaccessPatched = ensurePassengerRootHtaccess(process.cwd());
       return NextResponse.json({
         success: true,
-        message: "Đã quét và giải phóng thành công các tiến trình treo trên hosting cPanel!",
-        data: cleanResult,
+        message: htaccessPatched
+          ? "Đã giải phóng tiến trình treo & tự động khôi phục rule chống 403 trong .htaccess!"
+          : "Đã quét và giải phóng thành công các tiến trình treo trên hosting!",
+        data: { ...cleanResult, htaccessPatched },
       });
     }
     if (body?.action === "rollback") {
@@ -258,8 +285,9 @@ export async function POST(request: NextRequest) {
       throw gitErr;
     }
 
-    // BƯỚC 4: Giải phóng tiến trình phụ ngay sau khi Git hoàn thành
+    // BƯỚC 4: Giải phóng tiến trình phụ & bảo vệ .htaccess chống lỗi 403 ngay sau khi Git hoàn thành
     await cleanupStaleProcesses();
+    ensurePassengerRootHtaccess(rootDir);
 
     // Tạo file restart.txt bằng fs nội bộ của Node.js (không fork thêm tiến trình shell)
     try {
