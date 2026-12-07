@@ -5,6 +5,14 @@ const accountsByContractPrefix = new Map([
   ["HG", "2FPTHGG"],
   ["TV", "2FPTTVH"],
   ["BE", "2FPTBTE"],
+  ["TG", "2FPTTGG"],
+  ["DT", "2FPTDTP"],
+  ["VL", "2FPTVLG"],
+  ["AG", "2FPTAGG"],
+  ["KG", "2FPTKGG"],
+  ["ST", "2FPTSTG"],
+  ["CM", "2FPTCMU"],
+  ["BL", "2FPTBLU"],
 ]);
 
 function field(id: string, value: string) {

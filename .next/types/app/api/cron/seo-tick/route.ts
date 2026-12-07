@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-payment-qr.LB7qyZ/src/app/api/cron/seo-tick/route.ts
+// File: /private/tmp/gofpt-qr-prefixes.pC2KMf/src/app/api/cron/seo-tick/route.ts
 import * as entry from '../../../../../../src/app/api/cron/seo-tick/route.js'
 import type { NextRequest } from 'next/server.js'
 
