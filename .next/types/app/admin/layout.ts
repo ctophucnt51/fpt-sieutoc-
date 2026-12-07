@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-bottom-nav.CctYGP/src/app/admin/layout.tsx
+// File: /private/tmp/gofpt-bottom-nav-clean.WkWx9T/src/app/admin/layout.tsx
 import * as entry from '../../../../src/app/admin/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

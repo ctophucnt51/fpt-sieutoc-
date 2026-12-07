@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-bottom-nav.CctYGP/src/app/combo-ngoai-hang-anh/page.tsx
+// File: /private/tmp/gofpt-bottom-nav-clean.WkWx9T/src/app/combo-ngoai-hang-anh/page.tsx
 import * as entry from '../../../../src/app/combo-ngoai-hang-anh/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

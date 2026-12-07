@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-bottom-nav.CctYGP/src/app/api/admin/traffic/lookup/route.ts
+// File: /private/tmp/gofpt-bottom-nav-clean.WkWx9T/src/app/api/admin/traffic/lookup/route.ts
 import * as entry from '../../../../../../../src/app/api/admin/traffic/lookup/route.js'
 import type { NextRequest } from 'next/server.js'
 
