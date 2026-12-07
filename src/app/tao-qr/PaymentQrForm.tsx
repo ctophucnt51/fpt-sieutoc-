@@ -130,7 +130,7 @@ export default function PaymentQrForm() {
             id="payment-contract"
             value={contract}
             onChange={(event) => { setContract(event.target.value); clearResult(); }}
-            placeholder="CTAAA1111"
+            placeholder="Nhập mã khách hàng"
             autoCapitalize="characters"
             onKeyDown={handleEnter}
             autoComplete="off"
@@ -146,7 +146,7 @@ export default function PaymentQrForm() {
             id="payment-amount"
             value={amount}
             onChange={(event) => { setAmount(event.target.value); clearResult(); }}
-            placeholder="195.000"
+            placeholder="Nhập số tiền thanh toán"
             onKeyDown={handleEnter}
             autoComplete="off"
             inputMode="numeric"

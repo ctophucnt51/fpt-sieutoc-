@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-personal.eM7rhO/src/app/api/admin/sync/route.ts
+// File: /private/tmp/gofpt-qr-placeholders.Kl8KqJ/src/app/api/admin/sync/route.ts
 import * as entry from '../../../../../../src/app/api/admin/sync/route.js'
 import type { NextRequest } from 'next/server.js'
 

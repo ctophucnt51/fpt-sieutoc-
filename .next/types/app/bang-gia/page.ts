@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-personal.eM7rhO/src/app/bang-gia/page.tsx
+// File: /private/tmp/gofpt-qr-placeholders.Kl8KqJ/src/app/bang-gia/page.tsx
 import * as entry from '../../../../src/app/bang-gia/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
