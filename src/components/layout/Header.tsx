@@ -22,6 +22,7 @@ import {
   Camera,
   Tag,
   MapPin,
+  QrCode,
 } from "lucide-react";
 
 export default function Header() {
@@ -108,6 +109,7 @@ export default function Header() {
       badge: null,
       badgeColor: "",
     },
+    { href: "/tao-qr", label: "Tạo QR", badge: null, badgeColor: "" },
   ];
 
   return (
@@ -398,6 +400,18 @@ export default function Header() {
                   </li>
                 ))}
               </ul>
+            </section>
+            <section aria-labelledby="mobile-tool-links" className="mt-3 border-t border-slate-100 pt-3">
+              <h2 id="mobile-tool-links" className="px-2 text-[11px] font-bold uppercase tracking-wide text-slate-600">Công cụ</h2>
+              <Link
+                href="/tao-qr"
+                onClick={closeMobileMenu}
+                aria-current={pathname === "/tao-qr" ? "page" : undefined}
+                className="mt-1 flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-fpt-dark"
+              >
+                <QrCode aria-hidden="true" className="size-4 shrink-0" />
+                Tạo QR chuyển khoản
+              </Link>
             </section>
           </nav>
 

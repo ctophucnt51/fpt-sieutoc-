@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-bottom-nav-clean.WkWx9T/src/app/api/tracking/pageview/route.ts
+// File: /private/tmp/gofpt-payment-qr.LB7qyZ/src/app/api/tracking/pageview/route.ts
 import * as entry from '../../../../../../src/app/api/tracking/pageview/route.js'
 import type { NextRequest } from 'next/server.js'
 

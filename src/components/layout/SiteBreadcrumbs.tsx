@@ -13,6 +13,7 @@ const routeLabels: Record<string, string> = {
   "/khuyen-mai": "Ưu đãi",
   "/quy-trinh-lap-dat": "Quy trình lắp đặt",
   "/hoi-dap": "Hỏi đáp",
+  "/tao-qr": "Tạo QR chuyển khoản",
   "/tin-tuc": "Tin tức & Cẩm nang",
   "/fpt-can-tho": "FPT Cần Thơ",
   "/fpt-hau-giang": "FPT Hậu Giang",
