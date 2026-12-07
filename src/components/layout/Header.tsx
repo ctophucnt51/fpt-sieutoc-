@@ -5,6 +5,8 @@ import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
+import StickyMobileBar from "@/components/layout/StickyMobileBar";
+import { googleTracker } from "@/components/tracking/GoogleAds";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import {
   Menu,
@@ -28,7 +30,7 @@ export default function Header() {
   const { openLeadModal } = useLeadModal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenu = useRef<HTMLDialogElement>(null);
-  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement | null>(null);
   const menuClose = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -42,10 +44,15 @@ export default function Header() {
 
   function closeMobileMenu() {
     mobileMenu.current?.close();
+    menuTrigger.current?.focus({ preventScroll: true });
   }
 
-  function openMobileMenu() {
-    mobileMenu.current?.showModal();
+  function openMobileMenu(trigger: HTMLButtonElement) {
+    const dialog = mobileMenu.current;
+    if (!dialog || dialog.open) return;
+
+    menuTrigger.current = trigger;
+    dialog.showModal();
     menuClose.current?.focus({ preventScroll: true });
     setMobileMenuOpen(true);
   }
@@ -141,14 +148,14 @@ export default function Header() {
       </div>
 
       {/* TẦNG 2A: MOBILE MAIN HEADER (Phong cách App Native tối ưu render GPU 60fps) */}
-      <div className="lg:hidden bg-white border-b border-slate-200 shadow-[0_2px_16px_rgba(15,23,42,0.06)]">
+      <div className="lg:hidden bg-white border-b border-slate-200 pt-[env(safe-area-inset-top)] shadow-[0_2px_16px_rgba(15,23,42,0.06)]">
         <div className="px-3.5 h-14 flex items-center justify-between gap-2">
           {/* Left: Menu + Logo FPT gọn gàng */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
-              onClick={openMobileMenu}
-              ref={menuTrigger}
+              onClick={(event) => openMobileMenu(event.currentTarget)}
+              aria-haspopup="dialog"
               aria-controls="mobile-site-menu"
               aria-expanded={mobileMenuOpen}
               className="size-11 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 active:scale-95 transition-all cursor-pointer shrink-0"
@@ -278,20 +285,22 @@ export default function Header() {
       </div>
     </header>
 
+      <StickyMobileBar menuOpen={mobileMenuOpen} onOpenMenu={openMobileMenu} />
       <dialog
         id="mobile-site-menu"
         ref={mobileMenu}
         aria-label="Menu website"
-        onClose={() => {
-          setMobileMenuOpen(false);
-          menuTrigger.current?.focus({ preventScroll: true });
+        onClose={() => setMobileMenuOpen(false)}
+        onCancel={(event) => {
+          event.preventDefault();
+          closeMobileMenu();
         }}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeMobileMenu();
         }}
-        className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(340px,calc(100%_-_32px))] max-w-none overflow-hidden border-r border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/60 lg:hidden"
+        className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(340px,calc(100%_-_32px))] max-w-none overflow-hidden border-r border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/35 lg:hidden"
       >
-        <div className="flex h-full min-h-0 flex-col">
+        <div className="flex h-full min-h-0 flex-col pt-[env(safe-area-inset-top)]">
           <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3.5">
             <Link href="/" onClick={closeMobileMenu} className="flex min-w-0 items-center gap-2 rounded-md">
               <img
@@ -395,7 +404,10 @@ export default function Header() {
           <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-slate-200 bg-white p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             <a
               href={siteConfig.contact.hotlineTel}
-              onClick={() => handleHotlineClick("Mobile Drawer Hotline")}
+              onClick={() => {
+                handleHotlineClick("Mobile Drawer Hotline");
+                closeMobileMenu();
+              }}
               className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-2 text-xs font-bold text-fpt-dark hover:bg-orange-100"
             >
               <Phone aria-hidden="true" className="size-4 shrink-0" />
@@ -405,6 +417,11 @@ export default function Header() {
               href={siteConfig.contact.zaloUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => {
+                fbTracker.contact("zalo", "Mobile Drawer - Zalo");
+                googleTracker.callConversion("zalo", "Mobile Drawer - Zalo");
+                closeMobileMenu();
+              }}
               className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-blue-200 bg-blue-50 px-2 text-xs font-bold text-blue-700 hover:bg-blue-100"
             >
               <MessageCircle aria-hidden="true" className="size-4 shrink-0" />

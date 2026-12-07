@@ -13,6 +13,8 @@
   --fpt-orange-dark: 154 52 18;
   --fpt-orange-action: 208 68 0;
   --fpt-orange-action-hover: 184 58 0;
+  --mobile-navigation-height: 56px;
+  --mobile-navigation-space: calc(var(--mobile-navigation-height) + env(safe-area-inset-bottom));
 
   --lc-primary: rgb(var(--fpt-orange));
   --lc-primary-hover: rgb(var(--fpt-orange-hover));

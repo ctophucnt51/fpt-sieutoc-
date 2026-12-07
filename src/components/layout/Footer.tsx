@@ -15,7 +15,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative z-20 w-full bg-white text-[#2F364A] pt-10 sm:pt-14 pb-4 md:pb-12 border-t border-[#E4E8ED] overflow-hidden">
+    <footer className="relative z-20 w-full bg-white text-[#2F364A] pt-10 sm:pt-14 pb-[calc(1rem+var(--mobile-navigation-space))] md:pb-12 border-t border-[#E4E8ED] overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-7 sm:gap-8 mb-8 sm:mb-10">
           

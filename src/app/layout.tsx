@@ -5,7 +5,6 @@ import { siteConfig } from "@/config/siteConfig";
 import Header from "@/components/layout/Header";
 import SiteBreadcrumbs from "@/components/layout/SiteBreadcrumbs";
 import Footer from "@/components/layout/Footer";
-import StickyMobileBar from "@/components/layout/StickyMobileBar";
 import TrackingLoader from "@/components/tracking/TrackingLoader";
 import MetaPixel from "@/components/tracking/MetaPixel";
 import GoogleAds from "@/components/tracking/GoogleAds";
@@ -19,6 +18,7 @@ export const revalidate = 60;
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#FF7A1A",
 };
 
@@ -176,7 +176,6 @@ export default function RootLayout({
               {children}
             </main>
             <Footer />
-            <StickyMobileBar />
           </LeadModalProvider>
         </ConfigProvider>
       </body>
