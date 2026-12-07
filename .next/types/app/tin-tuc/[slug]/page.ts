@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-caption.qF6z6L/src/app/tin-tuc/[slug]/page.tsx
+// File: /private/tmp/gofpt-qr-ios.Pe4SeM/src/app/tin-tuc/[slug]/page.tsx
 import * as entry from '../../../../../src/app/tin-tuc/[slug]/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import qrcode from "qrcode-generator";
-import { Download, QrCode } from "lucide-react";
+import { Download, QrCode, Share2 } from "lucide-react";
 import { createPaymentQr, type PaymentQr } from "./paymentQr";
 
 const currencyFormat = new Intl.NumberFormat("vi-VN", {
@@ -10,7 +10,7 @@ const currencyFormat = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
 });
 
-function qrImages(payment: PaymentQr) {
+function qrImage(payment: PaymentQr) {
   const qr = qrcode(0, "M");
   qr.addData(payment.payload);
   qr.make();
@@ -52,8 +52,9 @@ function qrImages(payment: PaymentQr) {
   cardContext.fillText(`Số tiền: ${currencyFormat.format(payment.amount)}`, center, canvas.height + 54, textWidth);
 
   return {
-    image: canvas.toDataURL("image/png"),
-    downloadImage: card.toDataURL("image/png"),
+    image: card.toDataURL("image/png"),
+    width: card.width,
+    height: card.height,
   };
 }
 
@@ -63,11 +64,13 @@ export default function PaymentQrForm() {
   const [contract, setContract] = useState("");
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
-  const [result, setResult] = useState<(PaymentQr & ReturnType<typeof qrImages>) | null>(null);
+  const [result, setResult] = useState<(PaymentQr & ReturnType<typeof qrImage>) | null>(null);
+  const [shareHint, setShareHint] = useState("");
 
   function clearResult() {
     setResult(null);
     setError("");
+    setShareHint("");
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -80,9 +83,37 @@ export default function PaymentQrForm() {
     }
 
     try {
-      setResult({ ...payment, ...qrImages(payment) });
+      setResult({ ...payment, ...qrImage(payment) });
     } catch {
       setError("Trình duyệt chưa tạo được mã QR. Vui lòng thử lại.");
+    }
+  }
+
+  const filename = result ? `QR-FPT-${result.contract}.png` : "";
+
+  async function shareImage() {
+    if (!result) return;
+    setShareHint("");
+
+    const fallback = "Nhấn giữ ảnh QR để lưu ảnh, hoặc chọn Tải PNG.";
+    if (!navigator.share || !navigator.canShare) {
+      setShareHint(fallback);
+      return;
+    }
+
+    try {
+      const base64 = result.image.slice(result.image.indexOf(",") + 1);
+      const bytes = Uint8Array.from(atob(base64), (byte) => byte.charCodeAt(0));
+      const files = [new File([bytes], filename, { type: "image/png" })];
+      if (navigator.canShare({ files })) {
+        await navigator.share({ files });
+      } else {
+        setShareHint(fallback);
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setShareHint(fallback);
+      }
     }
   }
 
@@ -130,16 +161,29 @@ export default function PaymentQrForm() {
       {result && (
         <section aria-label="Kết quả mã QR" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <p role="status" className="text-center text-sm font-bold text-slate-900">Mã QR VietinBank</p>
-          <img src={result.image} alt="Mã QR chuyển khoản VietinBank" width={256} height={256} className="mx-auto h-auto w-56 max-w-full" />
+          <img
+            src={result.image}
+            alt="Mã QR chuyển khoản VietinBank kèm mã khách hàng và số tiền"
+            width={result.width}
+            height={result.height}
+            className="mx-auto h-auto w-60 max-w-full [-webkit-touch-callout:default]"
+          />
           <dl className="space-y-2 border-t border-slate-200 pt-4 text-sm">
             <div className="flex justify-between gap-2"><dt>Tài khoản nhận</dt><dd className="font-bold text-slate-900">{result.account}</dd></div>
             <div className="flex justify-between gap-2"><dt>Số tiền</dt><dd className="font-bold text-slate-900">{currencyFormat.format(result.amount)}</dd></div>
             <div className="flex justify-between gap-2"><dt>Nội dung</dt><dd className="break-all text-right font-bold text-slate-900">{result.contract}</dd></div>
           </dl>
           <p className="mt-4 text-xs text-slate-600">Đối chiếu tên người nhận, số tiền và số hợp đồng trong ứng dụng ngân hàng trước khi chuyển.</p>
-          <a href={result.downloadImage} download={`QR-FPT-${result.contract}.png`} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-50">
-            <Download aria-hidden="true" className="size-4" /> Tải ảnh QR
-          </a>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" onClick={shareImage} className="fpt-primary-action flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold">
+              <Share2 aria-hidden="true" className="size-4 shrink-0" /> Chia sẻ / Lưu ảnh
+            </button>
+            <a href={result.image} download={filename} className="flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-50">
+              <Download aria-hidden="true" className="size-4 shrink-0" /> Tải PNG
+            </a>
+          </div>
+          <p className="mt-2 text-xs text-slate-600">Trên iPhone, chọn Lưu hình ảnh trong bảng chia sẻ hoặc nhấn giữ ảnh QR để lưu.</p>
+          {shareHint && <p role="status" className="mt-1 text-xs font-semibold text-fpt-dark">{shareHint}</p>}
         </section>
       )}
     </div>
