@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import qrcode from "qrcode-generator";
-import { Download, QrCode, Share2 } from "lucide-react";
+import { QrCode, Share2 } from "lucide-react";
 import { createPaymentQr, type PaymentQr } from "./paymentQr";
 
 const currencyFormat = new Intl.NumberFormat("vi-VN", {
@@ -89,13 +89,11 @@ export default function PaymentQrForm() {
     }
   }
 
-  const filename = result ? `QR-FPT-${result.contract}.png` : "";
-
   async function shareImage() {
     if (!result) return;
     setShareHint("");
 
-    const fallback = "Nhấn giữ ảnh QR để lưu ảnh, hoặc chọn Tải PNG.";
+    const fallback = "Nhấn giữ ảnh QR để lưu vào ứng dụng Ảnh.";
     if (!navigator.share || !navigator.canShare) {
       setShareHint(fallback);
       return;
@@ -104,7 +102,7 @@ export default function PaymentQrForm() {
     try {
       const base64 = result.image.slice(result.image.indexOf(",") + 1);
       const bytes = Uint8Array.from(atob(base64), (byte) => byte.charCodeAt(0));
-      const files = [new File([bytes], filename, { type: "image/png" })];
+      const files = [new File([bytes], `QR-FPT-${result.contract}.png`, { type: "image/png" })];
       if (navigator.canShare({ files })) {
         await navigator.share({ files });
       } else {
@@ -174,14 +172,9 @@ export default function PaymentQrForm() {
             <div className="flex justify-between gap-2"><dt>Nội dung</dt><dd className="break-all text-right font-bold text-slate-900">{result.contract}</dd></div>
           </dl>
           <p className="mt-4 text-xs text-slate-600">Đối chiếu tên người nhận, số tiền và số hợp đồng trong ứng dụng ngân hàng trước khi chuyển.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" onClick={shareImage} className="fpt-primary-action flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-bold">
-              <Share2 aria-hidden="true" className="size-4 shrink-0" /> Chia sẻ / Lưu ảnh
-            </button>
-            <a href={result.image} download={filename} className="flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-50">
-              <Download aria-hidden="true" className="size-4 shrink-0" /> Tải PNG
-            </a>
-          </div>
+          <button type="button" onClick={shareImage} className="fpt-primary-action mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold">
+            <Share2 aria-hidden="true" className="size-4 shrink-0" /> Chia sẻ / Lưu ảnh
+          </button>
           <p className="mt-2 text-xs text-slate-600">Trên iPhone, chọn Lưu hình ảnh trong bảng chia sẻ hoặc nhấn giữ ảnh QR để lưu.</p>
           {shareHint && <p role="status" className="mt-1 text-xs font-semibold text-fpt-dark">{shareHint}</p>}
         </section>

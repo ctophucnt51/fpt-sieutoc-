@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-ios.Pe4SeM/src/app/cam-on/page.tsx
+// File: /private/tmp/gofpt-qr-menu.0WOW9v/src/app/cam-on/page.tsx
 import * as entry from '../../../../src/app/cam-on/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

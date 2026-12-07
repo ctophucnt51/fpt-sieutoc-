@@ -109,7 +109,6 @@ export default function Header() {
       badge: null,
       badgeColor: "",
     },
-    { href: "/tao-qr", label: "Tạo QR", badge: null, badgeColor: "" },
   ];
 
   return (

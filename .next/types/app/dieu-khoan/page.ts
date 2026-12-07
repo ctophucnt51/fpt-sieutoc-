@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-ios.Pe4SeM/src/app/dieu-khoan/page.tsx
+// File: /private/tmp/gofpt-qr-menu.0WOW9v/src/app/dieu-khoan/page.tsx
 import * as entry from '../../../../src/app/dieu-khoan/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
