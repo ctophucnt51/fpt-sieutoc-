@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-prefixes.pC2KMf/src/app/admin/page.tsx
+// File: /private/tmp/gofpt-qr-caption.qF6z6L/src/app/admin/page.tsx
 import * as entry from '../../../../src/app/admin/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

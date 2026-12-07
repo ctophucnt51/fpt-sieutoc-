@@ -10,9 +10,9 @@ const currencyFormat = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
 });
 
-function qrImage(payload: string) {
+function qrImages(payment: PaymentQr) {
   const qr = qrcode(0, "M");
-  qr.addData(payload);
+  qr.addData(payment.payload);
   qr.make();
 
   const modules = qr.getModuleCount();
@@ -33,7 +33,28 @@ function qrImage(payload: string) {
       }
     }
   }
-  return canvas.toDataURL("image/png");
+  const card = document.createElement("canvas");
+  card.width = Math.max(canvas.width, 416);
+  card.height = canvas.height + 96;
+  const cardContext = card.getContext("2d");
+  if (!cardContext) throw new Error("Canvas unavailable");
+
+  cardContext.fillStyle = "#fff";
+  cardContext.fillRect(0, 0, card.width, card.height);
+  const center = card.width / 2;
+  cardContext.drawImage(canvas, Math.floor((card.width - canvas.width) / 2), 0);
+  cardContext.fillStyle = "#0f172a";
+  cardContext.font = "600 22px Arial, sans-serif";
+  cardContext.textAlign = "center";
+  cardContext.textBaseline = "middle";
+  const textWidth = card.width - 32;
+  cardContext.fillText(`Mã khách hàng: ${payment.contract}`, center, canvas.height + 20, textWidth);
+  cardContext.fillText(`Số tiền: ${currencyFormat.format(payment.amount)}`, center, canvas.height + 54, textWidth);
+
+  return {
+    image: canvas.toDataURL("image/png"),
+    downloadImage: card.toDataURL("image/png"),
+  };
 }
 
 const fieldClass = "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-base text-slate-900";
@@ -42,7 +63,7 @@ export default function PaymentQrForm() {
   const [contract, setContract] = useState("");
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
-  const [result, setResult] = useState<(PaymentQr & { image: string }) | null>(null);
+  const [result, setResult] = useState<(PaymentQr & ReturnType<typeof qrImages>) | null>(null);
 
   function clearResult() {
     setResult(null);
@@ -59,7 +80,7 @@ export default function PaymentQrForm() {
     }
 
     try {
-      setResult({ ...payment, image: qrImage(payment.payload) });
+      setResult({ ...payment, ...qrImages(payment) });
     } catch {
       setError("Trình duyệt chưa tạo được mã QR. Vui lòng thử lại.");
     }
@@ -116,7 +137,7 @@ export default function PaymentQrForm() {
             <div className="flex justify-between gap-2"><dt>Nội dung</dt><dd className="break-all text-right font-bold text-slate-900">{result.contract}</dd></div>
           </dl>
           <p className="mt-4 text-xs text-slate-600">Đối chiếu tên người nhận, số tiền và số hợp đồng trong ứng dụng ngân hàng trước khi chuyển.</p>
-          <a href={result.image} download={`QR-FPT-${result.contract}.png`} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-50">
+          <a href={result.downloadImage} download={`QR-FPT-${result.contract}.png`} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-900 hover:bg-slate-50">
             <Download aria-hidden="true" className="size-4" /> Tải ảnh QR
           </a>
         </section>
