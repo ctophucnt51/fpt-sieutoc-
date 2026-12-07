@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-menu.0WOW9v/src/app/api/admin/google-ads/route.ts
+// File: /private/tmp/gofpt-qr-personal.eM7rhO/src/app/api/admin/google-ads/route.ts
 import * as entry from '../../../../../../src/app/api/admin/google-ads/route.js'
 import type { NextRequest } from 'next/server.js'
 

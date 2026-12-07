@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import qrcode from "qrcode-generator";
 import { QrCode, Share2 } from "lucide-react";
 import { createPaymentQr, type PaymentQr } from "./paymentQr";
@@ -73,8 +73,7 @@ export default function PaymentQrForm() {
     setShareHint("");
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function generateQr() {
     clearResult();
     const payment = createPaymentQr(contract, amount);
     if ("error" in payment) {
@@ -86,6 +85,13 @@ export default function PaymentQrForm() {
       setResult({ ...payment, ...qrImage(payment) });
     } catch {
       setError("Trình duyệt chưa tạo được mã QR. Vui lòng thử lại.");
+    }
+  }
+
+  function handleEnter(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      generateQr();
     }
   }
 
@@ -117,7 +123,7 @@ export default function PaymentQrForm() {
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="space-y-1.5">
           <label htmlFor="payment-contract" className="block text-sm font-bold text-slate-900">Số hợp đồng</label>
           <input
@@ -126,6 +132,7 @@ export default function PaymentQrForm() {
             onChange={(event) => { setContract(event.target.value); clearResult(); }}
             placeholder="CTAAA1111"
             autoCapitalize="characters"
+            onKeyDown={handleEnter}
             autoComplete="off"
             spellCheck={false}
             maxLength={25}
@@ -140,6 +147,7 @@ export default function PaymentQrForm() {
             value={amount}
             onChange={(event) => { setAmount(event.target.value); clearResult(); }}
             placeholder="195.000"
+            onKeyDown={handleEnter}
             autoComplete="off"
             inputMode="numeric"
             maxLength={16}
@@ -148,13 +156,13 @@ export default function PaymentQrForm() {
           />
         </div>
         {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
-        <button type="submit" className="fpt-primary-action flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold">
+        <button type="button" onClick={generateQr} className="fpt-primary-action flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold">
           <QrCode aria-hidden="true" className="size-5" /> Tạo mã QR
         </button>
         <a href="https://fpt.vn/pay" className="inline-flex min-h-11 items-center text-sm font-semibold text-fpt-dark underline underline-offset-4">
           Tra cứu cước tại FPT Telecom
         </a>
-      </form>
+      </div>
 
       {result && (
         <section aria-label="Kết quả mã QR" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">

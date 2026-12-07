@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-menu.0WOW9v/src/app/chinh-sach-bao-mat/page.tsx
+// File: /private/tmp/gofpt-qr-personal.eM7rhO/src/app/chinh-sach-bao-mat/page.tsx
 import * as entry from '../../../../src/app/chinh-sach-bao-mat/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
