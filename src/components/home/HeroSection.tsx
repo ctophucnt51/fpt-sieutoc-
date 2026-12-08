@@ -33,6 +33,7 @@ export default function HeroSection({
   subheadline,
   defaultPackage = "SKY",
   formHeadline = "NHẬN TƯ VẤN MIỄN PHÍ",
+  campaignContext,
   showPriorityCards = false,
 }: HeroSectionProps) {
   const siteConfig = useSiteConfig();
@@ -76,15 +77,21 @@ export default function HeroSection({
                 {/* Mobile Compact Value Summary + Hardware Strip (Gọn nhẹ, đưa thẻ gói cước lên ngay tầm mắt) */}
                 <div className="sm:hidden space-y-2.5">
                   <p className="text-[12.5px] text-[#475569] leading-snug font-medium">
-                    Đăng ký lắp mạng Internet FPT đến <strong className="text-[#0F172A]">1 Gbps</strong> tại <strong className="text-[#0F172A]">TP. Cần Thơ (gồm Cần Thơ, Sóc Trăng, Hậu Giang)</strong> &bull; Lắp nhanh 24h:
+                    {subheadline ?? (
+                      <>
+                        Đăng ký lắp mạng Internet FPT đến <strong className="text-[#0F172A]">1 Gbps</strong> tại <strong className="text-[#0F172A]">TP. Cần Thơ (gồm Cần Thơ, Sóc Trăng, Hậu Giang)</strong> &bull; Lắp nhanh 24h:
+                      </>
+                    )}
                   </p>
-
-
                 </div>
 
                 {/* Desktop and tablet description */}
                 <p className="hidden sm:block text-sm text-[#475569] leading-relaxed text-center lg:text-left font-medium">
-                  Đăng ký lắp mạng Internet cáp quang FPT tốc độ đến <strong className="text-[#0F172A]">1 Gbps</strong> tại <strong className="text-[#0F172A]">TP. Cần Thơ (gồm Cần Thơ, Sóc Trăng, Hậu Giang)</strong>, lắp đặt nhanh trong 24h:
+                  {subheadline ?? (
+                    <>
+                      Đăng ký lắp mạng Internet cáp quang FPT tốc độ đến <strong className="text-[#0F172A]">1 Gbps</strong> tại <strong className="text-[#0F172A]">TP. Cần Thơ (gồm Cần Thơ, Sóc Trăng, Hậu Giang)</strong>, lắp đặt nhanh trong 24h:
+                    </>
+                  )}
                 </p>
 
                 {/* Desktop/Tablet Quick Jump CTA (Tablet only, hidden on Mobile & Desktop) */}
@@ -276,7 +283,7 @@ export default function HeroSection({
             <CoverageCheckForm
               layout="compact"
               defaultPackage={defaultPackage}
-              formLocation="hero-mobile-form"
+              formLocation={campaignContext ? `hero-${campaignContext}` : "hero-mobile-form"}
             />
           </div>
 
