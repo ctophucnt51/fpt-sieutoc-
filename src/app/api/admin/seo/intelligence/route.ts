@@ -19,6 +19,8 @@ import {
   SeoApprovalItem,
   FptProductKnowledge,
 } from "@/lib/seoMemory";
+import { inspectSeoInventory } from "@/lib/seoTechnical";
+import { runLoggedSeoJob, SeoRunBusyError } from "@/lib/seoRun";
 import { runQaSafetyCheck } from "@/lib/seoAuditor";
 import { runPageSpeedCheck } from "@/lib/pageSpeedClient";
 import { fetchGa4OrganicSummary } from "@/lib/ga4Client";
@@ -37,8 +39,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Ensure initial sync of inventory/baseline/fptKnowledge if empty
-  const state = getFullSeoIntelligenceState();
-  if (state.inventory.length === 0) {
+  if (readMemoryFile("inventory.json", []).length === 0) {
     runSeoMasterCycle();
   }
 
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
     const { action } = body;
 
     if (action === "run_orchestrator") {
-      const result = await runSeoMasterCycleAsync({ collectLive: true, runAi: true });
+      const result = await runLoggedSeoJob("manual", () => runSeoMasterCycleAsync({ collectLive: true, runAi: true }));
       return NextResponse.json({
         success: true,
         message: result.summary,
@@ -373,14 +374,26 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    if (action === "inspect_google_index") {
+      if (typeof body.route !== "string" || !body.route.startsWith("/")) {
+        return NextResponse.json({ success: false, message: "URL cần kiểm tra không hợp lệ." }, { status: 400 });
+      }
+      try {
+        await inspectSeoInventory(body.route);
+        return NextResponse.json({ success: true, message: "Đã cập nhật trạng thái Google.", intelligence: getFullSeoIntelligenceState() });
+      } catch (error) {
+        return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không thể kiểm tra URL." }, { status: 422 });
+      }
+    }
+
     if (action === "submit_google_indexing") {
       const articles = getAllArticles(false).slice(0, 3).map((a) => `/tin-tuc/${a.slug}`);
       const urls = articles.length > 0 ? articles : ["/"];
       const res = await notifySearchEnginesOnPublish(urls);
       return NextResponse.json({
-        success: res.googleSitemapSubmitted || res.googleUrlsSubmitted > 0 || res.indexNowSubmitted > 0,
+        success: res.googleSitemapSubmitted || res.indexNowSubmitted > 0,
         ...res,
-        message: `Đã gửi: Google Sitemap (${res.googleSitemapSubmitted ? "Thành công" : "Chưa đủ quyền/lỗi"}), Google Indexing API (${res.googleUrlsSubmitted} URL), IndexNow (${res.indexNowSubmitted} URL).${
+        message: `Đã gửi: Google Sitemap (${res.googleSitemapSubmitted ? "Thành công" : "Chưa đủ quyền/lỗi"}), IndexNow (${res.indexNowSubmitted} URL).${
           res.notes.length > 0 ? " Lưu ý: " + res.notes[0] : ""
         }`,
         intelligence: getFullSeoIntelligenceState(),
@@ -391,8 +404,8 @@ export async function POST(request: NextRequest) {
       const seo = getSeoConfig();
       const current = seo.autoPilotSettings || {
         enabled: true,
-        autoApproveMeta: true,
-        autoApproveArticles: true,
+        autoApproveMeta: false,
+        autoApproveArticles: false,
         autoGenerateImages: true,
         maxArticlesPerCycle: 1,
       };
@@ -413,6 +426,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: false, message: "Hành động không hợp lệ." }, { status: 400 });
   } catch (err: any) {
+    if (err instanceof SeoRunBusyError) return NextResponse.json({ success: false, message: err.message }, { status: 409 });
     return NextResponse.json(
       { success: false, message: err?.message || "Lỗi xử lý SEO Intelligence." },
       { status: 500 }

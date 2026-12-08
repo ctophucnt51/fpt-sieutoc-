@@ -1,3 +1,4 @@
+import { getSeoRunLog, runLoggedSeoJob, SeoRunBusyError } from "@/lib/seoRun";
 import { getAllArticles } from "@/lib/articleStorage";
 import { isAiConfigured } from "@/lib/seoAiEngine";
 import { readMemoryFile, writeMemoryFile } from "@/lib/seoMemory";
@@ -33,45 +34,29 @@ function toVnDateKey(iso?: string): string {
 
 export async function runDailyAutoPublishIfDue(): Promise<void> {
   const g = globalThis as typeof globalThis & { __fptSeoTickRunning?: boolean };
-  if (g.__fptSeoTickRunning) return;
+  if (g.__fptSeoTickRunning || getSeoRunLog().running) return;
 
   const { dateKey, hour } = getVnNowInfo();
   if (hour < TARGET_VN_HOUR) return;
 
   const seo = getSeoConfig();
   const autoPilot = seo.autoPilotSettings;
-  if (autoPilot && (!autoPilot.enabled || !autoPilot.autoApproveArticles)) {
-    return;
-  }
-
-  if (!isAiConfigured()) return;
-
   const state = readMemoryFile<SchedulerState>(STATE_FILE, {});
   if (state.lastAttemptDate === dateKey) return;
 
-  // Also check if an article was already published today (UTC+7)
-  const articles = getAllArticles(false);
-  const publishedToday = articles.some((a) => toVnDateKey(a.createdAt) === dateKey);
-  if (publishedToday) {
-    writeMemoryFile<SchedulerState>(STATE_FILE, {
-      lastAttemptDate: dateKey,
-      lastAttemptAt: new Date().toISOString(),
-      lastStatus: "skipped",
-      lastSummary: "Đã có bài viết xuất bản hôm nay.",
-    });
-    return;
-  }
+  const publishedToday = getAllArticles(false).some(article => toVnDateKey(article.createdAt) === dateKey);
+  const monitorOnly = !autoPilot?.enabled || !autoPilot.autoApproveArticles || !isAiConfigured() || publishedToday;
 
   g.__fptSeoTickRunning = true;
   writeMemoryFile<SchedulerState>(STATE_FILE, {
     lastAttemptDate: dateKey,
     lastAttemptAt: new Date().toISOString(),
     lastStatus: "skipped",
-    lastSummary: "Đang chạy chu kỳ tự đăng bài SEO...",
+    lastSummary: "Đang chạy chu kỳ SEO...",
   });
 
   try {
-    const cycleResult = await runSeoMasterCycleAsync({ collectLive: true, runAi: true });
+    const cycleResult = await runLoggedSeoJob("scheduler", () => runSeoMasterCycleAsync({ collectLive: true, monitorOnly }));
     if (
       cycleResult.newTasksAdded > 0 ||
       cycleResult.newApprovalsAdded > 0 ||
@@ -86,6 +71,7 @@ export async function runDailyAutoPublishIfDue(): Promise<void> {
       lastSummary: cycleResult.summary,
     });
   } catch (err) {
+    if (err instanceof SeoRunBusyError) return;
     writeMemoryFile<SchedulerState>(STATE_FILE, {
       lastAttemptDate: dateKey,
       lastAttemptAt: new Date().toISOString(),

@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/api/tracking/google-ads/route.ts
+// File: /private/tmp/gofpt-seo.qqeOmb/src/app/api/tracking/google-ads/route.ts
 import * as entry from '../../../../../../src/app/api/tracking/google-ads/route.js'
 import type { NextRequest } from 'next/server.js'
 

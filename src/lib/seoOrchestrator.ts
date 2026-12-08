@@ -1,4 +1,6 @@
-import { AUDITED_ROUTES, auditSingleRoute, runQaSafetyCheck } from "./seoAuditor";
+import { auditSeoBatch, getSeoInventory, getSeoInventoryWithLinkIssues, inspectSeoInventory } from "./seoTechnical";
+import { getSeoRunLog } from "./seoRun";
+import { AUDITED_ROUTES, runQaSafetyCheck } from "./seoAuditor";
 import {
   getAllArticles,
   saveAllArticles,
@@ -15,7 +17,6 @@ import { sendSeoReportAlert } from "./telegram";
 import {
   fetchGscAnalytics,
   submitSitemapToGoogle,
-  publishUrlToGoogleIndexingApi,
 } from "./googleSearchConsole";
 import { checkKeywordSerp } from "./serpChecker";
 import { runPageSpeedCheck } from "./pageSpeedClient";
@@ -369,43 +370,7 @@ export function runSeoMasterCycle(): {
   const traffic = readTrafficStore();
   const conversions = getAnonymizedConversionSummary();
 
-  // 1. COLLECT: Rebuild inventory.json from real routes + articles (preserving prior technical audit scores)
-  const prevInventory = readMemoryFile<SeoInventoryItem[]>("inventory.json", []);
-  const prevByRoute = new Map(prevInventory.map((i) => [i.route, i]));
-
-  const inventory: SeoInventoryItem[] = [
-    ...AUDITED_ROUTES.map((r) => {
-      const prev = prevByRoute.get(r.route);
-      return {
-        url: `https://gofpt.vn${r.route === "/" ? "" : r.route}`,
-        route: r.route,
-        type: (r.route === "/tin-tuc" ? "dynamic" : "static") as "static" | "dynamic",
-        indexable: true,
-        hasCanonical: prev?.hasCanonical ?? true,
-        title: seo.pageMetaOverrides?.[r.route]?.title || r.name,
-        description: seo.pageMetaOverrides?.[r.route]?.description || "",
-        lastAuditedAt: prev?.lastAuditedAt,
-        score: prev?.score,
-        googleAdsSafe: prev?.googleAdsSafe,
-      };
-    }),
-    ...articles.map((a) => {
-      const route = `/tin-tuc/${a.slug}`;
-      const prev = prevByRoute.get(route);
-      return {
-        url: `https://gofpt.vn${route}`,
-        route,
-        type: "ssg" as const,
-        indexable: a.published,
-        hasCanonical: prev?.hasCanonical ?? true,
-        title: a.title,
-        description: a.excerpt,
-        lastAuditedAt: prev?.lastAuditedAt,
-        score: prev?.score,
-        googleAdsSafe: prev?.googleAdsSafe,
-      };
-    }),
-  ];
+  const inventory = getSeoInventory();
   writeMemoryFile("inventory.json", inventory);
 
   // Update competitors.json from watchlist Serper results
@@ -689,12 +654,16 @@ export function runSeoMasterCycle(): {
     for (const q of seo.gscCache.topQueries.slice(0, 20)) {
       if (quickWinQueued >= 2) break;
       if (q.impressions >= 50 && q.position >= 4 && q.position <= 15) {
+        const currentPage = seo.gscCache.queryPages
+          ?.filter(row => row.query === q.query && inventory.some(item => item.url === row.page))
+          .sort((a, b) => b.impressions - a.impressions)[0];
         const res = enqueueSeoTask({
+          targetUrl: currentPage ? new URL(currentPage.page).pathname : undefined,
           dedupKey: `quick-win-${q.query.toLowerCase()}`,
           title: `Tối ưu từ khóa Quick-Win "${q.query}" (đang Top ${q.position.toFixed(1)})`,
           ownerAgent: "Onpage Optimization Agent",
           priority: "P1",
-          evidence: `${q.impressions} impressions, ${q.clicks} clicks, CTR ${(q.ctr * 100).toFixed(1)}%`,
+          evidence: `${q.impressions} impressions, ${q.clicks} clicks, CTR ${q.ctr.toFixed(1)}%${currentPage ? ` · Google hiển thị ${new URL(currentPage.page).pathname} (${currentPage.impressions} lượt)` : ""}`,
           estimatedCost: "0đ",
           acceptanceCriteria: "Cải thiện vị trí vào Top 1-3 hoặc CTR tăng >= 20%",
         });
@@ -911,12 +880,11 @@ export function runInternalLinkAuditAndFix(autoApply = false): {
 }
 
 /**
- * Gửi thông báo lập chỉ mục đồng thời tới IndexNow (Bing/Yandex/Naver) + Google (GSC Sitemap & Indexing API).
+ * Thông báo URL qua IndexNow và gửi sitemap qua Search Console.
  */
 export async function notifySearchEnginesOnPublish(urls: string[]): Promise<{
   indexNowSubmitted: number;
   googleSitemapSubmitted: boolean;
-  googleUrlsSubmitted: number;
   notes: string[];
 }> {
   const notes: string[] = [];
@@ -924,7 +892,6 @@ export async function notifySearchEnginesOnPublish(urls: string[]): Promise<{
   const indexNowSubmitted = idxRes.submittedCount;
 
   let googleSitemapSubmitted = false;
-  let googleUrlsSubmitted = 0;
 
   const seo = getSeoConfig();
   if (
@@ -943,25 +910,12 @@ export async function notifySearchEnginesOnPublish(urls: string[]): Promise<{
       notes.push(`GSC Sitemap: ${smRes.error}`);
     }
 
-    for (const u of urls.slice(0, 3)) {
-      const pubRes = await publishUrlToGoogleIndexingApi({
-        serviceAccountEmail: seo.gscSettings.serviceAccountEmail,
-        privateKey: seo.gscSettings.privateKey,
-        url: u,
-      });
-      if (pubRes.success) {
-        googleUrlsSubmitted++;
-      } else if (pubRes.error) {
-        notes.push(`Google Indexing: ${pubRes.error}`);
-        break;
-      }
-    }
+
   }
 
   return {
     indexNowSubmitted,
     googleSitemapSubmitted,
-    googleUrlsSubmitted,
     notes,
   };
 }
@@ -1023,6 +977,7 @@ function runLearnLoop(): number {
 export async function runSeoMasterCycleAsync(options?: {
   collectLive?: boolean;
   runAi?: boolean;
+  monitorOnly?: boolean;
 }): Promise<{
   newTasksAdded: number;
   newApprovalsAdded: number;
@@ -1031,15 +986,19 @@ export async function runSeoMasterCycleAsync(options?: {
   gscSynced: boolean;
   serpCheckedCount: number;
   technicalAuditedCount: number;
+  googleInspectedCount: number;
+  sourceWarnings: string[];
   indexNowSubmitted: number;
   newLessonsCount: number;
   summary: string;
 }> {
   const collectLive = options?.collectLive !== false;
-  const runAi = options?.runAi !== false;
+  const runAi = options?.runAi !== false && !options?.monitorOnly;
   let gscSynced = false;
   let serpCheckedCount = 0;
   let technicalAuditedCount = 0;
+  let googleInspectedCount = 0;
+  const sourceWarnings: string[] = [];
   let autoApprovedCount = 0;
   let indexNowSubmitted = 0;
 
@@ -1067,7 +1026,7 @@ export async function runSeoMasterCycleAsync(options?: {
           saveSeoConfig(seo);
           gscSynced = true;
         } catch {
-          // keep cached GSC data on transient error
+          sourceWarnings.push("Không đồng bộ được dữ liệu hiệu suất Search Console.");
         }
       }
     }
@@ -1094,7 +1053,9 @@ export async function runSeoMasterCycleAsync(options?: {
           kw.serpCheckedAt = res.checkedAt;
           serpCheckedCount++;
         } catch {
-          // continue on transient SERP error
+          if (!sourceWarnings.includes("Không lấy được thứ hạng từ Serper.")) {
+            sourceWarnings.push("Không lấy được thứ hạng từ Serper.");
+          }
         }
       }
       if (serpCheckedCount > 0) {
@@ -1161,54 +1122,22 @@ export async function runSeoMasterCycleAsync(options?: {
         }
         saveSeoConfig(latestSeo);
       } catch {
-        // non-blocking
+        sourceWarnings.push("Không đồng bộ được dữ liệu GA4.");
       }
     }
 
-    // Technical SEO Agent: Rotate audit across all core routes (4 routes/cycle) + PageSpeed
-    const lastTechAt = seo.autoPilotSettings?.lastTechnicalAuditAt
-      ? new Date(seo.autoPilotSettings.lastTechnicalAuditAt).getTime()
-      : 0;
-    if (Date.now() - lastTechAt > 24 * 60 * 60 * 1000) {
-      const inv = readMemoryFile<SeoInventoryItem[]>("inventory.json", []);
-      const invByRoute = new Map(inv.map((i) => [i.route, i]));
-      const sortedRoutes = [...AUDITED_ROUTES].sort((a, b) => {
-        const ta = invByRoute.get(a.route)?.lastAuditedAt || "";
-        const tb = invByRoute.get(b.route)?.lastAuditedAt || "";
-        return ta.localeCompare(tb);
-      });
-      const targetRoutes = sortedRoutes.slice(0, 4);
-      for (const r of targetRoutes) {
-        try {
-          const audit = await auditSingleRoute("https://gofpt.vn", r);
-          technicalAuditedCount++;
-          const invItem = invByRoute.get(r.route);
-          if (invItem) {
-            invItem.score = audit.score;
-            invItem.hasCanonical = audit.hasCanonical;
-            invItem.googleAdsSafe = audit.googleAdsSafe;
-            invItem.lastAuditedAt = new Date().toISOString();
-          }
-          if (audit.score < 80 || !audit.googleAdsSafe || !audit.hasCanonical) {
-            enqueueSeoTask({
-              dedupKey: `tech-audit-${r.route}`,
-              title: `Khắc phục lỗi Technical SEO trên ${r.route} (Điểm ${audit.score}/100)`,
-              ownerAgent: "Technical SEO Agent",
-              priority: audit.score < 70 ? "P0" : "P1",
-              evidence: audit.issues.slice(0, 3).join("; ") || `Score ${audit.score}/100`,
-              estimatedCost: "0đ",
-              acceptanceCriteria: "Score >= 85, Canonical & Google Ads Safe đạt chuẩn",
-              targetUrl: r.route,
-            });
-          }
-        } catch {
-          // ignore transient network error in audit
-        }
-      }
-      if (technicalAuditedCount > 0) {
-        writeMemoryFile("inventory.json", inv);
-      }
+    const audit = await auditSeoBatch(process.env.INTERNAL_ORIGIN || "https://gofpt.vn");
+    technicalAuditedCount = audit.audited;
+    if (audit.unavailable) sourceWarnings.push(`Audit không tải được ${audit.unavailable} URL.`);
+    try {
+      googleInspectedCount = await inspectSeoInventory();
+    } catch {
+      sourceWarnings.push("Search Console không trả về trạng thái lập chỉ mục.");
+    }
 
+    // Keep the slower PageSpeed check on its existing daily interval.
+    const lastTechAt = Date.parse(seo.autoPilotSettings?.lastTechnicalAuditAt || "") || 0;
+    if (!options?.monitorOnly && Date.now() - lastTechAt > 86400_000) {
       if (process.env.PAGESPEED_API_KEY) {
         try {
           const psi = await runPageSpeedCheck("https://gofpt.vn/", "mobile");
@@ -1233,7 +1162,7 @@ export async function runSeoMasterCycleAsync(options?: {
 
     // Image Pool Sync: Cập nhật kho ảnh từ fpt.vn (cache 24h)
     try {
-      await syncFptVnImagePool(false);
+      if (!options?.monitorOnly) await syncFptVnImagePool(false);
     } catch {
       // non-blocking
     }
@@ -1247,8 +1176,8 @@ export async function runSeoMasterCycleAsync(options?: {
   const seoAfterSync = getSeoConfig();
   const autoPilot = seoAfterSync.autoPilotSettings || {
     enabled: true,
-    autoApproveMeta: true,
-    autoApproveArticles: true,
+    autoApproveMeta: false,
+    autoApproveArticles: false,
     autoGenerateImages: true,
     maxArticlesPerCycle: 1,
   };
@@ -1474,8 +1403,7 @@ export async function runSeoMasterCycleAsync(options?: {
   // 4. AUTO-PILOT APPROVE & PUBLISH + INDEXNOW PING
   const publishedUrls: string[] = [];
   let googleSitemapSubmitted = false;
-  let googleUrlsSubmitted = 0;
-  if (autoPilot.enabled) {
+  if (!options?.monitorOnly && autoPilot.enabled) {
     const pendingApprovals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []).filter(
       (a) => a.status === "pending" && a.qaPassed
     );
@@ -1505,12 +1433,11 @@ export async function runSeoMasterCycleAsync(options?: {
       const notifyRes = await notifySearchEnginesOnPublish(publishedUrls);
       indexNowSubmitted = notifyRes.indexNowSubmitted;
       googleSitemapSubmitted = notifyRes.googleSitemapSubmitted;
-      googleUrlsSubmitted = notifyRes.googleUrlsSubmitted;
     }
   }
 
   // 4b. Internal Link Agent: Tự động kiểm tra & bổ sung internal links cho bài đã xuất bản
-  const ilRes = runInternalLinkAuditAndFix(Boolean(autoPilot.enabled));
+  const ilRes = runInternalLinkAuditAndFix(!options?.monitorOnly && Boolean(autoPilot.enabled));
 
   // 5. MEASURE & LEARN LOOP
   const newLessonsCount = runLearnLoop();
@@ -1525,6 +1452,8 @@ export async function runSeoMasterCycleAsync(options?: {
     gscSynced,
     serpCheckedCount,
     technicalAuditedCount,
+    googleInspectedCount,
+    sourceWarnings,
     indexNowSubmitted,
     newLessonsCount,
     summary: `${syncRes.summary}${gscSynced ? " Đã đồng bộ GSC." : ""}${
@@ -1535,7 +1464,7 @@ export async function runSeoMasterCycleAsync(options?: {
       ilRes.fixedCount > 0 ? ` Bổ sung Internal Link cho ${ilRes.fixedCount} bài.` : ""
     }${indexNowSubmitted > 0 ? ` Đã gửi ${indexNowSubmitted} URL tới IndexNow.` : ""}${
       googleSitemapSubmitted ? " Đã gửi Sitemap lên Google." : ""
-    }${googleUrlsSubmitted > 0 ? ` Đã ping ${googleUrlsSubmitted} URL tới Google Indexing API.` : ""}${
+    }${
       newLessonsCount > 0 ? ` Rút ra ${newLessonsCount} bài học mới.` : ""
     }${contentErrorNote ? ` (${contentErrorNote})` : ""}`,
   };
@@ -1546,7 +1475,8 @@ export function getFullSeoIntelligenceState() {
   reconcileSeoTaskQueue();
   const seo = getSeoConfig();
   return {
-    inventory: readMemoryFile<SeoInventoryItem[]>("inventory.json", []),
+    inventory: getSeoInventoryWithLinkIssues(),
+    seoRunLog: getSeoRunLog(),
     keywords: readMemoryFile<SeoKeywordMapItem[]>("keywords.json", []),
     baseline: readMemoryFile<SeoBaselineRecord | null>("baseline.json", null),
     competitors: readMemoryFile<SeoCompetitorRecord[]>("competitors.json", []),
@@ -1756,7 +1686,7 @@ export function rollbackSeoChange(changeId: string): { success: boolean; message
   return { success: true, message: `Đã khôi phục thành công cấu hình trước đó cho ${chg.target}!` };
 }
 
-export async function dispatchTelegramSeoSummary(): Promise<boolean> {
+export async function dispatchTelegramSeoSummary(warnings: string[] = []): Promise<boolean> {
   const state = getFullSeoIntelligenceState();
   const pendingTasks = state.tasks.filter((t) => t.status === "pending").slice(0, 3);
   const seo = getSeoConfig();
@@ -1770,6 +1700,7 @@ export async function dispatchTelegramSeoSummary(): Promise<boolean> {
       `Tổng URL đang theo dõi: ${state.inventory.length}`,
       `Từ khóa trong Mapping: ${state.keywords.length}`,
       `Lead từ Organic Search: ${state.conversions.organicLeads}/${state.conversions.totalLeads}`,
+      ...warnings.map(warning => `Cảnh báo: ${warning}`),
     ],
     actionItems: pendingTasks.map((t) => `[${t.priority}] ${t.title}`),
   });

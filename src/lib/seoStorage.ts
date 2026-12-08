@@ -56,6 +56,7 @@ export interface GscCacheData {
   };
   topQueries: GscQueryRow[];
   topPages: GscPageRow[];
+  queryPages?: (GscQueryRow & { page: string })[];
   fetchedAt: string;
 }
 
@@ -192,8 +193,8 @@ const defaultSeoConfig: SeoConfigData = {
   ga4Cache: null,
   autoPilotSettings: {
     enabled: true,
-    autoApproveMeta: true,
-    autoApproveArticles: true,
+    autoApproveMeta: false,
+    autoApproveArticles: false,
     autoGenerateImages: true,
     maxArticlesPerCycle: 1,
   },

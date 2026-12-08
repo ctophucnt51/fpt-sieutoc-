@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminAuth } from "@/lib/adminAuth";
-import { runFullSiteAudit } from "@/lib/seoAuditor";
+import { auditSeoRoutes, getSeoInventory, SEO_AUDIT_BATCH_SIZE } from "@/lib/seoTechnical";
 
 export async function POST(request: NextRequest) {
   if (!verifyAdminAuth(request)) {
@@ -11,13 +11,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const reqUrl = new URL(request.url);
-    const origin =
-      process.env.INTERNAL_ORIGIN ||
-      `${reqUrl.protocol}//${reqUrl.host}` ||
-      "http://127.0.0.1:3000";
-
-    const results = await runFullSiteAudit(origin);
+    const origin = process.env.INTERNAL_ORIGIN || "https://gofpt.vn";
+    const offset = Number(request.nextUrl.searchParams.get("offset") || 0);
+    if (!Number.isSafeInteger(offset) || offset < 0) {
+      return NextResponse.json({ success: false, message: "Vị trí audit không hợp lệ." }, { status: 400 });
+    }
+    const items = getSeoInventory();
+    const results = await auditSeoRoutes(origin, items.slice(offset, offset + SEO_AUDIT_BATCH_SIZE));
+    const nextOffset = offset + results.length;
     const avgScore =
       results.length > 0
         ? Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length)
@@ -27,6 +28,8 @@ export async function POST(request: NextRequest) {
       success: true,
       avgScore,
       results,
+      nextOffset: nextOffset < items.length ? nextOffset : null,
+      total: items.length,
       auditedAt: new Date().toISOString(),
     });
   } catch (error) {

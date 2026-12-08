@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/api/admin/traffic/lookup/route.ts
+// File: /private/tmp/gofpt-seo.qqeOmb/src/app/api/admin/traffic/lookup/route.ts
 import * as entry from '../../../../../../../src/app/api/admin/traffic/lookup/route.js'
 import type { NextRequest } from 'next/server.js'
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { getAdminHeaders } from "@/lib/clientAdminAuth";
+import type { SeoInventoryItem } from "@/lib/seoMemory";
 import type { LucideIcon } from "lucide-react";
 import styles from "./SeoWorkspace.module.css";
 import {
@@ -47,6 +48,17 @@ type SubModule =
   | "performance"
   | "conversions"
   | "api_usage";
+
+const seoDate = (value: string) => new Intl.DateTimeFormat("vi-VN", {
+  dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh",
+}).format(new Date(value));
+
+function googleIndexLabel(index: SeoInventoryItem["googleIndex"]) {
+  if (!index) return "Chưa kiểm tra";
+  if (index.verdict === "PASS") return "Đã lập chỉ mục";
+  if (index.verdict === "FAIL" || index.verdict === "NEUTRAL") return "Chưa lập chỉ mục";
+  return "Chưa xác định";
+}
 
 const MODULE_GROUPS: {
   label: string;
@@ -210,6 +222,36 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         <div className="min-w-0 p-3 text-xs sm:p-5">
         {activeModule === "overview" && (
           <div className="space-y-4">
+            {data.seoRunLog && (
+              <section className="space-y-2 rounded-xl border border-slate-200 p-3" aria-label="Nhật ký tự động hóa">
+                <h3 className="text-sm font-bold text-slate-900">Nhật ký tự động hóa</h3>
+                <p className="text-slate-700">
+                  {data.seoRunLog.running ? "Đang chạy chu kỳ SEO. " : ""}
+                  {data.seoRunLog.lastScheduledSuccess
+                    ? `Lần tự động thành công gần nhất lúc ${seoDate(data.seoRunLog.lastScheduledSuccess)}.`
+                    : "Chưa ghi nhận lần tự động hoàn tất thành công."}
+                </p>
+                {data.seoRunLog.lastScheduledSuccess &&
+                  Date.now() - Date.parse(data.seoRunLog.lastScheduledSuccess) > 36 * 3600_000 && (
+                    <p className="font-semibold text-amber-800">Đã quá 36 giờ kể từ lần thành công gần nhất. Kiểm tra lịch chạy.</p>
+                  )}
+                <ul className="divide-y divide-slate-100">
+                  {data.seoRunLog.entries.map((entry: {
+                    startedAt: string; finishedAt: string; source: string; status: string;
+                    summary: string; audited: number; inspected: number;
+                  }) => (
+                    <li key={entry.startedAt} className="space-y-1 py-2 text-slate-700">
+                      <p className="font-semibold text-slate-900">
+                        {seoDate(entry.finishedAt)} · {entry.source === "manual" ? "Thủ công" : entry.source === "cron" ? "Cron" : "Lịch Node"}
+                        {" · "}{entry.status === "success" ? "Hoàn tất" : entry.status === "warning" ? "Có cảnh báo" : "Thất bại"}
+                      </p>
+                      <p>{entry.audited} URL đã audit · {entry.inspected} URL đã kiểm tra Google</p>
+                      <p>{entry.summary}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="text-[11px] text-slate-500 font-semibold">Trang theo dõi</div>
@@ -309,16 +351,16 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                   onClick={() =>
                     callAction({
                       action: "toggle_autopilot",
-                      autoApproveMeta: !(data.autoPilotSettings?.autoApproveMeta ?? true),
+                      autoApproveMeta: !(data.autoPilotSettings?.autoApproveMeta ?? false),
                     })
                   }
                   className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
-                    data.autoPilotSettings?.autoApproveMeta ?? true
+                    data.autoPilotSettings?.autoApproveMeta ?? false
                       ? "bg-white border-emerald-300 text-emerald-800"
                       : "bg-white border-slate-200 text-slate-500"
                   }`}
                 >
-                  {data.autoPilotSettings?.autoApproveMeta ?? true ? "✓" : "○"} Tự duyệt Meta Title/Desc
+                  {data.autoPilotSettings?.autoApproveMeta ?? false ? "✓" : "○"} Tự duyệt Meta Title/Desc
                 </button>
                 <button
                   type="button"
@@ -326,16 +368,16 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                   onClick={() =>
                     callAction({
                       action: "toggle_autopilot",
-                      autoApproveArticles: !(data.autoPilotSettings?.autoApproveArticles ?? true),
+                      autoApproveArticles: !(data.autoPilotSettings?.autoApproveArticles ?? false),
                     })
                   }
                   className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
-                    data.autoPilotSettings?.autoApproveArticles ?? true
+                    data.autoPilotSettings?.autoApproveArticles ?? false
                       ? "bg-white border-emerald-300 text-emerald-800"
                       : "bg-white border-slate-200 text-slate-500"
                   }`}
                 >
-                  {data.autoPilotSettings?.autoApproveArticles ?? true ? "✓" : "○"} Tự xuất bản Bài viết (QA Đạt)
+                  {data.autoPilotSettings?.autoApproveArticles ?? false ? "✓" : "○"} Tự xuất bản Bài viết (QA Đạt)
                 </button>
                 <button
                   type="button"
@@ -361,25 +403,26 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
 
         {activeModule === "inventory" && (
           <div role="region" aria-label="Trang đang theo dõi" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-            <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left border-collapse`}>
+            <table role="table" className={`${styles.table} w-full min-w-[52rem] [&_th]:whitespace-nowrap text-left border-collapse`}>
                 <thead role="rowgroup">
                 <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                   <th role="columnheader" className="py-2 pr-3">Route</th>
                   <th role="columnheader" className="py-2 px-3">Loại</th>
                   <th role="columnheader" className="py-2 px-3">Canonical</th>
                   <th role="columnheader" className="py-2 px-3">Điểm Audit</th>
+                  <th role="columnheader" className="py-2 px-3">Google</th>
                   <th role="columnheader" className="py-2 pl-3">Tiêu đề</th>
                 </tr>
               </thead>
               <tbody role="rowgroup" className="divide-y divide-slate-100">
-                {data.inventory.length === 0 && <tr role="row"><td role="cell" colSpan={5} className="p-3 text-slate-600">Chưa có trang trong danh sách theo dõi.</td></tr>}
-                {data.inventory.map((item: any) => (
+                {data.inventory.length === 0 && <tr role="row"><td role="cell" colSpan={6} className="p-3 text-slate-600">Chưa có trang trong danh sách theo dõi.</td></tr>}
+                {data.inventory.map((item: SeoInventoryItem) => (
                   <tr role="row" key={item.route}>
                     <td data-label="Đường dẫn" role="cell" className="py-2 pr-3 font-mono font-bold text-slate-800">{item.route}</td>
                     <td data-label="Loại" role="cell" className="py-2 px-3 uppercase text-[10px] font-bold text-slate-500">{item.type}</td>
                     <td data-label="Canonical" role="cell" className="py-2 px-3">
                       <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">
-                        {item.hasCanonical ? "Có" : "Thiếu"}
+                        {item.hasCanonical === undefined ? "Chưa kiểm tra" : item.hasCanonical ? "Có" : "Thiếu"}
                       </span>
                     </td>
                     <td data-label="Điểm kiểm tra" role="cell" className="py-2 px-3">
@@ -389,6 +432,28 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                         </span>
                       ) : (
                         <span className="text-[10px] text-slate-400">Chưa audit</span>
+                      )}
+                      {item.lastAuditedAt && <p className="mt-1 text-slate-600">{seoDate(item.lastAuditedAt)}{item.httpStatus ? ` · HTTP ${item.httpStatus}` : ""}</p>}
+                      {Boolean(item.auditIssues?.length) && (
+                        <details className="mt-1 max-w-56 break-words text-amber-900">
+                          <summary className="cursor-pointer font-semibold">{item.auditIssues!.length} vấn đề</summary>
+                          <ul className="list-disc space-y-1 pl-4">{item.auditIssues!.map(issue => <li key={issue}>{issue}</li>)}</ul>
+                        </details>
+                      )}
+                    </td>
+                    <td data-label="Google" role="cell" className="py-2 px-3 text-slate-700">
+                      <p className="font-semibold">{googleIndexLabel(item.googleIndex)}</p>
+                      {item.googleIndex && (
+                        <p className="mt-1 max-w-52 break-words">
+                          {seoDate(item.googleIndex.checkedAt)}{item.googleIndex.coverage ? ` · ${item.googleIndex.coverage}` : ""}
+                        </p>
+                      )}
+                      {data.connections.gscConnected && (
+                        <button type="button" disabled={runningCycle} className="mt-1 min-h-9 font-semibold text-orange-800 underline disabled:opacity-50"
+                          aria-label={`Kiểm tra Google cho ${item.route}`}
+                          onClick={() => callAction({ action: "inspect_google_index", route: item.route })}>
+                          Kiểm tra URL
+                        </button>
                       )}
                     </td>
                     <td data-label="Tiêu đề" role="cell" className="py-2 pl-3 text-slate-700">{item.title}</td>
@@ -461,7 +526,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
             </div>
 
             <div role="region" aria-label="Danh sách từ khóa" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-              <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left`}>
+              <table role="table" className={`${styles.table} w-full min-w-[52rem] [&_th]:whitespace-nowrap text-left`}>
                 <thead role="rowgroup">
                   <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                     <th role="columnheader" className="py-2 pr-3">Từ khóa</th>
@@ -547,7 +612,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                     onClick={() => callAction({ action: "submit_google_indexing" })}
                     className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-[11px] hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
                   >
-                    Gửi Sitemap &amp; Index Google
+                    Gửi sitemap và IndexNow
                   </button>
                 </div>
               </div>
@@ -872,7 +937,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
 
         {activeModule === "performance" && (
           <div role="region" aria-label="Nhật ký SEO" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-            <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left`}>
+            <table role="table" className={`${styles.table} w-full min-w-[52rem] [&_th]:whitespace-nowrap text-left`}>
               <thead role="rowgroup">
                 <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
                   <th role="columnheader" className="py-2 pr-3">Ngày</th>

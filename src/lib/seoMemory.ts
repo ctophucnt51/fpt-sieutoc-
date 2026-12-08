@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { randomUUID } from "crypto";
 import { siteConfig } from "@/config/siteConfig";
 
 export const SEO_MEMORY_DIR = path.join(process.cwd(), "data", "seo-memory");
@@ -19,7 +20,11 @@ export interface SeoInventoryItem {
   route: string;
   type: "static" | "ssg" | "dynamic";
   indexable: boolean;
-  hasCanonical: boolean;
+  hasCanonical?: boolean;
+  auditIssues?: string[];
+  httpStatus?: number;
+  internalLinks?: string[];
+  googleIndex?: { checkedAt: string; verdict: string; coverage: string };
   title?: string;
   description?: string;
   lastAuditedAt?: string;
@@ -159,7 +164,13 @@ export function readMemoryFile<T>(filename: string, fallback: T): T {
 export function writeMemoryFile<T>(filename: string, data: T): void {
   ensureSeoMemoryDir();
   const filePath = path.join(SEO_MEMORY_DIR, filename);
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf8");
+  const tempPath = `${filePath}.${randomUUID()}.tmp`;
+  try {
+    fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), "utf8");
+    fs.renameSync(tempPath, filePath);
+  } finally {
+    fs.rmSync(tempPath, { force: true });
+  }
 }
 
 function getDefaultFptKnowledge(): FptProductKnowledge {

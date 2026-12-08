@@ -12,6 +12,7 @@ export interface PageAuditResult {
   hasOgTags: boolean;
   hasCanonical: boolean;
   googleAdsSafe: boolean;
+  internalLinks?: string[];
   issues: string[];
 }
 
@@ -118,6 +119,7 @@ export async function auditSingleRoute(
     const res = await fetch(url, {
       headers: { "User-Agent": "FPT-SEO-Auditor/1.0" },
       cache: "no-store",
+      signal: AbortSignal.timeout(6000),
     });
 
     const html = await res.text();
@@ -143,11 +145,41 @@ export async function auditSingleRoute(
     }
 
     const hasOgTags = /property=["']og:title["']/i.test(html);
-    const hasCanonical = /rel=["']canonical["']/i.test(html);
+    const canonical = (html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*>/i)?.[0] || "")
+      .match(/\bhref=["']([^"']+)["']/i)?.[1];
+    const hasCanonical = Boolean(canonical);
+    const noindex = /\bnoindex\b/i.test(res.headers.get("x-robots-tag") || "") ||
+      /<meta\b(?=[^>]*\bname=["'](?:robots|googlebot)["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b)[^>]*>/i.test(html);
+
 
     let googleAdsSafe = true;
     const issues: string[] = [];
     let score = 100;
+
+    if (!res.ok) issues.push(`HTTP ${res.status}.`);
+    if (res.redirected) issues.push(`URL chuyển hướng đến ${res.url}.`);
+    if (!canonical) {
+      score -= 15;
+      issues.push("Thiếu canonical.");
+    } else {
+      const expected = new URL(routeInfo.route, origin);
+      const target = URL.canParse(canonical, expected) ? new URL(canonical, expected) : null;
+      // A local preview can declare the production host as its canonical.
+      if (!target || target.pathname !== expected.pathname || target.search || target.hash ||
+          ![expected.origin, "https://gofpt.vn"].includes(target.origin)) {
+        score -= 15;
+        issues.push("Canonical trỏ sang URL khác.");
+      }
+    }
+    if (noindex) {
+      score -= 25;
+      issues.push("Trang trong sitemap có chỉ thị noindex.");
+    }
+    if (routeInfo.route.startsWith("/tin-tuc/") &&
+        !/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[^<]*"@type"\s*:\s*(?:"NewsArticle"|\[[^\]]*"NewsArticle")/i.test(html)) {
+      score -= 10;
+      issues.push("Thiếu schema NewsArticle.");
+    }
 
     if (!title) {
       score -= 25;
@@ -191,11 +223,20 @@ export async function auditSingleRoute(
       }
     }
 
+    const internalLinks = new Set<string>();
+    const pageOrigin = new URL(url).origin;
+    for (const match of Array.from(html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi))) {
+      if (!URL.canParse(match[1], url)) continue;
+      const link = new URL(match[1], url);
+      if ([pageOrigin, "https://gofpt.vn"].includes(link.origin) &&
+          link.pathname !== routeInfo.route && !link.search) internalLinks.add(link.pathname);
+    }
+
     return {
       route: routeInfo.route,
       name: routeInfo.name,
       status: res.status,
-      score: Math.max(0, score),
+      score: res.ok && !res.redirected ? Math.max(0, score) : 0,
       title,
       titleLength: title.length,
       description,
@@ -205,13 +246,14 @@ export async function auditSingleRoute(
       hasOgTags,
       hasCanonical,
       googleAdsSafe,
+      internalLinks: Array.from(internalLinks),
       issues,
     };
   } catch (err) {
     return {
       route: routeInfo.route,
       name: routeInfo.name,
-      status: 500,
+      status: 0,
       score: 0,
       title: "",
       titleLength: 0,
@@ -221,12 +263,8 @@ export async function auditSingleRoute(
       imagesWithoutAlt: 0,
       hasOgTags: false,
       hasCanonical: false,
-      googleAdsSafe: true,
+      googleAdsSafe: false,
       issues: [err instanceof Error ? err.message : "Không thể kiểm tra trang này."],
     };
   }
-}
-
-export async function runFullSiteAudit(origin: string): Promise<PageAuditResult[]> {
-  return Promise.all(AUDITED_ROUTES.map((r) => auditSingleRoute(origin, r)));
 }

@@ -26,3 +26,10 @@
 2. **Budget Guard (`data/seo-memory/api_usage.json`):**
    - Ghi nhận số lượt gọi theo ngày/tháng cho từng provider (`serper`, `gsc`, `psi`, `ai_llm`).
    - Ngưỡng cảnh báo khi đạt **80% hạn mức** và tự động ngắt ở **100%** để tránh phát sinh chi phí ngoài ý muốn.
+
+## Lịch SEO trên OnePanel
+
+- Cấu hình cron gọi `POST /api/cron/seo-tick?mode=monitor` bằng header `Authorization: Bearer …`. Chế độ này đồng bộ dữ liệu và quét theo lô, không xuất bản bài hoặc ghi thay đổi nội dung.
+- Sau khi kiểm tra lần chạy đầu trong **Admin → SEO → Vận hành SEO → Tổng quan**, đặt `SEO_EXTERNAL_CRON=1` để ngừng lịch dự phòng chạy trong Node. Nếu đang dùng lịch xuất bản tự động, chỉ chuyển lịch sau khi đã thiết lập một lần chạy chu kỳ đầy đủ riêng. Lần chạy đầy đủ dùng cùng endpoint với phương thức POST và không có tham số `mode`.
+- Tác vụ trả HTTP 409 khi đã có chu kỳ chạy trong cùng tiến trình, 429 khi hết ngân sách ngày. Dùng mã HTTP và thời điểm chạy trong Admin để kiểm tra sau mỗi lần đổi cấu hình.
+- Trạng thái lập chỉ mục được đọc qua Search Console URL Inspection. Bài viết xuất bản mới xuất hiện trong sitemap, gửi sitemap và thông báo IndexNow qua thao tác **Gửi sitemap và IndexNow** nếu cần.

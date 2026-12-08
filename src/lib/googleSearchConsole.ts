@@ -43,6 +43,7 @@ export async function getGoogleAccessToken(
   const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    signal: AbortSignal.timeout(8000),
     body: new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: jwt,
@@ -96,6 +97,7 @@ export async function fetchGscAnalytics(params: {
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
       },
+      signal: AbortSignal.timeout(10000),
       body: JSON.stringify({
         startDate,
         endDate,
@@ -112,10 +114,11 @@ export async function fetchGscAnalytics(params: {
     return data.rows || [];
   };
 
-  const [totalsRows, queryRowsRaw, pageRowsRaw] = await Promise.all([
+  const [totalsRows, queryRowsRaw, pageRowsRaw, queryPageRows] = await Promise.all([
     queryGsc([], 1),
     queryGsc(["query"], 100),
     queryGsc(["page"], 50),
+    queryGsc(["query", "page"], 300).catch(() => []),
   ]);
 
   const totalsRow = totalsRows[0] || { clicks: 0, impressions: 0, ctr: 0, position: 0 };
@@ -148,6 +151,14 @@ export async function fetchGscAnalytics(params: {
     },
     topQueries,
     topPages,
+    queryPages: queryPageRows.map((row: any) => ({
+      query: row.keys?.[0] || "",
+      page: row.keys?.[1] || "",
+      clicks: row.clicks || 0,
+      impressions: row.impressions || 0,
+      ctr: Number(((row.ctr || 0) * 100).toFixed(2)),
+      position: Number((row.position || 0).toFixed(1)),
+    })),
     fetchedAt: new Date().toISOString(),
   };
 }
@@ -192,44 +203,25 @@ export async function submitSitemapToGoogle(params: {
   }
 }
 
-/**
- * Ping trực tiếp URL mới/cập nhật qua Google Indexing API (yêu cầu bật Web Search Indexing API trên GCP).
- */
-export async function publishUrlToGoogleIndexingApi(params: {
-  serviceAccountEmail: string;
-  privateKey: string;
-  url: string;
-}): Promise<{ success: boolean; status?: number; error?: string }> {
-  try {
-    const accessToken = await getGoogleAccessToken(
-      params.serviceAccountEmail,
-      params.privateKey,
-      "https://www.googleapis.com/auth/indexing"
-    );
-    const fullUrl = params.url.startsWith("http")
-      ? params.url
-      : `https://gofpt.vn${params.url.startsWith("/") ? params.url : `/${params.url}`}`;
+export async function inspectGoogleIndex(
+  siteUrl: string,
+  inspectionUrl: string,
+  accessToken: string
+): Promise<{ checkedAt: string; verdict: string; coverage: string }> {
+  const response = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ siteUrl: siteUrl.trim(), inspectionUrl, languageCode: "vi" }),
+    signal: AbortSignal.timeout(8000),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(`URL Inspection trả về HTTP ${response.status}.`);
 
-    const res = await fetch("https://indexing.googleapis.com/v3/urlNotifications:publish", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ url: fullUrl, type: "URL_UPDATED" }),
-      signal: AbortSignal.timeout(10000),
-    });
-
-    if (res.ok) {
-      return { success: true, status: res.status };
-    }
-    const data = await res.json().catch(() => ({}));
-    return {
-      success: false,
-      status: res.status,
-      error: data?.error?.message || `Google Indexing API trả về HTTP ${res.status}`,
-    };
-  } catch (err: any) {
-    return { success: false, error: err?.message || "Lỗi khi gọi Google Indexing API." };
-  }
+  const status = data.inspectionResult?.indexStatusResult;
+  if (!status) throw new Error("Search Console chưa trả về trạng thái lập chỉ mục.");
+  return {
+    checkedAt: new Date().toISOString(),
+    verdict: status.verdict || "VERDICT_UNSPECIFIED",
+    coverage: status.coverageState || "",
+  };
 }

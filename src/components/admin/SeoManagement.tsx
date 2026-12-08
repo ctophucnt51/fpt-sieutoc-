@@ -329,18 +329,27 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
   const handleRunAudit = async () => {
     setIsAuditing(true);
     try {
-      const res = await fetch("/api/admin/seo/audit", {
-        method: "POST",
-        headers: getAdminHeaders(),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setAuditResults(data.results || []);
-        setAvgAuditScore(data.avgScore);
-        onShowToast(`Đã kiểm tra xong ${data.results?.length || 0} trang!`, "success");
-      } else {
-        onShowToast(data.message || "Lỗi kiểm tra SEO On-Page.", "error");
+      let offset: number | null = 0;
+      const results: NonNullable<typeof auditResults> = [];
+      while (offset !== null) {
+        const res: Response = await fetch(`/api/admin/seo/audit?offset=${offset}`, {
+          method: "POST",
+          headers: getAdminHeaders(),
+        });
+        const data: { success: boolean; message?: string; results: typeof results; nextOffset: number | null } =
+          await res.json();
+        if (!res.ok || !data.success) {
+          onShowToast(data.message || "Lỗi kiểm tra SEO On-Page.", "error");
+          return;
+        }
+        results.push(...data.results);
+        setAuditResults([...results]);
+        setAvgAuditScore(results.length
+          ? Math.round(results.reduce((total, result) => total + result.score, 0) / results.length)
+          : 0);
+        offset = data.nextOffset;
       }
+      onShowToast(`Đã kiểm tra xong ${results.length} trang.`, "success");
     } catch {
       onShowToast("Lỗi kết nối máy chủ.", "error");
     } finally {
