@@ -24,7 +24,7 @@ export interface SeoInventoryItem {
   auditIssues?: string[];
   httpStatus?: number;
   internalLinks?: string[];
-  googleIndex?: { checkedAt: string; verdict: string; coverage: string };
+  googleIndex?: { checkedAt: string; verdict: string; coverage: string; lastCrawlAt?: string; googleCanonical?: string };
   title?: string;
   description?: string;
   lastAuditedAt?: string;
@@ -427,7 +427,7 @@ export function checkAndIncrementApiUsage(provider: string): {
   if ((usage.dailyLimits.ai_llm ?? 0) < 60) usage.dailyLimits.ai_llm = 60;
   if ((usage.dailyLimits.ai_image ?? 0) < 20) usage.dailyLimits.ai_image = 20;
 
-  const limitToday = usage.dailyLimits[provider] ?? 50;
+  const limitToday = usage.dailyLimits[provider] ?? (provider === "gsc_inspection" ? 120 : 50);
   const usedToday = usage.dailyCounts[provider] ?? 0;
 
   if (usedToday >= limitToday) {

@@ -24,6 +24,7 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = true;
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -31,9 +32,10 @@ export async function generateMetadata({
   params: { slug: string };
 }): Promise<Metadata> {
   const article = getArticleBySlug(params.slug);
-  if (!article) {
+  if (!article?.published) {
     return {
       title: "Không tìm thấy bài viết",
+      robots: { index: false },
     };
   }
 

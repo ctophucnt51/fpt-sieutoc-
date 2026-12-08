@@ -1,3 +1,5 @@
+import { revalidatePath } from "next/cache";
+import { syncGoogleSitemap } from "@/lib/seoIndexing";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminAuth } from "@/lib/adminAuth";
 import {
@@ -149,6 +151,13 @@ export async function POST(request: NextRequest) {
 
     if (action === "decide_approval") {
       const res = decideSeoApproval(String(body.id || ""), body.decision);
+      if (res.updatedRoute) {
+        if (res.updatedRoute.startsWith("/")) revalidatePath(res.updatedRoute);
+        if (res.updatedRoute.startsWith("/tin-tuc/")) revalidatePath("/tin-tuc");
+        await notifySearchEnginesOnPublish([res.updatedRoute]).catch(error =>
+          console.error("SEO publication notification error:", error)
+        );
+      }
       return NextResponse.json(
         {
           ...res,
@@ -387,17 +396,28 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "submit_google_indexing") {
-      const articles = getAllArticles(false).slice(0, 3).map((a) => `/tin-tuc/${a.slug}`);
-      const urls = articles.length > 0 ? articles : ["/"];
-      const res = await notifySearchEnginesOnPublish(urls);
+      const result = await syncGoogleSitemap(true);
       return NextResponse.json({
-        success: res.googleSitemapSubmitted || res.indexNowSubmitted > 0,
-        ...res,
-        message: `Đã gửi: Google Sitemap (${res.googleSitemapSubmitted ? "Thành công" : "Chưa đủ quyền/lỗi"}), IndexNow (${res.indexNowSubmitted} URL).${
-          res.notes.length > 0 ? " Lưu ý: " + res.notes[0] : ""
-        }`,
+        success: result.status === "accepted" || result.status === "current",
+        message: result.message || `Google đã nhận sitemap chứa ${result.urlCount} URL.`,
         intelligence: getFullSeoIntelligenceState(),
       });
+    }
+
+    if (action === "inspect_google_batch") {
+      if (!getSeoConfig().gscSettings?.connected) {
+        return NextResponse.json({ success: false, message: "Kết nối Search Console trước khi kiểm tra." }, { status: 422 });
+      }
+      try {
+        const count = await inspectSeoInventory(undefined, 12);
+        return NextResponse.json({
+          success: true,
+          message: count ? `Đã đọc trạng thái Google cho ${count} URL.` : "Chưa có URL đến lượt kiểm tra lại.",
+          intelligence: getFullSeoIntelligenceState(),
+        });
+      } catch (error) {
+        return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không kiểm tra được Search Console." }, { status: 422 });
+      }
     }
 
     if (action === "toggle_autopilot") {

@@ -287,7 +287,7 @@ export function upsertArticle(articleData: Partial<Article>): { success: boolean
       };
 
       articles[index] = updatedArticle;
-      saveAllArticles(articles);
+      if (!saveAllArticles(articles)) return { success: false, error: "Không lưu được bài viết." };
       return { success: true, article: updatedArticle };
     } else {
       // Create new
@@ -361,7 +361,7 @@ export function upsertArticle(articleData: Partial<Article>): { success: boolean
       };
 
       articles.unshift(newArticle);
-      saveAllArticles(articles);
+      if (!saveAllArticles(articles)) return { success: false, error: "Không lưu được bài viết." };
       return { success: true, article: newArticle };
     }
   } catch (err: any) {

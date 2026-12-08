@@ -5,6 +5,11 @@ import { getAllArticles } from "@/lib/articleStorage";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+function validModifiedDate(value: string): Date | undefined {
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp) : undefined;
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.brand.domain;
 
@@ -95,7 +100,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const articles = getAllArticles(false);
     const articleRoutes: MetadataRoute.Sitemap = articles.map((a) => ({
       url: `${baseUrl}/tin-tuc/${a.slug}`,
-      lastModified: new Date(a.updatedAt || a.createdAt),
+      lastModified: validModifiedDate(a.updatedAt || a.createdAt),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     }));

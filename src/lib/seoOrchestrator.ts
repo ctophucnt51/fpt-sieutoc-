@@ -1,3 +1,4 @@
+import { getGoogleSitemapStatus, syncGoogleSitemap } from "./seoIndexing";
 import { auditSeoBatch, getSeoInventory, getSeoInventoryWithLinkIssues, inspectSeoInventory } from "./seoTechnical";
 import { getSeoRunLog } from "./seoRun";
 import { AUDITED_ROUTES, runQaSafetyCheck } from "./seoAuditor";
@@ -16,7 +17,6 @@ import { getAllLeads } from "./leadStorage";
 import { sendSeoReportAlert } from "./telegram";
 import {
   fetchGscAnalytics,
-  submitSitemapToGoogle,
 } from "./googleSearchConsole";
 import { checkKeywordSerp } from "./serpChecker";
 import { runPageSpeedCheck } from "./pageSpeedClient";
@@ -887,36 +887,16 @@ export async function notifySearchEnginesOnPublish(urls: string[]): Promise<{
   googleSitemapSubmitted: boolean;
   notes: string[];
 }> {
-  const notes: string[] = [];
-  const idxRes = await pingIndexNow(urls);
-  const indexNowSubmitted = idxRes.submittedCount;
-
-  let googleSitemapSubmitted = false;
-
-  const seo = getSeoConfig();
-  if (
-    seo.gscSettings?.connected &&
-    seo.gscSettings.serviceAccountEmail &&
-    seo.gscSettings.privateKey
-  ) {
-    const smRes = await submitSitemapToGoogle({
-      siteUrl: seo.gscSettings.siteUrl,
-      serviceAccountEmail: seo.gscSettings.serviceAccountEmail,
-      privateKey: seo.gscSettings.privateKey,
-      sitemapUrl: "https://gofpt.vn/sitemap.xml",
-    });
-    googleSitemapSubmitted = smRes.success;
-    if (!smRes.success && smRes.error) {
-      notes.push(`GSC Sitemap: ${smRes.error}`);
-    }
-
-
-  }
-
+  const publicRoutes = new Set(getSeoInventory().map(item => item.route));
+  const eligible = urls.filter(url => publicRoutes.has(url));
+  const [google, indexNow] = await Promise.all([
+    syncGoogleSitemap(),
+    eligible.length ? pingIndexNow(eligible) : Promise.resolve({ submittedCount: 0, error: undefined }),
+  ]);
   return {
-    indexNowSubmitted,
-    googleSitemapSubmitted,
-    notes,
+    indexNowSubmitted: indexNow.submittedCount,
+    googleSitemapSubmitted: google.status === "accepted",
+    notes: [google.message, indexNow.error].filter((message): message is string => Boolean(message)),
   };
 }
 
@@ -1416,7 +1396,7 @@ export async function runSeoMasterCycleAsync(options?: {
       const res = decideSeoApproval(item.id, "approve", "SEO Master Auto-Pilot");
       if (res.success) {
         autoApprovedCount++;
-        publishedUrls.push(item.target);
+        if (res.updatedRoute) publishedUrls.push(res.updatedRoute);
         if (item.taskId) {
           const tasks = readMemoryFile<SeoTaskItem[]>("tasks.json", []);
           const linked = tasks.find((t) => t.id === item.taskId);
@@ -1433,7 +1413,13 @@ export async function runSeoMasterCycleAsync(options?: {
       const notifyRes = await notifySearchEnginesOnPublish(publishedUrls);
       indexNowSubmitted = notifyRes.indexNowSubmitted;
       googleSitemapSubmitted = notifyRes.googleSitemapSubmitted;
+      sourceWarnings.push(...notifyRes.notes);
     }
+  }
+  if (collectLive && publishedUrls.length === 0) {
+    const sitemapResult = await syncGoogleSitemap();
+    googleSitemapSubmitted = sitemapResult.status === "accepted";
+    if (sitemapResult.status === "error" && sitemapResult.message) sourceWarnings.push(sitemapResult.message);
   }
 
   // 4b. Internal Link Agent: Tự động kiểm tra & bổ sung internal links cho bài đã xuất bản
@@ -1477,6 +1463,7 @@ export function getFullSeoIntelligenceState() {
   return {
     inventory: getSeoInventoryWithLinkIssues(),
     seoRunLog: getSeoRunLog(),
+    googleSitemap: getGoogleSitemapStatus(),
     keywords: readMemoryFile<SeoKeywordMapItem[]>("keywords.json", []),
     baseline: readMemoryFile<SeoBaselineRecord | null>("baseline.json", null),
     competitors: readMemoryFile<SeoCompetitorRecord[]>("competitors.json", []),
@@ -1507,7 +1494,7 @@ export function decideSeoApproval(
   approvalId: string,
   decision: "approve" | "reject",
   appliedBy = "Admin Approval"
-): { success: boolean; message: string } {
+): { success: boolean; message: string; updatedRoute?: string } {
   const approvals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []);
   const item = approvals.find((a) => a.id === approvalId);
   if (!item) {
@@ -1526,6 +1513,7 @@ export function decideSeoApproval(
   }
 
   // Re-validate with QA Gate before applying
+  let updatedRoute: string | undefined;
   if (item.type === "meta_override") {
     const proposal = item.afterProposal || {};
     const qa = runQaSafetyCheck({
@@ -1555,6 +1543,7 @@ export function decideSeoApproval(
       updatedAt: new Date().toISOString(),
     };
     saveSeoConfig(seo);
+    updatedRoute = item.target;
 
     const changes = readMemoryFile<SeoChangeRecord[]>("changes.json", []);
     changes.unshift({
@@ -1629,7 +1618,10 @@ export function decideSeoApproval(
     const filtered = articles
       .filter((a) => a.slug !== newArticle.slug)
       .map((a) => ({ ...a, featured: false }));
-    saveAllArticles([newArticle, ...filtered]);
+    if (!saveAllArticles([newArticle, ...filtered])) {
+      return { success: false, message: "Không lưu được bài viết. Vui lòng thử lại." };
+    }
+    updatedRoute = `/tin-tuc/${newArticle.slug}`;
 
     const changes = readMemoryFile<SeoChangeRecord[]>("changes.json", []);
     changes.unshift({
@@ -1649,10 +1641,7 @@ export function decideSeoApproval(
   item.decidedAt = new Date().toISOString();
   writeMemoryFile("approvals.json", approvals);
   reconcileSeoTaskQueue();
-  if (appliedBy === "Admin Approval") {
-    void notifySearchEnginesOnPublish([item.target]);
-  }
-  return { success: true, message: "Đã phê duyệt, gửi Google/IndexNow và lưu bản sao khôi phục vào Change History!" };
+  return { success: true, message: "Đã phê duyệt và lưu lịch sử thay đổi.", updatedRoute };
 }
 
 export function rollbackSeoChange(changeId: string): { success: boolean; message: string } {

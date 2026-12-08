@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Tạo QR chuyển khoản cước FPT",
   description: "Tạo mã QR chuyển khoản VietinBank từ số hợp đồng FPT và số tiền cần chuyển.",
   alternates: { canonical: "/tao-qr" },
+  robots: { index: false },
 };
 
 export default function PaymentQrPage() {

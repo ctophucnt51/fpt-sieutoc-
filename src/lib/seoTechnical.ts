@@ -99,33 +99,59 @@ export async function auditSeoBatch(origin: string) {
   return { audited: results.length, unavailable: results.filter(result => !result.status || result.status >= 500).length };
 }
 
-export async function inspectSeoInventory(route?: string): Promise<number> {
+export async function inspectSeoInventory(route?: string, limit = 8): Promise<number> {
+  if (process.env.SEO_INDEXING_DISABLED === "1") {
+    if (route) throw new Error("Kiểm tra Google đang tắt ở môi trường này.");
+    return 0;
+  }
   const gsc = getSeoConfig().gscSettings;
   if (!gsc?.connected || !gsc.serviceAccountEmail || !gsc.privateKey) {
     if (route) throw new Error("Kết nối Search Console trước khi kiểm tra URL.");
     return 0;
   }
 
+  const now = Date.now();
+  const modified = new Map(sitemap().map(entry => [
+    new URL(entry.url).pathname, Date.parse(String(entry.lastModified || "")) || 0,
+  ]));
   const inventory = getSeoInventory();
-  const items = route
-    ? inventory.filter(item => item.route === route)
-    : inventory.sort((a, b) => (a.googleIndex?.checkedAt || "").localeCompare(b.googleIndex?.checkedAt || ""))
-      .slice(0, 3).filter(item => !item.googleIndex ||
-        Date.now() - Date.parse(item.googleIndex.checkedAt) >= 7 * 86400_000);
-  if (route && !items.length) throw new Error("URL không có trong sitemap.");
+  const day = 86_400_000;
+  const eligible = inventory.filter(item => {
+    if (route) return item.route === route;
+    const checkedAt = Date.parse(item.googleIndex?.checkedAt || "") || 0;
+    const changedAt = modified.get(item.route) || 0;
+    if (!checkedAt) return true;
+    if (changedAt > checkedAt) return now - changedAt >= day;
+    const recentArticle = changedAt > 0 && now - changedAt < 7 * day;
+    return now - checkedAt >= (recentArticle && item.googleIndex?.verdict !== "PASS" ? day : 7 * day);
+  });
+  if (route && !eligible.length) throw new Error("URL không có trong sitemap.");
+  eligible.sort((a, b) => {
+    const checkOrder = (a.googleIndex?.checkedAt || "").localeCompare(b.googleIndex?.checkedAt || "");
+    return checkOrder || Number(PRIORITY_ROUTES.includes(b.route)) - Number(PRIORITY_ROUTES.includes(a.route)) ||
+      (modified.get(b.route) || 0) - (modified.get(a.route) || 0);
+  });
+  const items: SeoInventoryItem[] = [];
+  for (const item of eligible.slice(0, route ? 1 : limit)) {
+    if (!checkAndIncrementApiUsage("gsc_inspection").allowed) break;
+    items.push(item);
+  }
+  if (eligible.length && !items.length) throw new Error("Đã đạt giới hạn kiểm tra Google hôm nay.");
   if (!items.length) return 0;
 
-  if (!checkAndIncrementApiUsage("gsc_inspection").allowed) {
-    throw new Error("Đã đạt giới hạn kiểm tra Google hôm nay.");
-  }
   const token = await getGoogleAccessToken(gsc.serviceAccountEmail, gsc.privateKey);
-  const results = await Promise.allSettled(items.map(async item => [
-    item.route,
-    { googleIndex: await inspectGoogleIndex(gsc.siteUrl, item.url, token) },
-  ] as const));
-  const updates = new Map(results.flatMap(result => result.status === "fulfilled" ? [result.value] : []));
+  const updates = new Map<string, Partial<SeoInventoryItem>>();
+  let failure: unknown;
+  for (let offset = 0; offset < items.length; offset += 4) {
+    const batch = items.slice(offset, offset + 4);
+    const results = await Promise.allSettled(batch.map(item => inspectGoogleIndex(gsc.siteUrl, item.url, token)));
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") updates.set(batch[index].route, { googleIndex: result.value });
+      else failure = result.reason;
+    });
+    if (!updates.size && failure) break;
+  }
   if (updates.size) updateInventory(updates);
-  const failure = results.find(result => result.status === "rejected");
-  if (failure) throw failure.reason;
+  if (failure && !updates.size) throw failure;
   return updates.size;
 }

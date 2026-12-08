@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { GscCacheData, GscPageRow, GscQueryRow } from "./seoStorage";
+import type { SeoInventoryItem } from "./seoMemory";
 
 function base64UrlEncode(input: string | Buffer): string {
   const buf = typeof input === "string" ? Buffer.from(input, "utf8") : input;
@@ -207,7 +208,7 @@ export async function inspectGoogleIndex(
   siteUrl: string,
   inspectionUrl: string,
   accessToken: string
-): Promise<{ checkedAt: string; verdict: string; coverage: string }> {
+): Promise<NonNullable<SeoInventoryItem["googleIndex"]>> {
   const response = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
     method: "POST",
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
@@ -223,5 +224,7 @@ export async function inspectGoogleIndex(
     checkedAt: new Date().toISOString(),
     verdict: status.verdict || "VERDICT_UNSPECIFIED",
     coverage: status.coverageState || "",
+    lastCrawlAt: status.lastCrawlTime,
+    googleCanonical: status.googleCanonical,
   };
 }

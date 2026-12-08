@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-traffic.eDQVtI/src/app/lap-mang-fpt/page.tsx
+// File: /private/tmp/gofpt-index-release.rC2yYA/src/app/lap-mang-fpt/page.tsx
 import * as entry from '../../../../src/app/lap-mang-fpt/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

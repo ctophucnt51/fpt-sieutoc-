@@ -87,6 +87,7 @@ const MODULE_GROUPS: {
 
 export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCenterProps) {
   const [activeModule, setActiveModule] = useState<SubModule>("overview");
+  const [googleFilter, setGoogleFilter] = useState("all");
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [runningCycle, setRunningCycle] = useState(false);
@@ -176,6 +177,16 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
 
   const activeSection = MODULE_GROUPS.flatMap(({ modules }) => modules).find(({ id }) => id === activeModule);
   const countFor = (id: SubModule) => id === "tasks" ? pendingTasksCount : id === "approvals" ? pendingApprovalsCount : 0;
+
+  const allPages: SeoInventoryItem[] = data.inventory;
+  const indexedPages = allPages.filter(item => item.googleIndex?.verdict === "PASS").length;
+  const uncheckedPages = allPages.filter(item => !item.googleIndex).length;
+  const indexStatusPages = allPages.filter(item => {
+    if (googleFilter === "unchecked") return !item.googleIndex;
+    if (googleFilter === "indexed") return item.googleIndex?.verdict === "PASS";
+    if (googleFilter === "review") return item.googleIndex && item.googleIndex.verdict !== "PASS";
+    return true;
+  });
 
   return (
     <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[12.5rem_minmax(0,1fr)]">
@@ -402,6 +413,47 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         )}
 
         {activeModule === "inventory" && (
+          <section className="space-y-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-950">Lập chỉ mục Google</h3>
+                  <p className="mt-1 text-xs text-slate-700">
+                    {data.googleSitemap?.urlCount ?? allPages.length} URL trong sitemap · {indexedPages} đã lập chỉ mục theo lần kiểm tra · {uncheckedPages} chưa kiểm tra
+                  </p>
+                  <p className="mt-1 text-xs text-slate-700">
+                    {data.googleSitemap?.acceptedAt
+                      ? `Google nhận sitemap lần cuối lúc ${seoDate(data.googleSitemap.acceptedAt)}.`
+                      : "Chưa ghi nhận lần gửi sitemap thành công."}
+                    {data.googleSitemap?.needsSubmission ? " Sitemap hiện có thay đổi chưa gửi." : ""}
+                  </p>
+                  {data.googleSitemap?.message && <p className="mt-1 text-xs text-amber-900">{data.googleSitemap.message}</p>}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={runningCycle || !data.connections.gscConnected}
+                    onClick={() => callAction({ action: "submit_google_indexing" })}
+                    className="fpt-primary-action min-h-11 rounded-lg px-3 text-xs font-bold disabled:opacity-50">
+                    Gửi sitemap
+                  </button>
+                  <button type="button" disabled={runningCycle || !data.connections.gscConnected}
+                    onClick={() => callAction({ action: "inspect_google_batch" })}
+                    className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 disabled:opacity-50">
+                    Kiểm tra theo lô
+                  </button>
+                </div>
+              </div>
+              {!data.connections.gscConnected && <p className="mt-2 text-xs text-amber-900">Kết nối Search Console để gửi sitemap và đọc trạng thái từng URL.</p>}
+            </div>
+            <label className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-700">
+              Trạng thái Google
+              <select value={googleFilter} onChange={event => setGoogleFilter(event.target.value)}
+                className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                <option value="all">Tất cả URL</option>
+                <option value="unchecked">Chưa kiểm tra</option>
+                <option value="indexed">Đã lập chỉ mục</option>
+                <option value="review">Cần xem lại</option>
+              </select>
+            </label>
           <div role="region" aria-label="Trang đang theo dõi" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
             <table role="table" className={`${styles.table} w-full min-w-[52rem] [&_th]:whitespace-nowrap text-left border-collapse`}>
                 <thead role="rowgroup">
@@ -415,8 +467,8 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 </tr>
               </thead>
               <tbody role="rowgroup" className="divide-y divide-slate-100">
-                {data.inventory.length === 0 && <tr role="row"><td role="cell" colSpan={6} className="p-3 text-slate-600">Chưa có trang trong danh sách theo dõi.</td></tr>}
-                {data.inventory.map((item: SeoInventoryItem) => (
+                {indexStatusPages.length === 0 && <tr role="row"><td role="cell" colSpan={6} className="p-3 text-slate-600">Không có URL khớp trạng thái đã chọn.</td></tr>}
+                {indexStatusPages.map((item: SeoInventoryItem) => (
                   <tr role="row" key={item.route}>
                     <td data-label="Đường dẫn" role="cell" className="py-2 pr-3 font-mono font-bold text-slate-800">{item.route}</td>
                     <td data-label="Loại" role="cell" className="py-2 px-3 uppercase text-[10px] font-bold text-slate-500">{item.type}</td>
@@ -448,6 +500,10 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                           {seoDate(item.googleIndex.checkedAt)}{item.googleIndex.coverage ? ` · ${item.googleIndex.coverage}` : ""}
                         </p>
                       )}
+                      {item.googleIndex?.lastCrawlAt && <p className="mt-1">Google quét lúc {seoDate(item.googleIndex.lastCrawlAt)}</p>}
+                      {item.googleIndex?.googleCanonical && item.googleIndex.googleCanonical.replace(/\/$/, "") !== item.url.replace(/\/$/, "") && (
+                        <p className="mt-1 max-w-52 break-all text-amber-900">Canonical Google chọn {item.googleIndex.googleCanonical}</p>
+                      )}
                       {data.connections.gscConnected && (
                         <button type="button" disabled={runningCycle} className="mt-1 min-h-9 font-semibold text-orange-800 underline disabled:opacity-50"
                           aria-label={`Kiểm tra Google cho ${item.route}`}
@@ -462,6 +518,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
               </tbody>
             </table>
           </div>
+          </section>
         )}
 
         {activeModule === "keywords" && (
@@ -612,7 +669,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                     onClick={() => callAction({ action: "submit_google_indexing" })}
                     className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-[11px] hover:bg-emerald-800 disabled:opacity-50 cursor-pointer"
                   >
-                    Gửi sitemap và IndexNow
+                    Gửi sitemap Google
                   </button>
                 </div>
               </div>

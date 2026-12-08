@@ -13,6 +13,7 @@ export interface IndexNowResult {
  * Ping IndexNow (Bing, Yandex, Seznam, Naver) immediately when content or meta is published.
  */
 export async function pingIndexNow(urls: string[]): Promise<IndexNowResult> {
+  if (process.env.SEO_INDEXING_DISABLED === "1") return { success: false, submittedCount: 0 };
   const cleanUrls = Array.from(
     new Set(
       urls
