@@ -9,7 +9,7 @@ import BottomCtaSection from "@/components/home/BottomCtaSection";
 export const metadata: Metadata = {
   title: "Lắp Mạng Internet FPT Cáp Quang Wi-Fi 6",
   description:
-    "Đăng ký Internet cáp quang FPT Wi-Fi 6 tốc độ từ 300 Mbps đến 1 Gbps. Trang bị modem Wi-Fi 6 hai băng tần miễn phí. Khảo sát và ký hợp đồng tận nhà trong 24 giờ.",
+    "Đăng ký Internet cáp quang FPT Wi-Fi 6 tốc độ từ 300 Mbps đến 1 Gbps. Trang bị Modem Wi-Fi 6 hai băng tần theo chính sách gói cước. Khảo sát và ký hợp đồng tận nhà trong 24 giờ.",
   alternates: {
     canonical: "/lap-mang-fpt",
   },
@@ -27,7 +27,7 @@ export default function LapMangFptPage() {
             <span>Siêu Tốc Chỉ 195K/Tháng</span>
           </>
         }
-        subheadline="Hạ tầng 100% cáp quang GPON siêu ổn định. Trang bị Modem Wi-Fi 6 băng tần kép AX3000 miễn phí. Ưu đãi sốc gói Sky 1 Gbps chỉ 195.000đ/tháng, đặc biệt tặng kèm Camera FPT AI an ninh thông minh miễn phí."
+        subheadline="Hạ tầng cáp quang GPON ổn định, trang bị Modem Wi-Fi 6 băng tần kép AX3000 theo chính sách gói cước. Gói Sky 1 Gbps từ 195.000đ/tháng (đã gồm 10% VAT), hỗ trợ ưu đãi Camera FPT AI theo gói và khu vực."
         defaultPackage="SKY"
         formHeadline="NHẬN TƯ VẤN MIỄN PHÍ"
         campaignContext="lap-mang-fpt"
@@ -48,7 +48,7 @@ export default function LapMangFptPage() {
       <BottomCtaSection
         defaultPackage="SKY"
         title="Nhận Báo Giá Gói Cước Internet Cáp Quang Ưu Đãi"
-        description="Đăng ký ngay hôm nay để nhận trọn bộ ưu đãi modem Wi-Fi 6 và Camera FPT AI an ninh tặng kèm miễn phí."
+        description="Đăng ký ngay để được khảo sát hạ tầng 0đ, tư vấn minh bạch giá cước đã gồm 10% VAT và chính sách trang bị Modem Wi-Fi 6, Camera FPT AI theo khu vực."
       />
     </>
   );
