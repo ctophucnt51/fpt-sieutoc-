@@ -1,5 +1,6 @@
 "use client";
 
+import CameraProductImage from "@/components/camera/CameraProductImage";
 import { ShieldCheck, Eye, Cloud, BellRing, ArrowRight } from "lucide-react";
 import { useLeadModal } from "@/context/LeadModalContext";
 
@@ -91,16 +92,8 @@ export default function CameraFeatureSection() {
                   Trong Nhà &bull; Xoay 315° &bull; 3MP
                 </span>
               </div>
-              <div className="my-3 flex justify-center">
-                <img
-                  src="/images/camera-ai/camera-play-4.jpg"
-                  alt="FPT Camera AI Play 4 Chính Hãng"
-                  width={280}
-                  height={175}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full max-w-[280px] h-44 object-cover bg-slate-50 rounded-2xl border border-slate-100 shadow-2xs hover:scale-[1.02] transition-transform"
-                />
+              <div className="relative mx-auto my-3 aspect-[4/3] w-full max-w-xs rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-white">
+                <CameraProductImage model="play-4" alt="FPT Camera AI Play 4" />
               </div>
               <h3 className="text-xl font-black text-slate-900">FPT Camera Play 4</h3>
               <p className="text-xs text-slate-600 mt-1">Camera AI trong nhà xoay toàn cảnh phòng khách, cửa hàng, phòng bé</p>
@@ -130,20 +123,12 @@ export default function CameraFeatureSection() {
           <div className="rounded-2xl border-2 border-fpt-orange p-6 sm:p-7 bg-white flex flex-col justify-between shadow-[0_4px_16px_rgba(243,112,33,0.15)] ring-4 ring-orange-500/10">
             <div>
               <div className="flex items-start justify-between gap-4 mb-2">
-                <span className="inline-block px-3 py-1 rounded-full bg-fpt-orange text-fpt-navy text-xs font-bold uppercase shadow-2xs">
+                <span className="inline-block px-3 py-1 rounded-full bg-fpt-orange text-white text-xs font-bold uppercase shadow-2xs">
                   Ngoài Trời &bull; Chuẩn IP67 &bull; 3MP
                 </span>
               </div>
-              <div className="my-3 flex justify-center">
-                <img
-                  src="/images/camera-ai/camera-iq-4s.jpg"
-                  alt="FPT Camera AI IQ 4S Chính Hãng"
-                  width={280}
-                  height={175}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full max-w-[280px] h-44 object-cover bg-slate-50 rounded-2xl border border-orange-100 shadow-2xs hover:scale-[1.02] transition-transform"
-                />
+              <div className="relative mx-auto my-3 aspect-[4/3] w-full max-w-xs rounded-2xl border border-slate-100 bg-gradient-to-b from-slate-50 to-white">
+                <CameraProductImage model="iq-4s" alt="FPT Camera AI IQ 4S" />
               </div>
               <h3 className="text-xl font-black text-slate-900">FPT Camera IQ 4S</h3>
               <p className="text-xs text-slate-600 mt-1">Chịu mưa nắng bền bỉ trước cổng nhà, sân vườn, kho bãi</p>

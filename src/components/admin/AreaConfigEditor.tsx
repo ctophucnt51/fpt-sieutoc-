@@ -124,7 +124,7 @@ export default function AreaConfigEditor({
         <button
           onClick={handleSaveAll}
           disabled={isSaving}
-          className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-fpt-orange to-fpt-dark hover:opacity-95 text-white text-xs font-extrabold shadow-cta flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
+          className="py-2.5 px-4 rounded-xl fpt-primary-action text-xs font-extrabold shadow-cta flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
         >
           <Save className="w-3.5 h-3.5" />
           <span>{isSaving ? "Đang lưu..." : "LƯU KHU VỰC PHỤC VỤ"}</span>

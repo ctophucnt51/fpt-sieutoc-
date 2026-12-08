@@ -160,7 +160,7 @@ export default function PricingComparisonMatrix() {
 
             <div className="bg-white rounded-2xl p-5 sm:p-6 border-2 border-fpt-orange shadow-sm space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-fpt-orange text-fpt-navy flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-fpt-orange text-white flex items-center justify-center">
                   <Calendar className="w-5 h-5" />
                 </div>
                 <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">

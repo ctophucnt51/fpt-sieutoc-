@@ -60,7 +60,7 @@ export default function PricingSection({
                   aria-pressed={isActive}
                   onClick={() => setActiveTab(id)}
                   className={`min-h-11 rounded-xl px-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${isActive
-                    ? "bg-slate-900 text-white"
+                    ? "fpt-primary-action"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
                 >
                   {label}

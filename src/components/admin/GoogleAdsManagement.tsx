@@ -428,11 +428,11 @@ export default function GoogleAdsManagement({
             <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
               Chuyển đổi
             </span>
-            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-orange-50 text-[#F37021] flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-orange-50 text-fpt-orange flex items-center justify-center">
               <MousePointerClick className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-[#F37021]">
+          <div className="text-2xl sm:text-3xl font-black text-fpt-orange">
             {realEventsCount}
           </div>
           <p className="text-[11px] text-slate-500 mt-1">
@@ -489,7 +489,7 @@ export default function GoogleAdsManagement({
             aria-pressed={subView === tab.id}
             className={`min-h-10 shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               subView === tab.id
-                ? "bg-[#F37021] text-white shadow-xs"
+                ? "bg-fpt-orange text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
             }`}
           >
@@ -504,7 +504,7 @@ export default function GoogleAdsManagement({
           {/* Campaign Breakdown */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
             <h4 className="font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
-              <Search className="w-4 h-4 text-[#F37021]" />
+              <Search className="w-4 h-4 text-fpt-orange" />
               <span>Hiệu Quả Theo Chiến Dịch (utm_campaign) &amp; Từ Khóa (utm_term)</span>
             </h4>
             {campaignRows.length === 0 ? (
@@ -807,7 +807,7 @@ export default function GoogleAdsManagement({
                   setTrackingForm((prev) => ({ ...prev, googleAdsId: e.target.value }))
                 }
                 placeholder="VD: AW-123456789"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#F37021] focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-fpt-orange focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none"
               />
               <p className="text-[11px] text-slate-400 mt-1">
                 Lấy trong Google Ads &gt; Mục tiêu &gt; Thiết lập thẻ Google (bắt đầu bằng <code>AW-</code>).
@@ -829,7 +829,7 @@ export default function GoogleAdsManagement({
                   }))
                 }
                 placeholder="VD: 220000"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#F37021] focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-fpt-orange focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none"
               />
               <p className="text-[11px] text-slate-400 mt-1">
                 Giá trị gửi kèm về Google Ads (VD: <code>1</code> hoặc <code>220000</code>).
@@ -850,7 +850,7 @@ export default function GoogleAdsManagement({
                   }))
                 }
                 placeholder="VD: AbC_D-efGhIjKlMnOpQ"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#F37021] focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-fpt-orange focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none"
               />
               <p className="text-[11px] text-slate-400 mt-1">
                 Kích hoạt ngay khi khách điền form tư vấn thành công.
@@ -872,7 +872,7 @@ export default function GoogleAdsManagement({
                     }))
                   }
                   placeholder="VD: XyZ_1234567890"
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#F37021] focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-fpt-orange focus:ring-2 focus:ring-orange-100 text-xs sm:text-sm text-slate-900 outline-none"
                 />
                 <PhoneCall className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
@@ -890,7 +890,7 @@ export default function GoogleAdsManagement({
                 onChange={(e) =>
                   setTrackingForm((prev) => ({ ...prev, enableGoogleAds: e.target.checked }))
                 }
-                className="w-4 h-4 text-[#F37021] rounded border-slate-300 focus:ring-[#F37021] cursor-pointer"
+                className="w-4 h-4 text-fpt-orange rounded border-slate-300 focus:ring-fpt-orange cursor-pointer"
               />
               <span>Kích hoạt theo dõi chuyển đổi Google Ads trên toàn website</span>
             </label>
@@ -913,7 +913,7 @@ export default function GoogleAdsManagement({
             <button
               type="submit"
               disabled={isSaving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] text-white font-bold text-xs sm:text-sm shadow-sm hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl fpt-primary-action font-bold text-xs sm:text-sm shadow-sm hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-60"
             >
               {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>Lưu Cấu Hình Google Ads</span>

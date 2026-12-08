@@ -6,13 +6,13 @@
   --font-inter: "Inter", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   
   /* Shared GoFPT colors. RGB channels keep Tailwind opacity modifiers available. */
-  --fpt-orange: 255 122 26;
-  --fpt-orange-hover: 245 108 16;
+  --fpt-orange: 208 68 0; /* #D04400 */
+  --fpt-orange-hover: 184 58 0;
   --fpt-orange-light: 255 244 234;
   --fpt-orange-border: 254 215 170;
   --fpt-orange-dark: 154 52 18;
-  --fpt-orange-action: 208 68 0;
-  --fpt-orange-action-hover: 184 58 0;
+  --fpt-orange-action: var(--fpt-orange);
+  --fpt-orange-action-hover: var(--fpt-orange-hover);
   --mobile-navigation-height: 56px;
   --mobile-navigation-space: calc(var(--mobile-navigation-height) + env(safe-area-inset-bottom));
 
@@ -28,7 +28,15 @@
 
 @layer components {
   .fpt-primary-action {
-    @apply bg-fpt-action text-white hover:bg-fpt-action-hover active:bg-fpt-action-hover;
+    @apply bg-fpt-orange text-white hover:bg-fpt-hover active:bg-fpt-hover;
+  }
+
+  .fpt-nav-item:is([aria-current="page"], [aria-expanded="true"]) {
+    @apply bg-fpt-orange text-white;
+  }
+
+  .fpt-nav-item:is([aria-current="page"], [aria-expanded="true"]):is(:hover, :active) {
+    @apply bg-fpt-hover;
   }
 }
 

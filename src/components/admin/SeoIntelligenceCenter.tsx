@@ -186,7 +186,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
             {modules.map(({ id, label: name, icon: Icon }) => {
               const count = countFor(id);
               return (
-                <button key={id} type="button" aria-pressed={activeModule === id} onClick={() => setActiveModule(id)} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 aria-pressed:bg-fpt-light aria-pressed:text-fpt-dark">
+                <button key={id} type="button" aria-pressed={activeModule === id} onClick={() => setActiveModule(id)} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 aria-pressed:bg-fpt-orange aria-pressed:text-white aria-pressed:hover:bg-fpt-hover">
                   <Icon aria-hidden="true" className="size-4 shrink-0" />
                   <span className="min-w-0 flex-1">{name}</span>
                   {count > 0 && <span className="rounded-full bg-slate-100 px-1.5 tabular-nums text-slate-800">{count}</span>}
@@ -631,7 +631,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                   <button
                     onClick={() => callAction({ action: "check_pagespeed", url: "https://gofpt.vn", strategy: "mobile" })}
                     disabled={runningCycle}
-                    className="px-3 py-1.5 rounded-lg fpt-primary-action font-bold text-[11px] hover:bg-orange-600 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg fpt-primary-action font-bold text-[11px] disabled:opacity-50"
                   >
                     {runningCycle ? "Đang đo..." : "Đo Mobile"}
                   </button>

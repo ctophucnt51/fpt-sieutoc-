@@ -234,9 +234,10 @@ export default function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isActive ? "page" : undefined}
                   className={`flex items-center gap-1 px-2.5 xl:px-3 py-1.5 rounded-xl text-[12.5px] xl:text-[13px] font-bold transition-all whitespace-nowrap ${
                     isActive
-                      ? "text-fpt-dark bg-fpt-light"
+                      ? "fpt-primary-action"
                       : "text-[#2F364A] hover:text-fpt-dark hover:bg-[#F4F6FB]"
                   }`}
                 >
@@ -333,7 +334,7 @@ export default function Header() {
                 href="/bang-gia"
                 onClick={closeMobileMenu}
                 aria-current={pathname === "/bang-gia" ? "page" : undefined}
-                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-1 text-xs font-bold text-fpt-dark hover:bg-orange-100"
+                className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-orange-200 bg-orange-50 px-1 text-xs font-bold text-fpt-dark hover:bg-orange-100 fpt-nav-item"
               >
                 <Tag aria-hidden="true" className="size-4 shrink-0" />
                 <span>Xem bảng giá</span>
@@ -365,13 +366,13 @@ export default function Header() {
                       href={href}
                       onClick={closeMobileMenu}
                       aria-current={pathname === href ? "page" : undefined}
-                      className="flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-fpt-dark"
+                      className="group fpt-nav-item flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
                     >
-                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">
+                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 group-aria-[current=page]:bg-white/15 group-aria-[current=page]:text-white">
                         <Icon aria-hidden="true" className="size-4" />
                       </span>
                       <span className="min-w-0 flex-1">{label}</span>
-                      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
+                      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-slate-600 group-aria-[current=page]:text-white" />
                     </Link>
                   </li>
                 ))}
@@ -392,7 +393,7 @@ export default function Header() {
                       href={href}
                       onClick={closeMobileMenu}
                       aria-current={pathname === href ? "page" : undefined}
-                      className="flex min-h-11 items-center rounded-xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-fpt-dark"
+                      className="flex min-h-11 items-center rounded-xl px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 fpt-nav-item"
                     >
                       {label}
                     </Link>
@@ -406,7 +407,7 @@ export default function Header() {
                 href="/tao-qr"
                 onClick={closeMobileMenu}
                 aria-current={pathname === "/tao-qr" ? "page" : undefined}
-                className="mt-1 flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 aria-[current=page]:bg-orange-50 aria-[current=page]:text-fpt-dark"
+                className="mt-1 flex min-h-11 items-center gap-2.5 rounded-xl px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 fpt-nav-item"
               >
                 <QrCode aria-hidden="true" className="size-4 shrink-0" />
                 Tạo QR chuyển khoản

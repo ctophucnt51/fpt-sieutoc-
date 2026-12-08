@@ -191,7 +191,7 @@ export default function GeneralConfigEditor({
               <p className="text-xs text-slate-500">Thay đổi câu khẩu hiệu chạy chữ, ưu đãi sốc hiển thị tức thì trên cả Desktop &amp; Mobile</p>
             </div>
           </div>
-          <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-orange-500 text-white uppercase tracking-wider shadow-2xs">
+          <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-fpt-orange text-white uppercase tracking-wider shadow-2xs">
             Cài Đặt Nhanh
           </span>
         </div>
@@ -690,7 +690,7 @@ export default function GeneralConfigEditor({
         <button
           type="submit"
           disabled={isSaving}
-          className="w-full md:w-auto py-3 px-6 rounded-xl bg-gradient-to-r from-fpt-orange to-fpt-dark hover:opacity-95 text-white font-extrabold text-sm shadow-cta flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+          className="w-full md:w-auto py-3 px-6 rounded-xl fpt-primary-action font-extrabold text-sm shadow-cta flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
         >
           <Save className="w-4 h-4" />
           <span>{isSaving ? "Đang Lưu Cấu Hình..." : "LƯU CẤU HÌNH HỆ THỐNG"}</span>

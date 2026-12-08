@@ -405,7 +405,7 @@ export default function AdminPage() {
           id: "leads",
           icon: <Users className="w-4 h-4 shrink-0" />,
           badge: leads.length,
-          badgeColor: "bg-[#F37021] text-white",
+          badgeColor: "bg-fpt-orange text-white",
         },
       ],
     },
@@ -494,12 +494,12 @@ export default function AdminPage() {
                     aria-current={isActive ? "page" : undefined}
                     className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-[13px] font-semibold transition-colors ${
                       isActive
-                        ? "bg-orange-400/15 text-orange-200"
+                        ? "fpt-primary-action"
                         : "text-slate-300 hover:bg-slate-800 hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={isActive ? "text-orange-300" : "text-slate-400"}>
+                      <span className={isActive ? "text-white" : "text-slate-400"}>
                         {item.icon}
                       </span>
                       <span className="truncate">{TAB_LABELS[item.id]}</span>
@@ -525,7 +525,7 @@ export default function AdminPage() {
       <div className="space-y-2 border-t border-slate-700/70 p-3 shrink-0">
         {commitInfo && (
           <div className="px-2.5 py-1.5 rounded-lg bg-slate-800 flex items-center gap-1.5 text-[10px] font-mono text-slate-300">
-            <GitBranch className="w-3 h-3 text-[#F37021] shrink-0" />
+            <GitBranch className="w-3 h-3 text-fpt-orange shrink-0" />
             <span className="truncate">{commitInfo}</span>
           </div>
         )}
@@ -536,7 +536,7 @@ export default function AdminPage() {
           disabled={isSyncing}
           className="w-full min-h-10 whitespace-nowrap px-3 rounded-lg bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-200 text-slate-700 hover:text-[#C44D06] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin text-[#F37021]" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin text-fpt-orange" : ""}`} />
           <span>{isSyncing ? "Đang đồng bộ..." : "Đồng Bộ GitHub"}</span>
         </button>
 

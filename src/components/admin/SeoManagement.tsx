@@ -396,7 +396,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
   if (isLoading) {
     return (
       <div className="py-16 flex items-center justify-center text-slate-500 gap-2">
-        <Loader2 className="w-5 h-5 animate-spin text-[#F37021]" />
+        <Loader2 className="w-5 h-5 animate-spin text-fpt-orange" />
         <span className="text-sm font-medium">Đang tải trung tâm SEO...</span>
       </div>
     );
@@ -443,7 +443,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               type="button"
               aria-pressed={subTab === id}
               onClick={() => setSubTab(id)}
-              className="flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-white aria-pressed:bg-fpt-light aria-pressed:text-fpt-dark sm:text-sm"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-white aria-pressed:bg-fpt-orange aria-pressed:text-white aria-pressed:hover:bg-fpt-hover sm:text-sm"
             >
               <Icon aria-hidden="true" className="size-4 shrink-0" />
               <span>{title}</span>
@@ -529,7 +529,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
             <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-[#F37021]" />
+                  <Trophy className="w-4 h-4 text-fpt-orange" />
                   <span>Từ khóa và top 3 đối thủ ({watchlist.length})</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -544,14 +544,14 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                   value={newKeyword}
                   onChange={(e) => setNewKeyword(e.target.value)}
                   placeholder="Nhập từ khóa mới..."
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#F37021] min-w-[180px]"
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-fpt-orange min-w-[180px]"
                 />
                 <input
                   type="text"
                   value={newTargetUrl}
                   onChange={(e) => setNewTargetUrl(e.target.value)}
                   placeholder="URL đích (VD: /bang-gia)"
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#F37021] w-[130px]"
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-fpt-orange w-[130px]"
                 />
                 <button
                   type="submit"
@@ -661,7 +661,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                                   >
                                     {comp.position}
                                   </span>
-                                  <span className="font-bold text-slate-700 group-hover:text-[#F37021] truncate max-w-[140px]">
+                                  <span className="font-bold text-slate-700 group-hover:text-fpt-orange truncate max-w-[140px]">
                                     {comp.domain}
                                   </span>
                                   <span className="text-slate-400 truncate max-w-[160px] hidden sm:inline">
@@ -718,7 +718,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               <div className="2xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
                 <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5">
-                    <BarChart3 className="w-4 h-4 text-[#F37021]" />
+                    <BarChart3 className="w-4 h-4 text-fpt-orange" />
                     <span>Top Từ Khóa Thực Tế (GSC)</span>
                   </h3>
                   <div className="relative">
@@ -728,7 +728,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                       value={querySearch}
                       onChange={(e) => setQuerySearch(e.target.value)}
                       placeholder="Lọc từ khóa..."
-                      className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#F37021]"
+                      className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-fpt-orange"
                     />
                   </div>
                 </div>
@@ -1052,7 +1052,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                   value={siteUrl}
                   onChange={(e) => setSiteUrl(e.target.value)}
                   placeholder="VD: https://gofpt.vn/ hoặc sc-domain:gofpt.vn"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-[#F37021]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm outline-none focus:border-fpt-orange"
                 />
               </div>
 
@@ -1065,7 +1065,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                   value={serviceAccountEmail}
                   onChange={(e) => setServiceAccountEmail(e.target.value)}
                   placeholder="VD: fpt-seo@my-project.iam.gserviceaccount.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#F37021] font-mono"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-fpt-orange font-mono"
                 />
               </div>
 
@@ -1081,7 +1081,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                   value={serviceAccountJson}
                   onChange={(e) => setServiceAccountJson(e.target.value)}
                   placeholder='Dán nội dung file .json tải từ Google Cloud Console vào đây...'
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono outline-none focus:border-[#F37021]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono outline-none focus:border-fpt-orange"
                 />
               </div>
 

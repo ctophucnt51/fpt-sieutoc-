@@ -335,7 +335,7 @@ export default function TrafficManagement({
       <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <h3 className="font-black text-base text-slate-900 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-[#F37021]" />
+            <BarChart3 className="w-5 h-5 text-fpt-orange" />
             <span>Thống kê truy cập</span>
           </h3>
           <p className="text-xs text-slate-500 mt-1">
@@ -415,7 +415,7 @@ export default function TrafficManagement({
             <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
               Lượt xem
             </span>
-            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-orange-50 text-[#F37021] flex items-center justify-center">
+            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-orange-50 text-fpt-orange flex items-center justify-center">
               <Eye className="w-4 h-4" />
             </div>
           </div>
@@ -489,7 +489,7 @@ export default function TrafficManagement({
                     {pv}
                   </span>
                   <div
-                    className="w-full max-w-[28px] rounded-t-lg bg-gradient-to-t from-[#F37021] to-[#FF9B54] transition-all group-hover:opacity-85"
+                    className="w-full max-w-[28px] rounded-t-lg bg-fpt-orange transition-all group-hover:opacity-85"
                     style={{ height: `${pv === 0 ? 4 : pct}%`, opacity: pv === 0 ? 0.25 : 1 }}
                   />
                   {rangeDays <= 7 && (
@@ -532,7 +532,7 @@ export default function TrafficManagement({
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#F37021]"
+                        className="h-full rounded-full bg-fpt-orange"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -876,7 +876,7 @@ export default function TrafficManagement({
                 {activeIpIntel.connectionHint}
               </span>
               <span className="text-slate-600 flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-[#F37021]" />
+                <MapPin className="w-3 h-3 text-fpt-orange" />
                 {activeIpIntel.location}
               </span>
               {activeIpIntel.isHosting && (
@@ -1014,7 +1014,7 @@ export default function TrafficManagement({
                                 </div>
                               )}
                               <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                                <MapPin className="w-3 h-3 text-[#F37021] shrink-0" />
+                                <MapPin className="w-3 h-3 text-fpt-orange shrink-0" />
                                 <span>{cachedIntel?.location || v.location || "Không xác định"}</span>
                               </div>
                             </>

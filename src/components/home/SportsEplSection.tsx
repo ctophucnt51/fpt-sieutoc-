@@ -123,7 +123,7 @@ export default function SportsEplSection() {
               <div className="pt-2">
                 <button
                   onClick={handleRegisterEpl}
-                  className="w-full sm:w-auto py-3.5 px-6 rounded-full bg-gradient-to-r from-red-600 via-red-500 to-orange-500 hover:from-red-700 hover:to-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-[0_6px_20px_rgba(220,38,38,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer group"
+                  className="w-full sm:w-auto py-3.5 px-6 rounded-full fpt-primary-action font-extrabold text-xs sm:text-sm shadow-[0_6px_20px_rgba(220,38,38,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer group"
                 >
                   <span className="sm:hidden">ĐĂNG KÝ COMBO EPL 220K/THÁNG</span>
                   <span className="hidden sm:inline">ĐĂNG KÝ GÓI COMBO GIGA EPL 220K/THÁNG</span>

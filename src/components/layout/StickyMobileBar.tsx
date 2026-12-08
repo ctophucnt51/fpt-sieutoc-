@@ -8,7 +8,7 @@ import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
 import { Ellipsis, Home, PhoneCall, Send, Tag } from "lucide-react";
 
-const itemClass = "flex min-h-[44px] min-w-0 select-none flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold leading-none text-slate-600 transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-offset-[-2px] aria-[current=page]:text-fpt-action aria-expanded:text-fpt-action";
+const itemClass = "flex min-h-[44px] min-w-0 select-none flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold leading-none text-slate-600 transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-offset-[-2px] fpt-nav-item mx-0.5 my-1 rounded-lg";
 const iconClass = "size-5 shrink-0 stroke-[1.7]";
 
 interface StickyMobileBarProps {

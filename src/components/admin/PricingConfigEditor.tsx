@@ -144,7 +144,7 @@ export default function PricingConfigEditor({
           <button
             onClick={handleSaveAll}
             disabled={isSaving}
-            className="flex-1 sm:flex-none whitespace-nowrap py-2.5 px-3 rounded-xl bg-gradient-to-r from-fpt-orange to-fpt-dark hover:opacity-95 text-white text-xs font-extrabold shadow-cta flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 min-h-[44px]"
+            className="flex-1 sm:flex-none whitespace-nowrap py-2.5 px-3 rounded-xl fpt-primary-action text-xs font-extrabold shadow-cta flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-60 min-h-[44px]"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{isSaving ? "Đang lưu…" : "Lưu bảng giá"}</span>

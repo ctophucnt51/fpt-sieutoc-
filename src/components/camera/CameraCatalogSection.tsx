@@ -13,9 +13,10 @@ import {
   Gift,
 } from "lucide-react";
 import { useLeadModal } from "@/context/LeadModalContext";
+import CameraProductImage, { type CameraImageId } from "./CameraProductImage";
 
 interface CameraModel {
-  id: string;
+  id: CameraImageId;
   name: string;
   tag: string;
   price?: string;
@@ -27,7 +28,6 @@ interface CameraModel {
   nightVision: string;
   storage: string;
   aiFeatures: string[];
-  image: string;
 }
 
 const CAMERA_MODELS: CameraModel[] = [
@@ -44,7 +44,6 @@ const CAMERA_MODELS: CameraModel[] = [
     nightVision: "Hồng ngoại 30m + đèn rọi & còi hú cảnh báo",
     storage: "Cloud Video Full 24/7, cài đặt Bluetooth nhanh",
     aiFeatures: ["Đàm thoại 2 chiều", "Báo động đèn & còi", "Phát hiện người AI"],
-    image: "/images/camera-ai/camera-iq-4s.jpg",
   },
   {
     id: "play-4",
@@ -59,7 +58,6 @@ const CAMERA_MODELS: CameraModel[] = [
     nightVision: "Hồng ngoại 10m không chói mắt",
     storage: "Cloud Video Full 24/7, cài đặt nhanh qua Bluetooth",
     aiFeatures: ["Đàm thoại 2 chiều chủ động", "Phát hiện người", "Nút gọi đa năng"],
-    image: "/images/camera-ai/camera-play-4.jpg",
   },
   {
     id: "bullet-5",
@@ -73,7 +71,6 @@ const CAMERA_MODELS: CameraModel[] = [
     nightVision: "Hồng ngoại IR 30m + đèn Floodlight ghi hình có màu",
     storage: "Hỗ trợ Cloud FPT / NVR, cấp nguồn PoE 1 cáp",
     aiFeatures: ["Phát hiện người", "Phân biệt người & vật", "Khoanh vùng cảnh báo"],
-    image: "/images/camera-ai/camera-bullet-5.jpg",
   },
   {
     id: "dome-5i",
@@ -87,7 +84,6 @@ const CAMERA_MODELS: CameraModel[] = [
     nightVision: "Đèn hồng ngoại quan sát ban đêm tới 30m",
     storage: "Tích hợp bộ nhớ trong eMMC 32GB + Cloud / NVR",
     aiFeatures: ["Nhận diện khuôn mặt AI", "Phát hiện người", "Ghi hình có âm thanh"],
-    image: "/images/camera-ai/camera-dome-5i.jpg",
   },
   {
     id: "bullet-5i",
@@ -101,7 +97,6 @@ const CAMERA_MODELS: CameraModel[] = [
     nightVision: "Hồng ngoại + LED trợ sáng tới 30m",
     storage: "Cloud FPT / NVR, cảnh báo tức thì qua App",
     aiFeatures: ["Đàm thoại 2 chiều", "Đèn rọi & loa hú cảnh báo", "Phân biệt người & xe"],
-    image: "/images/camera-ai/camera-bullet-5i.jpg",
   },
   {
     id: "dome-iq-4w",
@@ -115,7 +110,6 @@ const CAMERA_MODELS: CameraModel[] = [
     nightVision: "Hồng ngoại 30m",
     storage: "Cloud FPT / NVR, tích hợp Mic thu âm",
     aiFeatures: ["Phát hiện người", "Phân biệt người & vật", "Lắp trần / tường linh hoạt"],
-    image: "/images/camera-ai/camera-dome-iq-4w.jpg",
   },
 ];
 
@@ -181,6 +175,7 @@ export default function CameraCatalogSection() {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                   filter === tab.id
@@ -201,23 +196,13 @@ export default function CameraCatalogSection() {
               key={cam.id}
               className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col hover:border-orange-300 hover:shadow-md transition-all"
             >
-              <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
-                <img
-                  src={cam.image}
-                  alt={cam.name}
-                  width={800}
-                  height={500}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-[11px] font-bold backdrop-blur-xs">
-                  {cam.tag}
-                </span>
+              <div className="relative aspect-[4/3] border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white">
+                <CameraProductImage model={cam.id} alt={cam.name} />
               </div>
 
               <div className="p-5 flex-1 flex flex-col">
                 <h3 className="text-lg font-black text-slate-900">{cam.name}</h3>
+                <p className="mt-1 text-xs font-semibold text-slate-600">{cam.tag}</p>
                 {cam.price && (
                   <div className="mt-1.5 text-lg font-black text-fpt-dark">
                     {cam.price}{" "}
@@ -334,7 +319,7 @@ export default function CameraCatalogSection() {
           {/* Combo Internet FPT + Gift 1 Camera Promo */}
           <div className="mt-6 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50/70 to-white border border-orange-200 p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-fpt-orange text-fpt-navy flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-11 h-11 rounded-2xl bg-fpt-orange text-white flex items-center justify-center shrink-0 shadow-xs">
                 <Gift className="w-5 h-5" />
               </div>
               <div>
