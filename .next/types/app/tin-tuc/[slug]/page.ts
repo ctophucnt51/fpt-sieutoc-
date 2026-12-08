@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-qr-placeholders.Kl8KqJ/src/app/tin-tuc/[slug]/page.tsx
+// File: /private/tmp/gofpt-seo-workspace.UAaEHa/src/app/tin-tuc/[slug]/page.tsx
 import * as entry from '../../../../../src/app/tin-tuc/[slug]/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

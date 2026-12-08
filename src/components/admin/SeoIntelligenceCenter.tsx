@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { getAdminHeaders } from "@/lib/clientAdminAuth";
+import type { LucideIcon } from "lucide-react";
+import styles from "./SeoWorkspace.module.css";
 import {
   Brain,
   RefreshCw,
@@ -46,20 +48,29 @@ type SubModule =
   | "conversions"
   | "api_usage";
 
-const MODULES: { id: SubModule; label: string; icon: any }[] = [
-  { id: "overview", label: "SEO Overview", icon: Brain },
-  { id: "inventory", label: "Website Inventory", icon: Globe },
-  { id: "keywords", label: "Keyword Management", icon: KeyRound },
-  { id: "competitors", label: "Competitor Research", icon: Swords },
-  { id: "technical", label: "Technical Issues", icon: Wrench },
-  { id: "content", label: "Content Management", icon: FileText },
-  { id: "agents", label: "Agent Management", icon: Bot },
-  { id: "tasks", label: "Task Queue", icon: ListTodo },
-  { id: "approvals", label: "Approval Center", icon: CheckSquare },
-  { id: "changes", label: "Change History", icon: History },
-  { id: "performance", label: "Performance Reports", icon: TrendingUp },
-  { id: "conversions", label: "Conversion Reports", icon: Target },
-  { id: "api_usage", label: "API Usage", icon: Gauge },
+const MODULE_GROUPS: {
+  label: string;
+  modules: { id: SubModule; label: string; icon: LucideIcon }[];
+}[] = [
+  { label: "Theo dõi", modules: [
+    { id: "overview", label: "Tổng quan", icon: Brain },
+    { id: "inventory", label: "Danh sách trang", icon: Globe },
+    { id: "keywords", label: "Bản đồ từ khóa", icon: KeyRound },
+    { id: "competitors", label: "Đối thủ", icon: Swords },
+    { id: "technical", label: "Kỹ thuật SEO", icon: Wrench },
+  ] },
+  { label: "Vận hành", modules: [
+    { id: "content", label: "Nội dung", icon: FileText },
+    { id: "agents", label: "Tác nhân AI", icon: Bot },
+    { id: "tasks", label: "Hàng đợi", icon: ListTodo },
+    { id: "approvals", label: "Chờ duyệt", icon: CheckSquare },
+    { id: "changes", label: "Lịch sử thay đổi", icon: History },
+  ] },
+  { label: "Báo cáo", modules: [
+    { id: "performance", label: "Hiệu suất", icon: TrendingUp },
+    { id: "conversions", label: "Chuyển đổi", icon: Target },
+    { id: "api_usage", label: "Lượt dùng API", icon: Gauge },
+  ] },
 ];
 
 export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCenterProps) {
@@ -68,13 +79,13 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
   const [loading, setLoading] = useState(false);
   const [runningCycle, setRunningCycle] = useState(false);
 
-  // Add Keyword Mapping form
+  // Add Từ khóa form
   const [newKw, setNewKw] = useState("");
   const [newUrl, setNewUrl] = useState("/lap-mang-fpt");
   const [newIntent, setNewIntent] = useState<"local" | "transactional" | "informational">("local");
   const [newPriority, setNewPriority] = useState<"P0" | "P1" | "P2">("P1");
 
-  // Propose Meta Override form (for Approval Center)
+  // Propose Meta Override form (for Chờ duyệt)
   const [metaRoute, setMetaRoute] = useState("/lap-mang-fpt");
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDesc, setMetaDesc] = useState("");
@@ -134,109 +145,93 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
         <Loader2 className="w-4 h-4 animate-spin text-fpt-orange" />
-        <span>Đang tải SEO Intelligence Memory...</span>
+        <span>Đang tải dữ liệu vận hành SEO…</span>
       </div>
     );
   }
 
-  if (!data) return null;
+  if (!data) {
+    return (
+      <div className={styles.empty}>
+        <p>Chưa tải được dữ liệu vận hành SEO.</p>
+        <button type="button" onClick={fetchIntelligence} className="mt-2 min-h-10 rounded-lg border border-slate-300 bg-white px-3 font-semibold text-slate-800 hover:bg-slate-50">Thử lại</button>
+      </div>
+    );
+  }
 
   const pendingTasksCount = (data.tasks || []).filter((t: any) => t.status === "pending").length;
   const pendingApprovalsCount = (data.approvals || []).filter((a: any) => a.status === "pending").length;
 
+  const activeSection = MODULE_GROUPS.flatMap(({ modules }) => modules).find(({ id }) => id === activeModule);
+  const countFor = (id: SubModule) => id === "tasks" ? pendingTasksCount : id === "approvals" ? pendingApprovalsCount : 0;
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-      {/* Top Bar */}
-      <div className="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-orange-50/60 via-white to-slate-50 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
-            <Brain className="w-5 h-5 text-fpt-orange" />
-            <span>GOFPT SEO Intelligence Center</span>
-          </h3>
+    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[12.5rem_minmax(0,1fr)]">
+      <nav aria-label="Mô-đun vận hành SEO" className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm xl:block">
+        {MODULE_GROUPS.map(({ label, modules }) => (
+          <div key={label} className="space-y-1 px-1 py-2">
+            <p className="px-2 pb-1 text-xs font-semibold text-slate-600">{label}</p>
+            {modules.map(({ id, label: name, icon: Icon }) => {
+              const count = countFor(id);
+              return (
+                <button key={id} type="button" aria-pressed={activeModule === id} onClick={() => setActiveModule(id)} className="flex min-h-10 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 aria-pressed:bg-fpt-light aria-pressed:text-fpt-dark">
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  <span className="min-w-0 flex-1">{name}</span>
+                  {count > 0 && <span className="rounded-full bg-slate-100 px-1.5 tabular-nums text-slate-800">{count}</span>}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="space-y-1.5 border-b border-slate-100 bg-slate-50/70 p-3 xl:hidden">
+          <label htmlFor="seo-module" className="block text-xs font-semibold text-slate-700">Mô-đun vận hành SEO</label>
+          <select id="seo-module" value={activeModule} onChange={(event) => setActiveModule(event.target.value as SubModule)} className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900">
+            {MODULE_GROUPS.map(({ label, modules }) => (
+              <optgroup key={label} label={label}>
+                {modules.map(({ id, label: name }) => <option key={id} value={id}>{name}{countFor(id) > 0 ? ` (${countFor(id)})` : ""}</option>)}
+              </optgroup>
+            ))}
+          </select>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            disabled={runningCycle}
-            onClick={() => callAction({ action: "run_orchestrator" })}
-            className="px-3.5 py-2 rounded-xl bg-fpt-orange hover:bg-fpt-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${runningCycle ? "animate-spin" : ""}`} />
-            <span>Chạy Chu Trình Master Agent</span>
-          </button>
-          <button
-            type="button"
-            disabled={runningCycle}
-            onClick={() => callAction({ action: "send_telegram_report" })}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>Gửi Báo Cáo Telegram</span>
-          </button>
-        </div>
-      </div>
-
-      {/* 13 Module Navigation Pills */}
-      <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex flex-wrap gap-1.5">
-        {MODULES.map((m) => {
-          const Icon = m.icon;
-          const active = activeModule === m.id;
-          const badge =
-            m.id === "tasks" && pendingTasksCount > 0
-              ? pendingTasksCount
-              : m.id === "approvals" && pendingApprovalsCount > 0
-              ? pendingApprovalsCount
-              : null;
-
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setActiveModule(m.id)}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
-                active
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{m.label}</span>
-              {badge !== null && (
-                <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[9.5px] font-black">
-                  {badge}
-                </span>
-              )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-5">
+          <h3 className="text-lg font-bold text-slate-950">{activeSection?.label}</h3>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={runningCycle} onClick={() => callAction({ action: "run_orchestrator" })} className="fpt-primary-action flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-bold disabled:opacity-60">
+              <RefreshCw aria-hidden="true" className={`size-4 shrink-0 ${runningCycle ? "animate-spin" : ""}`} />
+              Chạy chu trình SEO
             </button>
-          );
-        })}
-      </div>
-
-      {/* Module Content Area */}
-      <div className="p-4 sm:p-5 text-xs">
+            <button type="button" disabled={runningCycle} onClick={() => callAction({ action: "send_telegram_report" })} className="flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">
+              <Send aria-hidden="true" className="size-4 shrink-0" /> Gửi báo cáo Telegram
+            </button>
+          </div>
+        </div>
+        <div className="min-w-0 p-3 text-xs sm:p-5">
         {activeModule === "overview" && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500 font-semibold">URL Indexable</div>
-                <div className="text-xl font-black text-slate-900 mt-1">{data.inventory.length}</div>
+                <div className="text-[11px] text-slate-500 font-semibold">Trang theo dõi</div>
+                <div className="break-words text-xl font-extrabold tabular-nums text-slate-900 mt-1">{data.inventory.length}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500 font-semibold">Keyword Mapping</div>
-                <div className="text-xl font-black text-fpt-orange mt-1">{data.keywords.length}</div>
+                <div className="text-[11px] text-slate-500 font-semibold">Từ khóa</div>
+                <div className="break-words text-xl font-extrabold tabular-nums text-fpt-orange mt-1">{data.keywords.length}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500 font-semibold">Lead Organic / Tổng</div>
-                <div className="text-xl font-black text-emerald-700 mt-1">
+                <div className="text-[11px] text-slate-500 font-semibold">Lead tự nhiên / Tổng</div>
+                <div className="break-words text-xl font-extrabold tabular-nums text-emerald-700 mt-1">
                   {data.conversions.organicLeads} / {data.conversions.totalLeads}
                 </div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500 font-semibold">Nhiệm vụ chờ xử lý</div>
-                <div className="text-xl font-black text-red-600 mt-1">{pendingTasksCount}</div>
+                <div className="text-[11px] text-slate-500 font-semibold">Việc đang chờ</div>
+                <div className="break-words text-xl font-extrabold tabular-nums text-red-600 mt-1">{pendingTasksCount}</div>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-orange-50/60 border border-orange-200 space-y-2">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="font-bold text-slate-900">Trạng thái kết nối</div>
               <div className="flex flex-wrap gap-2">
                 <span className={`px-2.5 py-1 rounded-full font-bold text-[11px] ${data.connections.gscConnected ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
@@ -256,7 +251,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 </span>
               </div>
               {data.ga4Cache ? (
-                <div className="pt-2 border-t border-orange-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-emerald-800">
+                <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-emerald-800">
                   <span>
                     GA4 (28 ngày): {data.ga4Cache.organicSessions} phiên Organic / {data.ga4Cache.sessions} tổng phiên • {data.ga4Cache.conversions} chuyển đổi
                   </span>
@@ -271,7 +266,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 </div>
               ) : (
                 data.connections.ga4Configured && (
-                  <div className="pt-2 border-t border-orange-200/70 flex justify-end">
+                  <div className="pt-2 border-t border-slate-200 flex justify-end">
                     <button
                       type="button"
                       disabled={runningCycle}
@@ -366,27 +361,28 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
 
         {activeModule === "inventory" && (
           <div role="region" aria-label="Trang đang theo dõi" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left border-collapse">
-                <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                  <th className="py-2 pr-3">Route</th>
-                  <th className="py-2 px-3">Loại</th>
-                  <th className="py-2 px-3">Canonical</th>
-                  <th className="py-2 px-3">Điểm Audit</th>
-                  <th className="py-2 pl-3">Tiêu đề</th>
+            <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left border-collapse`}>
+                <thead role="rowgroup">
+                <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th role="columnheader" className="py-2 pr-3">Route</th>
+                  <th role="columnheader" className="py-2 px-3">Loại</th>
+                  <th role="columnheader" className="py-2 px-3">Canonical</th>
+                  <th role="columnheader" className="py-2 px-3">Điểm Audit</th>
+                  <th role="columnheader" className="py-2 pl-3">Tiêu đề</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody role="rowgroup" className="divide-y divide-slate-100">
+                {data.inventory.length === 0 && <tr role="row"><td role="cell" colSpan={5} className="p-3 text-slate-600">Chưa có trang trong danh sách theo dõi.</td></tr>}
                 {data.inventory.map((item: any) => (
-                  <tr key={item.route}>
-                    <td className="py-2 pr-3 font-mono font-bold text-slate-800">{item.route}</td>
-                    <td className="py-2 px-3 uppercase text-[10px] font-bold text-slate-500">{item.type}</td>
-                    <td className="py-2 px-3">
+                  <tr role="row" key={item.route}>
+                    <td data-label="Đường dẫn" role="cell" className="py-2 pr-3 font-mono font-bold text-slate-800">{item.route}</td>
+                    <td data-label="Loại" role="cell" className="py-2 px-3 uppercase text-[10px] font-bold text-slate-500">{item.type}</td>
+                    <td data-label="Canonical" role="cell" className="py-2 px-3">
                       <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">
                         {item.hasCanonical ? "Có" : "Thiếu"}
                       </span>
                     </td>
-                    <td className="py-2 px-3">
+                    <td data-label="Điểm kiểm tra" role="cell" className="py-2 px-3">
                       {item.score != null ? (
                         <span className={`px-2 py-0.5 rounded font-bold text-[10px] ${item.score >= 85 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
                           {item.score}/100
@@ -395,7 +391,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                         <span className="text-[10px] text-slate-400">Chưa audit</span>
                       )}
                     </td>
-                    <td className="py-2 pl-3 text-slate-700">{item.title}</td>
+                    <td data-label="Tiêu đề" role="cell" className="py-2 pl-3 text-slate-700">{item.title}</td>
                   </tr>
                 ))}
               </tbody>
@@ -411,14 +407,14 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 value={newKw}
                 onChange={(e) => setNewKw(e.target.value)}
                 placeholder="Từ khóa (VD: lắp mạng fpt ninh kiều)"
-                className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                className="w-full min-w-0 flex-1 basis-48 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
               />
               <input
                 type="text"
                 value={newUrl}
                 onChange={(e) => setNewUrl(e.target.value)}
                 placeholder="/url-dich"
-                className="w-44 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
+                className="w-full min-w-0 sm:w-44 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
               />
               <select
                 value={newIntent}
@@ -458,35 +454,36 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 type="button"
                 disabled={runningCycle}
                 onClick={() => callAction({ action: "ai_research_keywords" })}
-                className="px-3 py-1.5 rounded-lg bg-fpt-orange hover:bg-fpt-hover text-white font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg fpt-primary-action font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 <Brain className="w-3.5 h-3.5" /> {runningCycle ? "Đang tìm..." : "AI Tìm Từ Khóa Mới"}
               </button>
             </div>
 
             <div role="region" aria-label="Danh sách từ khóa" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-              <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                    <th className="py-2 pr-3">Từ khóa</th>
-                    <th className="py-2 px-3">URL Đích (1:1)</th>
-                    <th className="py-2 px-3">Intent</th>
-                    <th className="py-2 px-3">Ưu tiên</th>
-                    <th className="py-2 pl-3 text-right">Xóa</th>
+              <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left`}>
+                <thead role="rowgroup">
+                  <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                    <th role="columnheader" className="py-2 pr-3">Từ khóa</th>
+                    <th role="columnheader" className="py-2 px-3">URL Đích (1:1)</th>
+                    <th role="columnheader" className="py-2 px-3">Intent</th>
+                    <th role="columnheader" className="py-2 px-3">Ưu tiên</th>
+                    <th role="columnheader" className="py-2 pl-3 text-right">Xóa</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {data.keywords.map((k: any) => (
-                    <tr key={k.id}>
-                      <td className="py-2 pr-3 font-bold text-slate-900">{k.keyword}</td>
-                      <td className="py-2 px-3 font-mono text-blue-700">{k.targetUrl}</td>
-                      <td className="py-2 px-3 uppercase text-[10px] font-bold">{k.intent}</td>
-                      <td className="py-2 px-3">
+                <tbody role="rowgroup" className="divide-y divide-slate-100">
+                  {data.keywords.length === 0 && <tr role="row"><td role="cell" colSpan={5} className="p-3 text-slate-600">Chưa có từ khóa trong bản đồ.</td></tr>}
+                {data.keywords.map((k: any) => (
+                    <tr role="row" key={k.id}>
+                      <td data-label="Từ khóa" role="cell" className="py-2 pr-3 font-bold text-slate-900">{k.keyword}</td>
+                      <td data-label="URL đích" role="cell" className="py-2 px-3 font-mono text-blue-700">{k.targetUrl}</td>
+                      <td data-label="Ý định" role="cell" className="py-2 px-3 uppercase text-[10px] font-bold">{k.intent}</td>
+                      <td data-label="Ưu tiên" role="cell" className="py-2 px-3">
                         <span className="px-2 py-0.5 rounded bg-orange-50 text-fpt-orange font-black text-[10px]">
                           {k.priority}
                         </span>
                       </td>
-                      <td className="py-2 pl-3 text-right">
+                      <td data-label="Thao tác" role="cell" className="py-2 pl-3 text-right">
                         <button
                           type="button"
                           onClick={() => callAction({ action: "delete_keyword_map", id: k.id })}
@@ -507,7 +504,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
           <div>
             {data.competitors.length === 0 ? (
               <p className="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-slate-600">
-                Chưa có dữ liệu đối thủ. Hãy kết nối Serper.dev API bên dưới và bấm &ldquo;Kiểm tra thứ hạng&rdquo; để soi Top 3 đối thủ thực tế tại Cần Thơ.
+                Chưa có dữ liệu đối thủ. Kết nối Serper.dev trong mục Kết nối API để bắt đầu.
               </p>
             ) : (
               <div className="space-y-3">
@@ -569,7 +566,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                   <button
                     onClick={() => callAction({ action: "check_pagespeed", url: "https://gofpt.vn", strategy: "mobile" })}
                     disabled={runningCycle}
-                    className="px-3 py-1.5 rounded-lg bg-fpt-orange text-white font-bold text-[11px] hover:bg-orange-600 disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-lg fpt-primary-action font-bold text-[11px] hover:bg-orange-600 disabled:opacity-50"
                   >
                     {runningCycle ? "Đang đo..." : "Đo Mobile"}
                   </button>
@@ -585,13 +582,13 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
                   <div className="text-[11px] text-slate-500 font-semibold">Mobile Performance Score</div>
-                  <div className="text-xl font-black text-slate-900 mt-0.5">
+                  <div className="break-words text-xl font-extrabold tabular-nums text-slate-900 mt-0.5">
                     {data.baseline?.mobilePageSpeedScore != null ? `${data.baseline.mobilePageSpeedScore} / 100` : "Chưa đo"}
                   </div>
                 </div>
                 <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
                   <div className="text-[11px] text-slate-500 font-semibold">Desktop Performance Score</div>
-                  <div className="text-xl font-black text-slate-900 mt-0.5">
+                  <div className="break-words text-xl font-extrabold tabular-nums text-slate-900 mt-0.5">
                     {data.baseline?.desktopPageSpeedScore != null ? `${data.baseline.desktopPageSpeedScore} / 100` : "Chưa đo"}
                   </div>
                 </div>
@@ -651,7 +648,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                       setRunningCycle(false);
                     }
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-fpt-orange text-white font-bold text-xs hover:bg-fpt-hover disabled:opacity-50 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg fpt-primary-action font-bold text-xs hover:bg-fpt-hover disabled:opacity-50 cursor-pointer"
                 >
                   Tạo Ảnh AI Thử Nghiệm
                 </button>
@@ -790,7 +787,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 }
                 className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer"
               >
-                Gửi vào Approval Center
+                Gửi vào Chờ duyệt
               </button>
             </div>
 
@@ -848,7 +845,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         {activeModule === "changes" && (
           <div className="space-y-2.5">
             {data.changes.length === 0 ? (
-              <p className="text-slate-500">Chưa có thay đổi nào được áp dụng qua Approval Center.</p>
+              <p className="text-slate-500">Chưa có thay đổi nào được áp dụng qua Chờ duyệt.</p>
             ) : (
               data.changes.map((c: any) => (
                 <div key={c.id} className="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
@@ -875,24 +872,25 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
 
         {activeModule === "performance" && (
           <div role="region" aria-label="Nhật ký SEO" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                  <th className="py-2 pr-3">Ngày</th>
-                  <th className="py-2 px-3">GSC Clicks</th>
-                  <th className="py-2 px-3">Impressions</th>
-                  <th className="py-2 px-3">Organic Sessions</th>
-                  <th className="py-2 pl-3">Organic Leads</th>
+            <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left`}>
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th role="columnheader" className="py-2 pr-3">Ngày</th>
+                  <th role="columnheader" className="py-2 px-3">GSC Clicks</th>
+                  <th role="columnheader" className="py-2 px-3">Impressions</th>
+                  <th role="columnheader" className="py-2 px-3">Organic Sessions</th>
+                  <th role="columnheader" className="py-2 pl-3">Organic Leads</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody role="rowgroup" className="divide-y divide-slate-100">
+                {data.performance.length === 0 && <tr role="row"><td role="cell" colSpan={5} className="p-3 text-slate-600">Chưa có dữ liệu hiệu suất.</td></tr>}
                 {data.performance.map((p: any) => (
-                  <tr key={p.date}>
-                    <td className="py-2 pr-3 font-mono font-bold">{p.date}</td>
-                    <td className="py-2 px-3">{p.clicks}</td>
-                    <td className="py-2 px-3">{p.impressions}</td>
-                    <td className="py-2 px-3 font-bold text-blue-700">{p.organicSessions}</td>
-                    <td className="py-2 pl-3 font-bold text-emerald-700">{p.organicLeads}</td>
+                  <tr role="row" key={p.date}>
+                    <td data-label="Ngày" role="cell" className="py-2 pr-3 font-mono font-bold">{p.date}</td>
+                    <td data-label="Lượt nhấp GSC" role="cell" className="py-2 px-3">{p.clicks}</td>
+                    <td data-label="Hiển thị" role="cell" className="py-2 px-3">{p.impressions}</td>
+                    <td data-label="Phiên tự nhiên" role="cell" className="py-2 px-3 font-bold text-blue-700">{p.organicSessions}</td>
+                    <td data-label="Lead tự nhiên" role="cell" className="py-2 pl-3 font-bold text-emerald-700">{p.organicLeads}</td>
                   </tr>
                 ))}
               </tbody>
@@ -955,6 +953,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

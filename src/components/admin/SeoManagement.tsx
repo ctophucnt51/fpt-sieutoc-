@@ -5,6 +5,7 @@ import { getAdminHeaders } from "@/lib/clientAdminAuth";
 import type { WatchlistKeyword, GscCacheData } from "@/lib/seoStorage";
 import type { PageAuditResult } from "@/lib/seoAuditor";
 import SeoIntelligenceCenter from "@/components/admin/SeoIntelligenceCenter";
+import styles from "./SeoWorkspace.module.css";
 import {
   Search,
   TrendingUp,
@@ -24,6 +25,9 @@ import {
   FileSearch,
   Zap,
   Trophy,
+  LayoutDashboard,
+  MousePointer2,
+  Eye,
 } from "lucide-react";
 
 interface PublicSeoConfig {
@@ -51,8 +55,15 @@ interface SeoManagementProps {
   onShowToast: (msg: string, type?: "success" | "error") => void;
 }
 
+const sections = [
+  { id: "workspace", title: "Vận hành SEO", icon: LayoutDashboard },
+  { id: "ranks", title: "Thứ hạng", icon: TrendingUp },
+  { id: "audit", title: "Kiểm tra trang", icon: FileSearch },
+  { id: "settings", title: "Kết nối API", icon: Settings },
+] as const;
+
 export default function SeoManagement({ onShowToast }: SeoManagementProps) {
-  const [subTab, setSubTab] = useState<"ranks" | "audit" | "settings">("ranks");
+  const [subTab, setSubTab] = useState<(typeof sections)[number]["id"]>("workspace");
   const [seoData, setSeoData] = useState<PublicSeoConfig | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -81,6 +92,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
   const [auditResults, setAuditResults] = useState<PageAuditResult[]>([]);
   const [avgAuditScore, setAvgAuditScore] = useState<number | null>(null);
   const [isAuditing, setIsAuditing] = useState(false);
+  const [auditFilter, setAuditFilter] = useState<"all" | "issues" | "ads">("all");
 
   const onShowToastRef = useRef(onShowToast);
   onShowToastRef.current = onShowToast;
@@ -389,78 +401,50 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
     q.query.toLowerCase().includes(querySearch.toLowerCase().trim())
   );
 
+  const visibleAuditResults = auditResults.filter((item) => {
+    if (auditFilter === "ads") return !item.googleAdsSafe;
+    if (auditFilter === "issues") return item.issues.length > 0;
+    return true;
+  });
+
   return (
-    <div className="space-y-6">
-      <SeoIntelligenceCenter showToast={onShowToast} />
-
-      {/* Top Header & Subtabs */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg sm:text-xl font-black text-slate-900">
-              Trung Tâm SEO &amp; Thứ Hạng Google
-            </h2>
-            {serperSettings?.connected ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-bold">
-                <Zap className="w-3 h-3" />
-                Serper Live Ready
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold">
-                Chưa cài Serper
-              </span>
-            )}
-            {gscSettings?.connected ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
-                <CheckCircle2 className="w-3 h-3" />
-                GSC Connected
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold">
-                <AlertCircle className="w-3 h-3" />
-                Chưa cài GSC
-              </span>
-            )}
+    <section aria-label="Trung tâm SEO" className={`min-w-0 space-y-4 sm:space-y-5 ${styles.workspace}`}>
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-4 px-4 py-5 sm:px-6 sm:py-6">
+          <div className="min-w-0">
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Trung tâm SEO</h2>
+            <p className="mt-1 text-sm text-slate-600">Theo dõi thứ hạng, kiểm tra trang và xử lý công việc SEO của gofpt.vn.</p>
           </div>
+          <ul aria-label="Trạng thái nguồn dữ liệu" className="flex flex-wrap gap-2 text-xs font-semibold">
+            {[
+              { label: "Search Console", connected: gscSettings?.connected },
+              { label: "Serper", connected: serperSettings?.connected },
+            ].map(({ label, connected }) => (
+              <li key={label} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 ${connected ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
+                <span aria-hidden="true" className={`size-2 rounded-full ${connected ? "bg-emerald-600" : "bg-slate-400"}`} />
+                {label}: {connected ? "Đã kết nối" : "Chưa kết nối"}
+              </li>
+            ))}
+          </ul>
         </div>
+        <nav aria-label="Khu vực SEO" className="grid grid-cols-2 gap-1.5 border-t border-slate-100 bg-slate-50/70 p-2 sm:grid-cols-4 sm:p-3">
+          {sections.map(({ id, title, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={subTab === id}
+              onClick={() => setSubTab(id)}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-white aria-pressed:bg-fpt-light aria-pressed:text-fpt-dark sm:text-sm"
+            >
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <span>{title}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
 
-        <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-1">
-          <button
-            onClick={() => setSubTab("ranks")}
-            className={`min-h-10 shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-              subTab === "ranks"
-                ? "bg-[#F37021] text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>Từ khóa</span>
-          </button>
-
-          <button
-            onClick={() => setSubTab("audit")}
-            className={`min-h-10 shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-              subTab === "audit"
-                ? "bg-[#F37021] text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            <FileSearch className="w-3.5 h-3.5" />
-            <span>Kiểm tra</span>
-          </button>
-
-          <button
-            onClick={() => setSubTab("settings")}
-            className={`min-h-10 shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-              subTab === "settings"
-                ? "bg-[#F37021] text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            <Settings className="w-3.5 h-3.5" />
-            <span>Kết nối API</span>
-          </button>
-        </div>
+      <div hidden={subTab !== "workspace"}>
+        <SeoIntelligenceCenter showToast={onShowToast} />
       </div>
 
       {/* SUBTAB 1: KEYWORD RANK TRACKER & SERP COMPETITORS */}
@@ -487,7 +471,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                 </button>
               ))}
               {serperSettings?.lastCheckedAt && (
-                <span className="text-[11px] text-slate-400 ml-1">
+                <span className="text-[11px] text-slate-600">
                   • Check SERP lúc {new Date(serperSettings.lastCheckedAt).toLocaleTimeString("vi-VN")}
                 </span>
               )}
@@ -501,14 +485,14 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               >
                 <Zap className={`w-3.5 h-3.5 text-amber-400 ${isCheckingAllSerp ? "animate-spin" : ""}`} />
                 <span>
-                  {isCheckingAllSerp ? "Đang quét Google..." : "Check Top Đối Thủ (Realtime)"}
+                  {isCheckingAllSerp ? "Đang quét Google..." : "Kiểm tra đối thủ"}
                 </span>
               </button>
 
               <button
                 onClick={() => handleSyncGsc(dateRange)}
                 disabled={isSyncing}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#F37021] to-[#FF7A00] hover:from-[#E05D10] hover:to-[#F37021] text-white text-xs font-extrabold flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-60"
+                className="px-4 py-2 rounded-xl fpt-primary-action text-xs font-extrabold flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
                 <span>{isSyncing ? "Đang đồng bộ..." : "Đồng bộ GSC"}</span>
@@ -516,40 +500,20 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
             </div>
           </div>
 
-          {/* 4 KPI Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-              <span className="text-xs font-semibold text-slate-500">Tổng Lượt Click (GSC)</span>
-              <div className="text-2xl font-black text-slate-900 mt-1">
-                {gscCache ? gscCache.totals.clicks.toLocaleString("vi-VN") : "—"}
+          <dl className="grid grid-cols-2 gap-2.5 xl:grid-cols-4 sm:gap-3">
+            {[
+              { label: "Lượt nhấp", value: gscCache?.totals.clicks.toLocaleString("vi-VN"), icon: MousePointer2 },
+              { label: "Lượt hiển thị", value: gscCache?.totals.impressions.toLocaleString("vi-VN"), icon: Eye },
+              { label: "Tỷ lệ nhấp", value: gscCache ? `${gscCache.totals.ctr}%` : null, icon: TrendingUp },
+              { label: "Vị trí trung bình", value: gscCache && gscCache.totals.position > 0 ? `#${gscCache.totals.position}` : null, icon: Trophy },
+            ].map(({ label, value, icon: Icon }) => (
+              <div key={label} className={styles.metric}>
+                <Icon aria-hidden="true" className="mb-2 size-4 text-fpt-dark" />
+                <dt className="text-xs font-medium text-slate-600">{label}</dt>
+                <dd className="mt-1 break-words text-xl font-extrabold tabular-nums text-slate-950 sm:text-2xl">{value ?? "—"}</dd>
               </div>
-              <span className="text-[11px] text-emerald-600 font-semibold">Từ tìm kiếm Google</span>
-            </div>
-
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-              <span className="text-xs font-semibold text-slate-500">Tổng Lượt Hiển Thị</span>
-              <div className="text-2xl font-black text-slate-900 mt-1">
-                {gscCache ? gscCache.totals.impressions.toLocaleString("vi-VN") : "—"}
-              </div>
-              <span className="text-[11px] text-slate-500 font-medium">Impressions</span>
-            </div>
-
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-              <span className="text-xs font-semibold text-slate-500">Tỷ Lệ Nhấp (CTR)</span>
-              <div className="text-2xl font-black text-[#F37021] mt-1">
-                {gscCache ? `${gscCache.totals.ctr}%` : "—"}
-              </div>
-              <span className="text-[11px] text-slate-500 font-medium">Trung bình toàn trang</span>
-            </div>
-
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
-              <span className="text-xs font-semibold text-slate-500">Vị Trí Trung Bình Web</span>
-              <div className="text-2xl font-black text-blue-600 mt-1">
-                {gscCache && gscCache.totals.position > 0 ? `#${gscCache.totals.position}` : "—"}
-              </div>
-              <span className="text-[11px] text-slate-500 font-medium">Thứ hạng Google TB</span>
-            </div>
-          </div>
+            ))}
+          </dl>
 
           {/* Watchlist Target Keywords + Top 1-3 Competitors */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
@@ -557,10 +521,10 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               <div>
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-[#F37021]" />
-                  <span>Bảng Theo Dõi Thứ Hạng &amp; Top 1–3 Đối Thủ ({watchlist.length})</span>
+                  <span>Từ khóa và top 3 đối thủ ({watchlist.length})</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Kiểm tra tức thì website của bạn đang đứng Top mấy và ai đang chiếm Top 1–3 trên Google khu vực{" "}
+                  Thứ hạng và đối thủ trong khu vực{" "}
                   <strong>{serperSettings?.location || "Can Tho, Vietnam"}</strong>.
                 </p>
               </div>
@@ -590,18 +554,18 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               </form>
             </div>
 
-            <div role="region" aria-label="Kết quả audit SEO" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-              <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-100">
-                  <tr>
-                    <th className="py-3 px-4">Từ khóa mục tiêu</th>
-                    <th className="py-3 px-4">Top Live (SERP)</th>
-                    <th className="py-3 px-4">Top 1–3 Đối Thủ Đang Đứng Đầu</th>
-                    <th className="py-3 px-4">Top GSC (TB)</th>
-                    <th className="py-3 px-4 text-right">Thao tác</th>
+            <div role="region" aria-label="Thứ hạng và đối thủ" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+              <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs`}>
+                <thead role="rowgroup" className="bg-slate-50 text-slate-600 font-bold border-b border-slate-100">
+                  <tr role="row">
+                    <th role="columnheader" className="py-3 px-4">Từ khóa mục tiêu</th>
+                    <th role="columnheader" className="py-3 px-4">Top Live (SERP)</th>
+                    <th role="columnheader" className="py-3 px-4">Top 1–3 Đối Thủ Đang Đứng Đầu</th>
+                    <th role="columnheader" className="py-3 px-4">Top GSC (TB)</th>
+                    <th role="columnheader" className="py-3 px-4 text-right">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody role="rowgroup" className="divide-y divide-slate-100">
                   {watchlist.map((kw) => {
                     const serpDiff =
                       kw.serpPosition !== null &&
@@ -612,8 +576,8 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                         : null;
 
                     return (
-                      <tr key={kw.id} className="hover:bg-slate-50/60 align-top">
-                        <td className="py-3 px-4">
+                      <tr role="row" key={kw.id} className="hover:bg-slate-50/60 align-top">
+                        <td data-label="Từ khóa" role="cell" className="py-3 px-4">
                           <div className="font-bold text-slate-900 text-xs sm:text-[13px]">
                             {kw.keyword}
                           </div>
@@ -633,7 +597,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                           )}
                         </td>
 
-                        <td className="py-3 px-4">
+                        <td data-label="Vị trí SERP" role="cell" className="py-3 px-4">
                           <div className="flex items-center gap-1.5">
                             {renderPositionBadge(
                               kw.serpPosition,
@@ -665,7 +629,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                           )}
                         </td>
 
-                        <td className="py-3 px-4 min-w-[260px]">
+                        <td data-label="Top 3 đối thủ" role="cell" className="py-3 px-4 min-w-[260px]">
                           {kw.topCompetitors && kw.topCompetitors.length > 0 ? (
                             <div className="space-y-1">
                               {kw.topCompetitors.map((comp) => (
@@ -704,14 +668,14 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                           )}
                         </td>
 
-                        <td className="py-3 px-4">
+                        <td data-label="Vị trí GSC" role="cell" className="py-3 px-4">
                           <div>{renderPositionBadge(kw.lastPosition)}</div>
                           <div className="text-[11px] text-slate-500 mt-1 whitespace-nowrap">
                             {kw.clicks} click • {kw.impressions.toLocaleString("vi-VN")} hiển thị
                           </div>
                         </td>
 
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <td data-label="Thao tác" role="cell" className="py-3 px-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             <button
                               onClick={() => handleCheckSingleSerp(kw.id)}
@@ -740,9 +704,9 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
 
           {/* All Top Queries from GSC + Top Pages */}
           {gscCache && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="grid min-w-0 grid-cols-1 gap-4 2xl:grid-cols-12">
               {/* Top Queries */}
-              <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div className="2xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
                 <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5">
                     <BarChart3 className="w-4 h-4 text-[#F37021]" />
@@ -760,22 +724,22 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                   </div>
                 </div>
                 <div role="region" aria-label="Truy vấn tìm kiếm" tabIndex={0} className="overflow-x-auto max-h-[380px] overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-                  <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-600 font-bold sticky top-0">
-                      <tr>
-                        <th className="py-2.5 px-4">Từ khóa tìm kiếm</th>
-                        <th className="py-2.5 px-3">Top #</th>
-                        <th className="py-2.5 px-3">Clicks</th>
-                        <th className="py-2.5 px-3">Hiển thị</th>
+                  <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs`}>
+                    <thead role="rowgroup" className="bg-slate-50 text-slate-600 font-bold sticky top-0">
+                      <tr role="row">
+                        <th role="columnheader" className="py-2.5 px-4">Từ khóa tìm kiếm</th>
+                        <th role="columnheader" className="py-2.5 px-3">Top #</th>
+                        <th role="columnheader" className="py-2.5 px-3">Clicks</th>
+                        <th role="columnheader" className="py-2.5 px-3">Hiển thị</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody role="rowgroup" className="divide-y divide-slate-100">
                       {filteredQueries.slice(0, 50).map((q, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-4 font-medium text-slate-800">{q.query}</td>
-                          <td className="py-2.5 px-3">{renderPositionBadge(q.position)}</td>
-                          <td className="py-2.5 px-3 font-bold text-slate-900">{q.clicks}</td>
-                          <td className="py-2.5 px-3 text-slate-600">
+                        <tr role="row" key={idx} className="hover:bg-slate-50">
+                          <td data-label="Truy vấn" role="cell" className="py-2.5 px-4 font-medium text-slate-800">{q.query}</td>
+                          <td data-label="Vị trí" role="cell" className="py-2.5 px-3">{renderPositionBadge(q.position)}</td>
+                          <td data-label="Lượt nhấp" role="cell" className="py-2.5 px-3 font-bold text-slate-900">{q.clicks}</td>
+                          <td data-label="Hiển thị" role="cell" className="py-2.5 px-3 text-slate-600">
                             {q.impressions.toLocaleString("vi-VN")}
                           </td>
                         </tr>
@@ -786,7 +750,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               </div>
 
               {/* Top Pages */}
-              <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+              <div className="2xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
                 <div className="p-4 border-b border-slate-100">
                   <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5">
                     <Globe className="w-4 h-4 text-blue-600" />
@@ -794,22 +758,22 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                   </h3>
                 </div>
                 <div role="region" aria-label="Trang từ Search Console" tabIndex={0} className="overflow-x-auto max-h-[380px] overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-                  <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-600 font-bold sticky top-0">
-                      <tr>
-                        <th className="py-2.5 px-4">Đường dẫn (URL)</th>
-                        <th className="py-2.5 px-3">Top #</th>
-                        <th className="py-2.5 px-3">Clicks</th>
+                  <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs`}>
+                    <thead role="rowgroup" className="bg-slate-50 text-slate-600 font-bold sticky top-0">
+                      <tr role="row">
+                        <th role="columnheader" className="py-2.5 px-4">Đường dẫn (URL)</th>
+                        <th role="columnheader" className="py-2.5 px-3">Top #</th>
+                        <th role="columnheader" className="py-2.5 px-3">Clicks</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody role="rowgroup" className="divide-y divide-slate-100">
                       {gscCache.topPages.slice(0, 25).map((p, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50">
-                          <td className="py-2.5 px-4 font-mono text-[11px] text-blue-700 truncate max-w-[220px]">
+                        <tr role="row" key={idx} className="hover:bg-slate-50">
+                          <td data-label="Đường dẫn" role="cell" className="py-2.5 px-4 font-mono text-[11px] text-blue-700 truncate max-w-[220px]">
                             {p.page.replace(/^https?:\/\/[^/]+/, "") || "/"}
                           </td>
-                          <td className="py-2.5 px-3">{renderPositionBadge(p.position)}</td>
-                          <td className="py-2.5 px-3 font-bold text-slate-900">{p.clicks}</td>
+                          <td data-label="Vị trí" role="cell" className="py-2.5 px-3">{renderPositionBadge(p.position)}</td>
+                          <td data-label="Lượt nhấp" role="cell" className="py-2.5 px-3 font-bold text-slate-900">{p.clicks}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -830,11 +794,11 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                 Kiểm Tra Sức Khỏe SEO On-Page &amp; Google Ads
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Quét trực tiếp tất cả trang con: Title, Meta Description, H1, Alt ảnh, OpenGraph và cụm từ nhạy cảm Google Ads.
+                Quét các trang trong danh sách kiểm tra để rà tiêu đề, mô tả, H1, ảnh, Open Graph và nội dung Google Ads.
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               {avgAuditScore !== null && (
                 <div className="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-black">
                   Điểm TB: {avgAuditScore}/100
@@ -846,14 +810,26 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                 className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <FileSearch className={`w-4 h-4 ${isAuditing ? "animate-pulse" : ""}`} />
-                <span>{isAuditing ? "Đang quét 13 trang..." : "Quét Toàn Bộ Website"}</span>
+                <span>{isAuditing ? "Đang quét…" : "Chạy kiểm tra"}</span>
               </button>
             </div>
           </div>
 
-          {auditResults.length > 0 && (
-            <div className="grid grid-cols-1 gap-3">
-              {auditResults.map((item) => (
+          {auditResults.length === 0 ? (
+            <p className={styles.empty}>Chưa có kết quả. Chọn Chạy kiểm tra để xem tình trạng các trang.</p>
+          ) : (
+            <div className="grid min-w-0 grid-cols-1 gap-3">
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
+                <label htmlFor="seo-audit-filter" className="text-sm font-semibold text-slate-700">Hiển thị</label>
+                <select id="seo-audit-filter" value={auditFilter} onChange={(event) => setAuditFilter(event.target.value as typeof auditFilter)} className="min-h-10 max-w-full rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-900">
+                  <option value="all">Tất cả</option>
+                  <option value="issues">Có vấn đề</option>
+                  <option value="ads">Cảnh báo Google Ads</option>
+                </select>
+                <span role="status" className="text-xs text-slate-600">{visibleAuditResults.length}/{auditResults.length} trang</span>
+              </div>
+              {visibleAuditResults.length === 0 && <p className={styles.empty}>Không có trang khớp bộ lọc.</p>}
+              {visibleAuditResults.map((item) => (
                 <div
                   key={item.route}
                   className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs"
@@ -872,11 +848,11 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                         {item.score}/100đ
                       </span>
                       <span className="font-bold text-sm text-slate-900">{item.name}</span>
-                      <span className="font-mono text-xs text-blue-600">{item.route}</span>
+                      <span className="break-all font-mono text-xs text-blue-700">{item.route}</span>
                       {item.googleAdsSafe ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
                           <ShieldCheck className="w-3 h-3" />
-                          Chuẩn Google Ads
+                          Qua bộ lọc Google Ads
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-bold border border-red-200">
@@ -885,10 +861,10 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                       )}
                     </div>
 
-                    <p className="text-xs text-slate-700 truncate">
+                    <p className="text-xs text-slate-700 break-words">
                       <strong>Title ({item.titleLength}):</strong> {item.title || "—"}
                     </p>
-                    <p className="text-xs text-slate-500 truncate">
+                    <p className="text-xs text-slate-600 break-words">
                       <strong>Desc ({item.descriptionLength}):</strong> {item.description || "—"}
                     </p>
 
@@ -926,15 +902,15 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
       {subTab === "settings" && (
         <div className="space-y-6">
           {/* 1. SERPER.DEV REAL-TIME SERP API CARD */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="grid min-w-0 grid-cols-1 gap-4 2xl:grid-cols-12">
             <form
               onSubmit={handleSaveSerperSettings}
-              className="lg:col-span-7 bg-white rounded-2xl border border-blue-200/80 p-5 space-y-4 shadow-2xs"
+              className="2xl:col-span-7 bg-white rounded-2xl border border-blue-200/80 p-5 space-y-4 shadow-2xs"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                   <Zap className="w-4 h-4 text-blue-600" />
-                  <span>1. Serper.dev API (Check Top 1–3 Đối Thủ Realtime)</span>
+                  <span>Serper.dev</span>
                 </h3>
                 {serperSettings?.connected && (
                   <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">
@@ -1016,9 +992,9 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               </div>
             </form>
 
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
+            <div className="2xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
               <h3 className="text-sm font-black text-slate-900">
-                Lấy 2.500 lượt Check miễn phí tại Serper.dev (1 phút)
+                Thiết lập Serper.dev
               </h3>
               <ol className="space-y-2 text-xs text-slate-600 list-decimal list-inside leading-relaxed">
                 <li>
@@ -1034,9 +1010,6 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                   và đăng nhập nhanh bằng tài khoản Google.
                 </li>
                 <li>
-                  Hệ thống tặng ngay <strong>2.500 credits miễn phí</strong> (không cần thẻ tín dụng).
-                </li>
-                <li>
                   Vào mục <strong>API Key</strong>, copy mã key dán vào ô bên trái và bấm{" "}
                   <strong>Lưu Serper API</strong>.
                 </li>
@@ -1045,13 +1018,13 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
           </div>
 
           {/* 2. GOOGLE SEARCH CONSOLE API CARD */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="grid min-w-0 grid-cols-1 gap-4 2xl:grid-cols-12">
             <form
               onSubmit={handleSaveGscSettings}
-              className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs"
+              className="2xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-2xs"
             >
               <h3 className="text-base font-black text-slate-900">
-                2. Google Search Console API (Dữ liệu Click &amp; Hiển thị)
+                Google Search Console
               </h3>
 
               {gscSettings?.lastError && (
@@ -1107,7 +1080,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                 <button
                   type="submit"
                   disabled={isSavingGsc}
-                  className="px-5 py-2.5 rounded-xl bg-[#F37021] hover:bg-[#E05D10] text-white text-xs font-extrabold cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2.5 rounded-xl fpt-primary-action text-xs font-extrabold cursor-pointer disabled:opacity-60"
                 >
                   {isSavingGsc ? "Đang lưu..." : "Lưu Cấu Hình GSC"}
                 </button>
@@ -1123,7 +1096,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
               </div>
             </form>
 
-            <div className="lg:col-span-5 space-y-4">
+            <div className="2xl:col-span-5 space-y-4">
               <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
                 <h3 className="text-sm font-black text-slate-900">
                   Sitemap &amp; Robots.txt
@@ -1153,6 +1126,6 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
