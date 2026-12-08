@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
-import { SiteConfigType } from "@/lib/configStorage";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import type { AdsLeadDays } from "@/lib/trafficLeadSummary";
+import TrafficOverview from "./TrafficOverview";
+import styles from "./SeoWorkspace.module.css";
 import { getAdminHeaders } from "@/lib/clientAdminAuth";
 import type {
   DailyTrafficBucket,
@@ -12,18 +14,11 @@ import type {
 import type { IpIntelResult } from "@/lib/ipIntel";
 import {
   BarChart3,
-  Users,
-  Eye,
   Smartphone,
   Monitor,
   RefreshCw,
   Trash2,
-  Globe,
-  Save,
   Loader2,
-  CheckCircle2,
-  ExternalLink,
-  Activity,
   MapPin,
   ShieldAlert,
   Copy,
@@ -31,23 +26,22 @@ import {
   ShieldCheck,
   Search,
   Wifi,
+  List,
 } from "lucide-react";
 
 interface TrafficManagementProps {
-  config: SiteConfigType;
-  onSaveConfig: (updatedConfig: Partial<SiteConfigType>) => Promise<boolean>;
+  onOpenGoogleAds: () => void;
   showToast: (msg: string, type?: "success" | "error") => void;
 }
 
-function getVnDateKey(offsetDays = 0): string {
-  const now = new Date();
+function getVnDateKey(offsetDays = 0, now = new Date()): string {
   const vnTime = new Date(now.getTime() + 7 * 60 * 60 * 1000 - offsetDays * 86400000);
   return vnTime.toISOString().slice(0, 10);
 }
 
-function formatRelativeMinutes(iso: string): string | null {
-  const diffMs = Date.now() - new Date(iso).getTime();
-  if (diffMs < 0 || diffMs > 30 * 60 * 1000) return null;
+function formatRelativeMinutes(iso: string, now = Date.now()): string | null {
+  const diffMs = now - Date.parse(iso);
+  if (!Number.isFinite(diffMs) || diffMs < 0 || diffMs > 30 * 60 * 1000) return null;
   const mins = Math.floor(diffMs / 60000);
   if (mins < 1) return "Vừa xong";
   return `${mins} phút trước`;
@@ -63,6 +57,7 @@ function formatDuration(seconds?: number): string {
 
 export default function TrafficManagement({
   showToast,
+  onOpenGoogleAds,
 }: TrafficManagementProps) {
   const [daily, setDaily] = useState<Record<string, DailyTrafficBucket>>({});
   const [recent, setRecent] = useState<RecentVisit[]>([]);
@@ -72,9 +67,18 @@ export default function TrafficManagement({
     blockCall: true,
     blockZalo: true,
   });
-  const [showAllRecent, setShowAllRecent] = useState(false);
+  const [adsLeadDays, setAdsLeadDays] = useState<AdsLeadDays>({});
+  const [section, setSection] = useState<"overview" | "visits" | "review">("overview");
+  const [sourceFilter, setSourceFilter] = useState("all");
+  const [actionFilter, setActionFilter] = useState("all");
+  const [visitSearch, setVisitSearch] = useState("");
+  const [visitLimit, setVisitLimit] = useState(25);
+  const [updatedAt, setUpdatedAt] = useState<number>();
+  const [fetchError, setFetchError] = useState(false);
+  const [savingPolicy, setSavingPolicy] = useState(false);
+  const fetching = useRef(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [rangeDays, setRangeDays] = useState<1 | 7 | 30>(1);
+  const [rangeDays, setRangeDays] = useState<1 | 7 | 30>(7);
   const [ipLookupQuery, setIpLookupQuery] = useState("");
   const [ipLookupLoading, setIpLookupLoading] = useState(false);
   const [activeIpIntel, setActiveIpIntel] = useState<IpIntelResult | null>(null);
@@ -109,27 +113,34 @@ export default function TrafficManagement({
     }
   };
 
-  const fetchTraffic = useCallback(async () => {
-    setIsLoading(true);
+  const fetchTraffic = useCallback(async (showLoading = true) => {
+    if (fetching.current) return;
+    fetching.current = true;
+    if (showLoading) setIsLoading(true);
     try {
       const res = await fetch("/api/admin/traffic", {
         headers: getAdminHeaders(),
+        cache: "no-store",
       });
-      if (res.ok) {
-        const data = await res.json();
-        setDaily(data.daily || {});
-        setRecent(data.recent || []);
-        setSuspiciousIps(data.suspiciousIps || []);
-        if (data.fraudPolicy) setFraudPolicy(data.fraudPolicy);
-      }
+      if (!res.ok) throw new Error("Không thể tải số liệu.");
+      const data = await res.json();
+      setDaily(data.daily || {});
+      setRecent(data.recent || []);
+      setAdsLeadDays(data.adsLeadDays || {});
+      setSuspiciousIps(data.suspiciousIps || []);
+      if (data.fraudPolicy) setFraudPolicy(data.fraudPolicy);
+      setUpdatedAt(Date.now());
+      setFetchError(false);
     } catch {
-      // ignore
+      setFetchError(true);
     } finally {
+      fetching.current = false;
       setIsLoading(false);
     }
   }, []);
 
   const handleTogglePolicy = async (key: keyof FraudBlockPolicy) => {
+    setSavingPolicy(true);
     const next = { ...fraudPolicy, [key]: !fraudPolicy[key] };
     setFraudPolicy(next);
     try {
@@ -141,14 +152,15 @@ export default function TrafficManagement({
         },
         body: JSON.stringify({ type: "policy", fraudPolicy: next }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.fraudPolicy) setFraudPolicy(data.fraudPolicy);
-        showToast("Đã cập nhật tùy chọn khóa chuyển đổi.");
-      }
+      if (!res.ok) throw new Error("Không thể cập nhật");
+      const data = await res.json();
+      if (data.fraudPolicy) setFraudPolicy(data.fraudPolicy);
+      showToast("Đã cập nhật tùy chọn khóa thao tác.");
     } catch {
       setFraudPolicy(fraudPolicy);
       showToast("Không thể cập nhật tùy chọn khóa.", "error");
+    } finally {
+      setSavingPolicy(false);
     }
   };
 
@@ -169,17 +181,16 @@ export default function TrafficManagement({
           isVisitor ? { visitorId: item.visitorId, action } : { ip: item.ip, action }
         ),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setSuspiciousIps(data.suspiciousIps || []);
-        showToast(
-          action === "blocked"
-            ? `Đã khóa ${label}`
-            : action === "whitelisted"
-            ? `Đã đánh dấu ${label} an toàn`
-            : `Đã đặt lại trạng thái ${label}`
-        );
-      }
+      if (!res.ok) throw new Error("Không thể cập nhật trạng thái");
+      const data = await res.json();
+      setSuspiciousIps(data.suspiciousIps || []);
+      showToast(
+        action === "blocked"
+          ? `Đã khóa ${label}`
+          : action === "whitelisted"
+          ? `Đã đánh dấu ${label} an toàn`
+          : `Đã đặt lại trạng thái ${label}`
+      );
     } catch {
       showToast("Không thể cập nhật trạng thái.", "error");
     }
@@ -194,124 +205,66 @@ export default function TrafficManagement({
     }
   };
 
-  const suspiciousIpMap = useMemo(() => {
-    const map = new Map<string, SuspiciousIpReport>();
+  const flaggedTargets = useMemo(() => {
+    const ips = new Map<string, SuspiciousIpReport>();
+    const visitors = new Map<string, SuspiciousIpReport>();
     for (const item of suspiciousIps) {
-      if (item.status !== "whitelisted") {
-        map.set(item.ip, item);
-      }
+      if (item.status === "whitelisted") continue;
+      if (item.targetType === "visitor" && item.visitorId) visitors.set(item.visitorId, item);
+      else ips.set(item.ip, item);
     }
-    return map;
+    return { ips, visitors };
   }, [suspiciousIps]);
 
-  const convertedIpActionsMap = useMemo(() => {
-    const conversionSet = new Set(["Bấm gọi", "Bấm Zalo", "Bấm Messenger", "Gửi form"]);
-    const map = new Map<string, Set<string>>();
-    for (const v of recent) {
-      if (!v.ip || !v.actions || v.actions.length === 0) continue;
-      for (const act of v.actions) {
-        if (!conversionSet.has(act)) continue;
-        const set = map.get(v.ip) || new Set<string>();
-        set.add(act);
-        map.set(v.ip, set);
-      }
-    }
-    const result = new Map<string, string[]>();
-    for (const [ip, set] of Array.from(map.entries())) {
-      result.set(ip, Array.from(set));
-    }
-    return result;
-  }, [recent]);
-
-  // Build ordered date keys for selected range
   const dateKeys = useMemo(() => {
-    const keys: string[] = [];
-    for (let i = rangeDays - 1; i >= 0; i -= 1) {
-      keys.push(getVnDateKey(i));
-    }
-    return keys;
-  }, [rangeDays]);
+    const today = updatedAt ? new Date(updatedAt) : new Date();
+    return Array.from({ length: rangeDays }, (_, index) => getVnDateKey(rangeDays - index - 1, today));
+  }, [rangeDays, updatedAt]);
 
-  const rangeRecent = useMemo(() => {
-    const keySet = new Set(dateKeys);
-    return recent.filter((v) => {
-      const vnKey = new Date(new Date(v.timestamp).getTime() + 7 * 60 * 60 * 1000)
-        .toISOString()
-        .slice(0, 10);
-      return keySet.has(vnKey);
+  const recent30m = recent.filter(visit => {
+    const now = updatedAt ?? Date.now();
+    const age = now - Date.parse(visit.timestamp);
+    return age >= 0 && age < 30 * 60 * 1000;
+  });
+  const recentSessions = new Set(recent30m.map(visit => visit.sessionId).filter(Boolean)).size;
+  const pendingCount = suspiciousIps.filter(item => item.status === "pending").length;
+
+  const matchedVisits = useMemo(() => {
+    const days = new Set(dateKeys);
+    const query = visitSearch.trim().toLocaleLowerCase("vi");
+    return recent.filter(visit => {
+      const timestamp = Date.parse(visit.timestamp);
+      if (!Number.isFinite(timestamp) || !days.has(getVnDateKey(0, new Date(timestamp)))) return false;
+      if (sourceFilter !== "all" && visit.source !== sourceFilter) return false;
+      const actions = visit.actions || [];
+      if (actionFilter === "form" && !actions.includes("Gửi form")) return false;
+      if (actionFilter === "contact" && !actions.some(action => ["Bấm gọi", "Bấm Zalo", "Bấm Messenger"].includes(action))) return false;
+      if (actionFilter === "blocked" && !actions.some(action => action.startsWith("Chặn "))) return false;
+      return !query || [visit.path, visit.campaign, visit.term, visit.ip, visit.location, visit.source]
+        .some(value => value?.toLocaleLowerCase("vi").includes(query));
     });
-  }, [recent, dateKeys]);
+  }, [actionFilter, dateKeys, recent, sourceFilter, visitSearch]);
+  const displayedRecent = matchedVisits.slice(0, visitLimit);
 
-  const googleOnlyRecent = useMemo(() => {
-    return rangeRecent.filter(
-      (v) => v.source === "Google Ads" || v.source === "Google Search"
-    );
-  }, [rangeRecent]);
-
-  const displayedRecent = useMemo(() => {
-    return showAllRecent ? rangeRecent.slice(0, 100) : googleOnlyRecent.slice(0, 50);
-  }, [showAllRecent, rangeRecent, googleOnlyRecent]);
+  function openVisitLog() {
+    setSourceFilter("all");
+    setActionFilter("all");
+    setVisitSearch("");
+    setVisitLimit(25);
+    setSection("visits");
+  }
 
   useEffect(() => {
-    fetchTraffic();
+    void fetchTraffic();
+    const refreshVisible = () => {
+      if (document.visibilityState === "visible") void fetchTraffic(false);
+    };
+    const timer = window.setInterval(refreshVisible, 60_000);
+    return () => window.clearInterval(timer);
   }, [fetchTraffic]);
 
-  const summary = useMemo(() => {
-    let pageviews = 0;
-    let sessions = 0;
-    let mobile = 0;
-    let desktop = 0;
-    const sources: Record<string, number> = {};
-    const pages: Record<string, number> = {};
-
-    for (const key of dateKeys) {
-      const b = daily[key];
-      if (!b) continue;
-      pageviews += b.pageviews;
-      sessions += b.sessions;
-      mobile += b.mobile;
-      desktop += b.desktop;
-      for (const [src, cnt] of Object.entries(b.sources || {})) {
-        sources[src] = (sources[src] || 0) + cnt;
-      }
-      for (const [pg, cnt] of Object.entries(b.pages || {})) {
-        pages[pg] = (pages[pg] || 0) + cnt;
-      }
-    }
-
-    const totalDevices = mobile + desktop;
-    const mobilePct = totalDevices > 0 ? Math.round((mobile / totalDevices) * 100) : 0;
-
-    // 30-minute real-time window
-    const cutoff30m = Date.now() - 30 * 60 * 1000;
-    const visits30m = recent.filter((v) => new Date(v.timestamp).getTime() >= cutoff30m);
-    const uniqueVisitors30m = new Set(
-      visits30m.map((v) => v.sessionId || v.ip || v.id)
-    ).size;
-
-    const sortedSources = Object.entries(sources).sort((a, b) => b[1] - a[1]);
-    const sortedPages = Object.entries(pages).sort((a, b) => b[1] - a[1]);
-    const maxDailyPv = Math.max(
-      1,
-      ...dateKeys.map((k) => daily[k]?.pageviews || 0)
-    );
-
-    return {
-      pageviews,
-      sessions,
-      mobile,
-      desktop,
-      mobilePct,
-      last30mPageviews: visits30m.length,
-      last30mVisitors: uniqueVisitors30m,
-      sortedSources,
-      sortedPages,
-      maxDailyPv,
-    };
-  }, [daily, dateKeys, recent]);
-
   const handleClearTraffic = async () => {
-    if (!window.confirm("Bạn muốn xóa toàn bộ dữ liệu thống kê truy cập nội bộ?")) {
+    if (!window.confirm("Xóa toàn bộ thống kê và nhật ký truy cập, đồng thời đặt lại danh sách IP, thiết bị và tùy chọn khóa?")) {
       return;
     }
     try {
@@ -319,272 +272,79 @@ export default function TrafficManagement({
         method: "DELETE",
         headers: getAdminHeaders(),
       });
-      if (res.ok) {
-        setDaily({});
-        setRecent([]);
-        showToast("Đã đặt lại dữ liệu lưu lượng truy cập.", "success");
-      }
+      if (!res.ok) throw new Error("Không thể xóa dữ liệu");
+      setDaily({});
+      setRecent([]);
+      setSuspiciousIps([]);
+      setFraudPolicy({ blockForm: true, blockCall: true, blockZalo: true });
+      showToast("Đã đặt lại dữ liệu lưu lượng truy cập.", "success");
     } catch {
       showToast("Không thể xóa dữ liệu.", "error");
     }
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* 1. Header & Range Controls */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <h3 className="font-black text-base text-slate-900 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-fpt-orange" />
-            <span>Thống kê truy cập</span>
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Lượt xem và phiên truy cập đã loại trừ bot và trang quản trị.
-          </p>
+    <div className="space-y-4" aria-busy={isLoading}>
+      <section className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-black text-slate-950 sm:text-lg">
+              <BarChart3 aria-hidden="true" className="size-5 text-fpt-dark" /> Theo dõi lưu lượng
+            </h2>
+            <p className="mt-1 text-xs text-slate-600" aria-live="polite">
+              {fetchError ? "Cập nhật thất bại. Số liệu trên màn hình có thể chưa mới."
+                : updatedAt ? `Cập nhật lúc ${new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(updatedAt)} · Giờ Việt Nam`
+                : isLoading ? "Đang tải dữ liệu…" : "Chưa tải dữ liệu"}
+            </p>
+          </div>
+          <button type="button" onClick={() => void fetchTraffic()} disabled={isLoading} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+            <RefreshCw aria-hidden="true" className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} /> Làm mới
+          </button>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex shrink-0 p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1">
-            {[
-              { days: 1 as const, label: "Hôm nay" },
-              { days: 7 as const, label: "7 ngày" },
-              { days: 30 as const, label: "30 ngày" },
-            ].map((opt) => (
-              <button
-                key={opt.days}
-                type="button"
-                onClick={() => setRangeDays(opt.days)}
-                className={`min-h-8 whitespace-nowrap px-2.5 sm:px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  rangeDays === opt.days
-                    ? "bg-white text-slate-900 shadow-2xs"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                {opt.label}
+        <div className="mt-4 grid gap-3 lg:flex lg:items-center lg:justify-between">
+          <div role="group" aria-label="Khu vực Lưu lượng" className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 lg:inline-grid">
+            {([
+              ["overview", "Tổng quan", BarChart3],
+              ["visits", "Nhật ký", List],
+              ["review", "Rà soát Ads", ShieldAlert],
+            ] as const).map(([id, label, Icon]) => (
+              <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}
+                className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 text-xs font-bold whitespace-nowrap sm:px-3 ${section === id ? "fpt-primary-action" : "text-slate-700 hover:bg-white"}`}>
+                <Icon aria-hidden="true" className="hidden size-4 shrink-0 sm:block" />
+                <span>{label}</span>
+                {id === "review" && pendingCount > 0 && <span className="hidden rounded bg-white/20 px-1 font-black tabular-nums min-[420px]:inline-flex">{pendingCount}</span>}
               </button>
             ))}
           </div>
-
-          <button
-            type="button"
-            onClick={fetchTraffic}
-            disabled={isLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            <span>Làm mới</span>
-          </button>
-
-          {recent.length > 0 && (
-            <button
-              type="button"
-              onClick={handleClearTraffic}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer"
-              title="Xóa dữ liệu truy cập"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* 2. 4 Main Traffic KPI Cards (Không hiển thị Lead) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
-        {/* 30-Minute Live Traffic */}
-        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/50 border border-emerald-200/90 shadow-2xs">
-          <div className="mb-2 flex items-center justify-between gap-1">
-            <span className="text-[11px] font-bold text-emerald-800 whitespace-nowrap flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              30 phút qua
-            </span>
-            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <Activity className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-emerald-700">
-            {summary.last30mVisitors}
-            <span className="text-xs font-bold text-emerald-600 ml-1.5">khách</span>
-          </div>
-          <p className="text-[11px] text-emerald-800/80 mt-1">
-            <strong>{summary.last30mPageviews}</strong> lượt xem
-          </p>
-        </div>
-
-        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="mb-2 flex items-center justify-between gap-1">
-            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
-              Lượt xem
-            </span>
-            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-orange-50 text-fpt-orange flex items-center justify-center">
-              <Eye className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900">
-            {summary.pageviews.toLocaleString("vi-VN")}
-          </div>
-          <p className="text-[11px] text-slate-500 mt-1">
-            Trong {rangeDays === 1 ? "hôm nay" : `${rangeDays} ngày qua`}
-          </p>
-        </div>
-
-        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="mb-2 flex items-center justify-between gap-1">
-            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
-              Phiên truy cập
-            </span>
-            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900">
-            {summary.sessions.toLocaleString("vi-VN")}
-          </div>
-          <p className="text-[11px] text-slate-500 mt-1">
-            Phiên người dùng thực tế
-          </p>
-        </div>
-
-        <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-          <div className="mb-2 flex items-center justify-between gap-1">
-            <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
-              Thiết bị
-            </span>
-            <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-purple-50 text-purple-600 flex items-center justify-center">
-              <Smartphone className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
-            <span>{summary.mobilePct}%</span>
-            <span className="text-xs font-semibold text-slate-400">Mobile</span>
-          </div>
-          <p className="text-[11px] text-slate-500 mt-1 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1">
-              <Smartphone className="w-3 h-3" /> {summary.mobile}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Monitor className="w-3 h-3" /> {summary.desktop}
-            </span>
-          </p>
-        </div>
-      </div>
-
-      {/* 3. Daily Trend Chart + Sources + Top Pages */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
-          <h4 className="font-bold text-sm text-slate-900 mb-4">
-            Biểu Đồ Lượt Xem Theo Ngày
-          </h4>
-          <div className="h-44 flex items-end gap-1.5 sm:gap-2 pt-4 border-b border-slate-100">
-            {dateKeys.map((k) => {
-              const pv = daily[k]?.pageviews || 0;
-              const pct = Math.max(4, Math.round((pv / summary.maxDailyPv) * 100));
-              const shortLabel = k.slice(5);
-              return (
-                <div
-                  key={k}
-                  className="flex-1 flex flex-col items-center justify-end h-full group"
-                  title={`${k}: ${pv} lượt xem (${daily[k]?.sessions || 0} phiên)`}
-                >
-                  <span className="text-[10px] font-bold text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity mb-1">
-                    {pv}
-                  </span>
-                  <div
-                    className="w-full max-w-[28px] rounded-t-lg bg-fpt-orange transition-all group-hover:opacity-85"
-                    style={{ height: `${pv === 0 ? 4 : pct}%`, opacity: pv === 0 ? 0.25 : 1 }}
-                  />
-                  {rangeDays <= 7 && (
-                    <span className="text-[10px] text-slate-400 mt-1.5 font-medium">
-                      {shortLabel}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          {rangeDays === 30 && (
-            <div className="flex justify-between text-[10px] text-slate-400 mt-1.5">
-              <span>{dateKeys[0]}</span>
-              <span>{dateKeys[dateKeys.length - 1]}</span>
-            </div>
-          )}
-        </div>
-
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
-          <h4 className="font-bold text-sm text-slate-900 mb-3">
-            Nguồn Truy Cập
-          </h4>
-          {summary.sortedSources.length === 0 ? (
-            <p className="text-xs text-slate-400 py-8 text-center">Chưa có dữ liệu.</p>
-          ) : (
-            <div className="space-y-2.5">
-              {summary.sortedSources.map(([src, count]) => {
-                const pct =
-                  summary.pageviews > 0
-                    ? Math.round((count / summary.pageviews) * 100)
-                    : 0;
-                return (
-                  <div key={src} className="space-y-1">
-                    <div className="flex justify-between text-xs">
-                      <span className="font-semibold text-slate-800">{src}</span>
-                      <span className="font-bold text-slate-600">
-                        {count} ({pct}%)
-                      </span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-fpt-orange"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
-          <h4 className="font-bold text-sm text-slate-900 mb-3">
-            Trang Xem Nhiều Nhất
-          </h4>
-          {summary.sortedPages.length === 0 ? (
-            <p className="text-xs text-slate-400 py-8 text-center">Chưa có dữ liệu.</p>
-          ) : (
-            <div className="space-y-2">
-              {summary.sortedPages.slice(0, 7).map(([pg, count]) => (
-                <div
-                  key={pg}
-                  className="flex items-center justify-between text-xs py-1.5 border-b border-slate-50 last:border-0"
-                >
-                  <span className="font-mono text-[11px] text-slate-700 truncate max-w-[160px]">
-                    {pg}
-                  </span>
-                  <span className="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">
-                    {count}
-                  </span>
-                </div>
+          {section !== "review" && (
+            <div role="group" aria-label="Khoảng thời gian" className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 p-1 lg:inline-grid">
+              {([[1, "Hôm nay"], [7, "7 ngày"], [30, "30 ngày"]] as const).map(([days, label]) => (
+                <button key={days} type="button" aria-pressed={rangeDays === days}
+                  onClick={() => { setRangeDays(days); setVisitLimit(25); }}
+                  className={`min-h-10 rounded-lg px-2.5 text-xs font-bold whitespace-nowrap ${rangeDays === days ? "bg-fpt-light text-fpt-dark" : "text-slate-700 hover:bg-slate-50"}`}>
+                  {label}
+                </button>
               ))}
             </div>
           )}
         </div>
-      </div>
+      </section>
+      {section === "overview" && (
+        <TrafficOverview dates={dateKeys} daily={daily} adsLeadDays={adsLeadDays}
+          recentViews={recent30m.length} recentSessions={recentSessions}
+          onOpenVisits={openVisitLog} onOpenGoogleAds={onOpenGoogleAds} />
+      )}
 
-      {/* 3.5. Anti-Click-Fraud Shield (Google Ads) */}
-      <div className="bg-white rounded-2xl border border-red-200/90 p-5 shadow-2xs">
+      {section === "review" && (
+      <section className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-start gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
               <ShieldAlert className="w-5 h-5 text-red-600" />
             </div>
             <div>
-              <h4 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <span>Lá Chắn Chống Click Tặc (Google Ads)</span>
-                {suspiciousIps.filter((i) => i.status === "pending").length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">
-                    {suspiciousIps.filter((i) => i.status === "pending").length} cảnh báo cần xử lý
-                  </span>
-                )}
-              </h4>
+              <h3 className="text-sm font-bold text-slate-900">IP và thiết bị cần rà soát</h3>
+              <p className="mt-1 text-xs text-slate-600">{pendingCount} mục chờ xử lý. Tín hiệu từ nhật ký gần đây của website.</p>
             </div>
           </div>
 
@@ -601,6 +361,8 @@ export default function TrafficManagement({
                 <button
                   key={opt.key}
                   type="button"
+                  disabled={savingPolicy}
+                  aria-pressed={active}
                   onClick={() => handleTogglePolicy(opt.key)}
                   className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                     active
@@ -618,7 +380,7 @@ export default function TrafficManagement({
               );
             })}
 
-            {suspiciousIps.filter((i) => i.status === "pending").length > 0 && (
+            {suspiciousIps.some(item => item.status === "pending" && item.targetType !== "visitor") && (
               <button
                 type="button"
                 onClick={() =>
@@ -633,7 +395,7 @@ export default function TrafficManagement({
                 className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
               >
                 <Copy className="w-3.5 h-3.5" />
-                <span>Copy IP Chặn</span>
+                <span>Sao chép IP nghi vấn</span>
               </button>
             )}
           </div>
@@ -643,25 +405,25 @@ export default function TrafficManagement({
           <div className="py-5 px-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs text-emerald-800 flex items-center gap-2 font-medium">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              Chưa phát hiện IP hoặc thiết bị lặp lại bất thường từ Google Ads.
+              Chưa có IP hoặc thiết bị cần rà soát.
             </span>
           </div>
         ) : (
           <div role="region" aria-label="IP cần kiểm tra" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                  <th className="py-2.5 pr-3">IP / Thiết bị</th>
-                  <th className="py-2.5 px-3">Mức độ nghi vấn</th>
-                  <th className="py-2.5 px-3">Tần suất Ads</th>
-                  <th className="py-2.5 px-3">Từ khóa đã bấm</th>
-                  <th className="py-2.5 px-3">Trạng thái</th>
-                  <th className="py-2.5 pl-3 text-right">Thao tác</th>
+            <table role="table" className={`${styles.table} w-full md:min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs`}>
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th role="columnheader" className="py-2.5 pr-3">IP / Thiết bị</th>
+                  <th role="columnheader" className="py-2.5 px-3">Mức độ nghi vấn</th>
+                  <th role="columnheader" className="py-2.5 px-3">Tần suất Ads</th>
+                  <th role="columnheader" className="py-2.5 px-3">Từ khóa được gắn</th>
+                  <th role="columnheader" className="py-2.5 px-3">Trạng thái</th>
+                  <th role="columnheader" className="py-2.5 pl-3 text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody role="rowgroup" className="divide-y divide-slate-100">
                 {suspiciousIps.map((item) => (
-                  <tr
+                  <tr role="row"
                     key={
                       item.targetType === "visitor" && item.visitorId
                         ? `v_${item.visitorId}`
@@ -673,7 +435,7 @@ export default function TrafficManagement({
                         : "hover:bg-slate-50/70"
                     }
                   >
-                    <td className="py-2.5 pr-3">
+                    <td role="cell" data-label="IP / Thiết bị" className="py-2.5 pr-3">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="font-mono text-xs font-black text-slate-900">
                           {item.ip}
@@ -688,7 +450,7 @@ export default function TrafficManagement({
                             className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold"
                             title={(item.conversionActions || []).join(", ")}
                           >
-                            ✓ Có chuyển đổi ({(item.conversionActions || []).join(", ")})
+                            Tương tác ({(item.conversionActions || []).join(", ")})
                           </span>
                         )}
                       </div>
@@ -697,7 +459,7 @@ export default function TrafficManagement({
                         {item.visitorId ? ` • ${item.visitorId}` : ""}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td role="cell" data-label="Mức độ" className="py-2.5 px-3">
                       {item.riskLevel === "high" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold text-[10.5px] border border-red-200">
                           🔴 Nghi vấn cao
@@ -708,9 +470,9 @@ export default function TrafficManagement({
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td role="cell" data-label="Lượt Ads" className="py-2.5 px-3">
                       <div className="font-bold text-slate-900">
-                        {item.totalAdsClicks} lượt Ads
+                        {item.totalAdsClicks} lượt xem Ads
                       </div>
                       <div className="text-[10.5px] text-slate-500">
                         {item.uniqueGclids > 0
@@ -718,7 +480,7 @@ export default function TrafficManagement({
                           : `${item.uniqueSessions} phiên`}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td role="cell" data-label="Từ khóa" className="py-2.5 px-3">
                       {item.keywords.length > 0 ? (
                         <div className="flex flex-wrap gap-1 max-w-[200px]">
                           {item.keywords.map((kw) => (
@@ -734,7 +496,7 @@ export default function TrafficManagement({
                         <span className="text-slate-400">—</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td role="cell" data-label="Trạng thái" className="py-2.5 px-3">
                       {item.status === "blocked" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 text-white text-[10.5px] font-bold">
                           Đang khóa
@@ -749,14 +511,14 @@ export default function TrafficManagement({
                         </span>
                       )}
                     </td>
-                    <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                    <td role="cell" data-label="Thao tác" className="py-2.5 pl-3 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
                         {item.targetType !== "visitor" && (
                           <button
                             type="button"
                             onClick={() => handleCopyText(item.ip, `IP ${item.ip}`)}
-                            className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
-                            title="Copy IP để dán vào Google Ads"
+                            className="min-h-9 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                            title="Sao chép IP để kiểm tra"
                           >
                             <Copy className="w-3 h-3" />
                             <span>Copy</span>
@@ -766,7 +528,7 @@ export default function TrafficManagement({
                           <button
                             type="button"
                             onClick={() => handleFraudAction(item, "blocked")}
-                            className="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                            className="min-h-9 px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
                             title="Khóa gửi form/bấm gọi/Zalo cho đối tượng này"
                           >
                             <Ban className="w-3 h-3" />
@@ -777,16 +539,17 @@ export default function TrafficManagement({
                           <button
                             type="button"
                             onClick={() => handleFraudAction(item, "whitelisted")}
-                            className="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-[11px] cursor-pointer"
+                            className="min-h-9 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-[11px] cursor-pointer"
                             title="Đánh dấu an toàn"
                           >
                             Bỏ qua
                           </button>
-                        ) : (
+                        ) : null}
+                        {item.status !== "pending" && (
                           <button
                             type="button"
                             onClick={() => handleFraudAction(item, "reset")}
-                            className="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] cursor-pointer"
+                            className="min-h-9 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] cursor-pointer"
                           >
                             Hoàn tác
                           </button>
@@ -799,68 +562,57 @@ export default function TrafficManagement({
             </table>
           </div>
         )}
-      </div>
+        <p className="mt-4 text-xs text-slate-600">Khóa áp dụng trên website cho các thao tác đang bật. Đối chiếu mục Lượt nhấp không hợp lệ trong Google Ads trước khi loại trừ IP.</p>
+      </section>
+      )}
 
-      {/* 4. Recent Visits Feed with IP, Location & Exact Source */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      {section === "visits" && (
+      <section className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h4 className="font-bold text-sm text-slate-900">
-              Chi Tiết Từng Lượt Truy Cập (Realtime &amp; 30 Phút Gần Nhất)
-            </h4>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {showAllRecent
-                ? `Đang mở rộng xem đầy đủ tất cả nguồn (${recent.length} lượt gần nhất).`
-                : `Mặc định chỉ hiển thị nguồn Google Ads & Google Search (${googleOnlyRecent.length} lượt) để dễ theo dõi.`}
-            </p>
+            <h3 className="text-sm font-bold text-slate-950">Nhật ký truy cập</h3>
+            <p className="mt-1 text-xs text-slate-600">{matchedVisits.length} lượt khớp bộ lọc · Lưu tối đa 500 lượt gần nhất</p>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleLookupIp(ipLookupQuery);
-              }}
-              className="flex items-center gap-1"
-            >
-              <input
-                type="text"
-                value={ipLookupQuery}
-                onChange={(e) => setIpLookupQuery(e.target.value)}
-                placeholder="Tra IP (VD: 27.64.96.48)"
-                className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-mono w-40 focus:outline-none focus:border-fpt-orange"
-              />
-              <button
-                type="submit"
-                disabled={ipLookupLoading || !ipLookupQuery.trim()}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold disabled:opacity-50 cursor-pointer"
-                title="Tra nhà mạng, ASN & loại kết nối của IP"
-              >
-                {ipLookupLoading ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Search className="w-3.5 h-3.5" />
-                )}
-                Tra IP
+          <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">{recent30m.length} lượt trong 30 phút</span>
+        </div>
+        <div className="my-4 grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_minmax(9rem,auto)_minmax(9rem,auto)]">
+          <label className="col-span-2 flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 px-3 md:col-span-1">
+            <Search aria-hidden="true" className="size-4 shrink-0 text-slate-500" />
+            <input type="search" aria-label="Tìm nhật ký" placeholder="Tìm trang, chiến dịch, từ khóa hoặc IP"
+              value={visitSearch} onChange={event => { setVisitSearch(event.target.value); setVisitLimit(25); }}
+              className="min-h-11 min-w-0 w-full bg-transparent text-sm text-slate-900" />
+          </label>
+          <select aria-label="Nguồn truy cập" value={sourceFilter} onChange={event => { setSourceFilter(event.target.value); setVisitLimit(25); }}
+            className="min-h-11 min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-sm text-slate-800">
+            <option value="all">Mọi nguồn</option><option>Google Ads</option><option>Google Search</option>
+            {Array.from(new Set(recent.map(visit => visit.source))).filter(source => !["Google Ads", "Google Search"].includes(source)).sort().map(source => <option key={source}>{source}</option>)}
+          </select>
+          <select aria-label="Hành động" value={actionFilter} onChange={event => { setActionFilter(event.target.value); setVisitLimit(25); }}
+            className="min-h-11 min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-sm text-slate-800">
+            <option value="all">Mọi hành động</option>
+            <option value="form">Bấm gửi form</option>
+            <option value="contact">Bấm liên hệ</option>
+            <option value="blocked">Bị chặn</option>
+          </select>
+        </div>
+        <details className="mb-4 rounded-xl border border-slate-200 px-3 text-xs">
+          <summary className="cursor-pointer py-3 font-bold text-slate-700">Tra cứu IP và quản lý nhật ký</summary>
+          <div className="flex flex-wrap items-center gap-2 pb-3">
+            <form onSubmit={event => { event.preventDefault(); void handleLookupIp(ipLookupQuery); }} className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <input type="text" aria-label="Địa chỉ IP" value={ipLookupQuery} onChange={event => setIpLookupQuery(event.target.value)}
+                placeholder="Địa chỉ IP" className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-2 font-mono" />
+              <button type="submit" disabled={ipLookupLoading || !ipLookupQuery.trim()}
+                className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-slate-100 px-3 font-bold disabled:opacity-50">
+                {ipLookupLoading ? <Loader2 aria-hidden="true" className="size-3.5 animate-spin" /> : <Search aria-hidden="true" className="size-3.5" />} Tra IP
               </button>
             </form>
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-              30 phút qua: {summary.last30mPageviews} lượt
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowAllRecent((prev) => !prev)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                showAllRecent
-                  ? "bg-slate-900 text-white border-slate-900 hover:bg-slate-800"
-                  : "bg-orange-50 text-fpt-orange border-orange-200 hover:bg-orange-100"
-              }`}
-            >
-              {showAllRecent
-                ? "Thu gọn (Chỉ Google Ads & Search)"
-                : `Chi tiết mở rộng (Xem tất cả ${recent.length})`}
-            </button>
+            {recent.length > 0 && (
+              <button type="button" onClick={handleClearTraffic} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 font-bold text-red-800 hover:bg-red-50">
+                <Trash2 aria-hidden="true" className="size-3.5" /> Đặt lại lưu lượng
+              </button>
+            )}
           </div>
-        </div>
+        </details>
 
         {activeIpIntel && (
           <div className="mb-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -901,42 +653,29 @@ export default function TrafficManagement({
         )}
 
         {displayedRecent.length === 0 ? (
-          <div className="text-xs text-slate-500 py-6 px-4 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 space-y-2">
-            <p>
-              {showAllRecent
-                ? "Chưa có lượt truy cập mới được ghi nhận."
-                : "Chưa có lượt truy cập nào từ nguồn Google Ads hoặc Google Search trong danh sách gần nhất."}
-            </p>
-            {!showAllRecent && recent.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAllRecent(true)}
-                className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 font-bold hover:bg-slate-100 cursor-pointer"
-              >
-                Mở rộng xem {recent.length} lượt từ nguồn khác (Direct, Facebook, Zalo...)
-              </button>
-            )}
-          </div>
+          <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">
+            {recent.length ? "Không có lượt truy cập khớp bộ lọc." : "Chưa có lượt truy cập được ghi nhận."}
+          </p>
         ) : (
-          <div role="region" aria-label="Nhật ký truy cập" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-            <table className="w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                  <th className="py-2.5 pr-3">Thời gian &amp; Ở lại</th>
-                  <th className="py-2.5 px-3">IP &amp; Vị trí</th>
-                  <th className="py-2.5 px-3">Trang &amp; Hành động</th>
-                  <th className="py-2.5 px-3">Nguồn truy cập</th>
-                  <th className="py-2.5 pl-3">Thiết bị &amp; Mạng</th>
+          <div role="region" aria-label="Nhật ký truy cập chi tiết" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+            <table role="table" className={`${styles.table} w-full md:min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs`}>
+              <thead role="rowgroup">
+                <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th role="columnheader" className="py-2.5 pr-3">Thời gian &amp; Ở lại</th>
+                  <th role="columnheader" className="py-2.5 px-3">IP &amp; Vị trí</th>
+                  <th role="columnheader" className="py-2.5 px-3">Trang &amp; Hành động</th>
+                  <th role="columnheader" className="py-2.5 px-3">Nguồn truy cập</th>
+                  <th role="columnheader" className="py-2.5 pl-3">Thiết bị &amp; Mạng</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody role="rowgroup" className="divide-y divide-slate-100">
                 {displayedRecent.map((v) => {
-                  const rel = formatRelativeMinutes(v.timestamp);
-                  const fraudInfo = v.ip ? suspiciousIpMap.get(v.ip) : undefined;
-                  const ipConversions = v.ip ? convertedIpActionsMap.get(v.ip) : undefined;
+                  const rel = formatRelativeMinutes(v.timestamp, updatedAt);
+                  const fraudInfo = (v.visitorId ? flaggedTargets.visitors.get(v.visitorId) : undefined)
+                    || (v.ip ? flaggedTargets.ips.get(v.ip) : undefined);
                   const actions = v.actions && v.actions.length > 0 ? v.actions : [];
                   return (
-                    <tr
+                    <tr role="row"
                       key={v.id}
                       className={
                         fraudInfo
@@ -944,9 +683,9 @@ export default function TrafficManagement({
                           : "hover:bg-slate-50/70"
                       }
                     >
-                      <td className="py-2.5 pr-3 whitespace-nowrap">
+                      <td role="cell" data-label="Thời gian và ở lại" className="py-2.5 pr-3 whitespace-nowrap">
                         <div className="text-slate-700 font-medium">
-                          {new Date(v.timestamp).toLocaleTimeString("vi-VN")}
+                          {new Date(v.timestamp).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
                         </div>
                         <div className="flex items-center gap-1 mt-0.5">
                           {rel ? (
@@ -955,7 +694,7 @@ export default function TrafficManagement({
                             </span>
                           ) : (
                             <span className="text-[10.5px] text-slate-400">
-                              {new Date(v.timestamp).toLocaleDateString("vi-VN")}
+                              {new Date(v.timestamp).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
                             </span>
                           )}
                           <span className="inline-block text-[10px] font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">
@@ -963,7 +702,7 @@ export default function TrafficManagement({
                           </span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td role="cell" data-label="IP và vị trí" className="py-2.5 px-3">
                         {(() => {
                           const cachedIntel = v.ip ? ipIntelCache[v.ip] : undefined;
                           const displayIsp = v.isp || cachedIntel?.isp;
@@ -982,14 +721,6 @@ export default function TrafficManagement({
                                   >
                                     Tra nhà mạng
                                   </button>
-                                )}
-                                {ipConversions && ipConversions.length > 0 && (
-                                  <span
-                                    className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 font-sans text-[9.5px] font-black"
-                                    title={`IP này đã thực hiện: ${ipConversions.join(", ")}`}
-                                  >
-                                    ✓ Có chuyển đổi
-                                  </span>
                                 )}
                                 {fraudInfo && (
                                   <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-200 font-sans text-[9.5px] font-black">
@@ -1021,7 +752,7 @@ export default function TrafficManagement({
                           );
                         })()}
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td role="cell" data-label="Trang và hành động" className="py-2.5 px-3">
                         <div className="font-mono text-[11px] text-slate-800">{v.path}</div>
                         <div className="flex flex-wrap gap-1 mt-1">
                           {actions.length > 0 ? (
@@ -1036,7 +767,7 @@ export default function TrafficManagement({
                                     : "bg-blue-50 text-blue-700 border-blue-200"
                                 }`}
                               >
-                                {act}
+                                {act === "Gửi form" ? "Bấm gửi form" : act}
                               </span>
                             ))
                           ) : (
@@ -1044,7 +775,7 @@ export default function TrafficManagement({
                           )}
                         </div>
                       </td>
-                      <td className="py-2.5 px-3">
+                      <td role="cell" data-label="Nguồn truy cập" className="py-2.5 px-3">
                         <div className="font-bold text-slate-800">{v.source}</div>
                         <div className="text-[11px] text-slate-500">
                           {v.sourceDetail || "—"}
@@ -1056,7 +787,7 @@ export default function TrafficManagement({
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 pl-3 whitespace-nowrap">
+                      <td role="cell" data-label="Thiết bị và mạng" className="py-2.5 pl-3 whitespace-nowrap">
                         {(() => {
                           const cachedIntel = v.ip ? ipIntelCache[v.ip] : undefined;
                           const netLabel =
@@ -1112,7 +843,14 @@ export default function TrafficManagement({
             </table>
           </div>
         )}
-      </div>
+        {matchedVisits.length > visitLimit && (
+          <button type="button" onClick={() => setVisitLimit(limit => limit + 25)}
+            className="mt-3 min-h-11 rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-800 hover:bg-slate-50">
+            Xem thêm lượt truy cập
+          </button>
+        )}
+      </section>
+      )}
     </div>
   );
 }

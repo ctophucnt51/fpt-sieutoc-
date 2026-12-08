@@ -651,8 +651,7 @@ export default function AdminPage() {
         {/* Tab 1: Overview (Traffic Focused, no Leads) */}
         {activeTab === "overview" && config && (
           <TrafficManagement
-            config={config}
-            onSaveConfig={handleSaveConfig}
+            onOpenGoogleAds={() => selectTab("google-ads")}
             showToast={showToast}
           />
         )}

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAllLeads } from "@/lib/leadStorage";
+import { summarizeTrafficAdsLeads } from "@/lib/trafficLeadSummary";
 import { verifyAdminAuth } from "@/lib/adminAuth";
 import {
   readTrafficStore,
@@ -23,6 +25,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     success: true,
     daily: store.daily,
+    adsLeadDays: summarizeTrafficAdsLeads(getAllLeads()),
     recent: store.recent,
     suspiciousIps,
     blockedIps: store.blockedIps || [],

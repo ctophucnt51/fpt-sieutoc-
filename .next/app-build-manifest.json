@@ -12,12 +12,12 @@
       "static/chunks/d37c603c-55103a7e8f86740a.js",
       "static/chunks/230-43fe802a5269f085.js",
       "static/chunks/main-app-eca215e4c195e0f0.js",
-      "static/css/d9d99028faf3006a.css",
+      "static/css/ca91b56e144d5d50.css",
       "static/chunks/543-8e654143dacbe00d.js",
       "static/chunks/299-828f58349132becb.js",
       "static/chunks/854-492089e739f881c1.js",
       "static/chunks/167-ba8ff955300a9d63.js",
-      "static/chunks/app/layout-30a8074a426ffc18.js"
+      "static/chunks/app/layout-59c64de767d7246b.js"
     ],
     "/preview/kiem-tra-ha-tang/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -27,7 +27,20 @@
       "static/chunks/543-8e654143dacbe00d.js",
       "static/chunks/854-492089e739f881c1.js",
       "static/chunks/167-ba8ff955300a9d63.js",
-      "static/chunks/app/preview/kiem-tra-ha-tang/page-5df3a5708f956491.js"
+      "static/chunks/app/preview/kiem-tra-ha-tang/page-a28212a6c0afb2b2.js"
+    ],
+    "/bang-gia/page": [
+      "static/chunks/webpack-bfaf2622c50ad3e2.js",
+      "static/chunks/d37c603c-55103a7e8f86740a.js",
+      "static/chunks/230-43fe802a5269f085.js",
+      "static/chunks/main-app-eca215e4c195e0f0.js",
+      "static/chunks/543-8e654143dacbe00d.js",
+      "static/chunks/166-f44120aa1765828f.js",
+      "static/chunks/854-492089e739f881c1.js",
+      "static/chunks/167-ba8ff955300a9d63.js",
+      "static/chunks/840-7886ab0551522602.js",
+      "static/chunks/226-dde2532af6eac819.js",
+      "static/chunks/app/bang-gia/page-a655ff7f47f86326.js"
     ],
     "/camera-fpt/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -40,7 +53,7 @@
       "static/chunks/167-ba8ff955300a9d63.js",
       "static/chunks/311-9978515590f4535a.js",
       "static/chunks/702-123bc2ce66efd34f.js",
-      "static/chunks/app/camera-fpt/page-c7b1e960b310d2ff.js"
+      "static/chunks/app/camera-fpt/page-9cda5e49a49d4d7d.js"
     ],
     "/combo-ngoai-hang-anh/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -54,20 +67,7 @@
       "static/chunks/311-9978515590f4535a.js",
       "static/chunks/840-7886ab0551522602.js",
       "static/chunks/385-4261d7b4f888d2d0.js",
-      "static/chunks/app/combo-ngoai-hang-anh/page-0fc767b4eba5aaf2.js"
-    ],
-    "/bang-gia/page": [
-      "static/chunks/webpack-bfaf2622c50ad3e2.js",
-      "static/chunks/d37c603c-55103a7e8f86740a.js",
-      "static/chunks/230-43fe802a5269f085.js",
-      "static/chunks/main-app-eca215e4c195e0f0.js",
-      "static/chunks/543-8e654143dacbe00d.js",
-      "static/chunks/166-f44120aa1765828f.js",
-      "static/chunks/854-492089e739f881c1.js",
-      "static/chunks/167-ba8ff955300a9d63.js",
-      "static/chunks/840-7886ab0551522602.js",
-      "static/chunks/226-dde2532af6eac819.js",
-      "static/chunks/app/bang-gia/page-bc6d92d6eeccf32a.js"
+      "static/chunks/app/combo-ngoai-hang-anh/page-247326e0d868f87c.js"
     ],
     "/fpt-hau-giang/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -82,7 +82,7 @@
       "static/chunks/840-7886ab0551522602.js",
       "static/chunks/226-dde2532af6eac819.js",
       "static/chunks/385-4261d7b4f888d2d0.js",
-      "static/chunks/app/fpt-hau-giang/page-7d58d2e6d3f60200.js"
+      "static/chunks/app/fpt-hau-giang/page-831d29b27e26b664.js"
     ],
     "/fpt-can-tho/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -97,7 +97,7 @@
       "static/chunks/840-7886ab0551522602.js",
       "static/chunks/226-dde2532af6eac819.js",
       "static/chunks/385-4261d7b4f888d2d0.js",
-      "static/chunks/app/fpt-can-tho/page-6c41df9cc0ddde5b.js"
+      "static/chunks/app/fpt-can-tho/page-6c06e093c525c863.js"
     ],
     "/dieu-khoan/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -106,18 +106,6 @@
       "static/chunks/main-app-eca215e4c195e0f0.js",
       "static/chunks/543-8e654143dacbe00d.js",
       "static/chunks/app/dieu-khoan/page-c6eefe290bba228f.js"
-    ],
-    "/hoi-dap/page": [
-      "static/chunks/webpack-bfaf2622c50ad3e2.js",
-      "static/chunks/d37c603c-55103a7e8f86740a.js",
-      "static/chunks/230-43fe802a5269f085.js",
-      "static/chunks/main-app-eca215e4c195e0f0.js",
-      "static/chunks/543-8e654143dacbe00d.js",
-      "static/chunks/166-f44120aa1765828f.js",
-      "static/chunks/854-492089e739f881c1.js",
-      "static/chunks/167-ba8ff955300a9d63.js",
-      "static/chunks/311-9978515590f4535a.js",
-      "static/chunks/app/hoi-dap/page-be960579a8372b83.js"
     ],
     "/fpt-soc-trang/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -132,7 +120,7 @@
       "static/chunks/840-7886ab0551522602.js",
       "static/chunks/226-dde2532af6eac819.js",
       "static/chunks/385-4261d7b4f888d2d0.js",
-      "static/chunks/app/fpt-soc-trang/page-e4292caa17251dfb.js"
+      "static/chunks/app/fpt-soc-trang/page-ba21d8c36fd38fc5.js"
     ],
     "/lap-mang-fpt/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -146,7 +134,7 @@
       "static/chunks/311-9978515590f4535a.js",
       "static/chunks/840-7886ab0551522602.js",
       "static/chunks/226-dde2532af6eac819.js",
-      "static/chunks/app/lap-mang-fpt/page-596a8cd9bb2e20ac.js"
+      "static/chunks/app/lap-mang-fpt/page-4aa1320e16db009d.js"
     ],
     "/khuyen-mai/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -160,7 +148,27 @@
       "static/chunks/311-9978515590f4535a.js",
       "static/chunks/385-4261d7b4f888d2d0.js",
       "static/chunks/702-123bc2ce66efd34f.js",
-      "static/chunks/app/khuyen-mai/page-93078c20c40123d6.js"
+      "static/chunks/app/khuyen-mai/page-4283b5248a49e0fc.js"
+    ],
+    "/tao-qr/page": [
+      "static/chunks/webpack-bfaf2622c50ad3e2.js",
+      "static/chunks/d37c603c-55103a7e8f86740a.js",
+      "static/chunks/230-43fe802a5269f085.js",
+      "static/chunks/main-app-eca215e4c195e0f0.js",
+      "static/chunks/973-b0d7add66eb5285f.js",
+      "static/chunks/app/tao-qr/page-6910fb801c636c22.js"
+    ],
+    "/hoi-dap/page": [
+      "static/chunks/webpack-bfaf2622c50ad3e2.js",
+      "static/chunks/d37c603c-55103a7e8f86740a.js",
+      "static/chunks/230-43fe802a5269f085.js",
+      "static/chunks/main-app-eca215e4c195e0f0.js",
+      "static/chunks/543-8e654143dacbe00d.js",
+      "static/chunks/166-f44120aa1765828f.js",
+      "static/chunks/854-492089e739f881c1.js",
+      "static/chunks/167-ba8ff955300a9d63.js",
+      "static/chunks/311-9978515590f4535a.js",
+      "static/chunks/app/hoi-dap/page-f8a95fcbca311e12.js"
     ],
     "/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -175,23 +183,7 @@
       "static/chunks/840-7886ab0551522602.js",
       "static/chunks/226-dde2532af6eac819.js",
       "static/chunks/385-4261d7b4f888d2d0.js",
-      "static/chunks/app/page-90b4ab0d288dba74.js"
-    ],
-    "/tao-qr/page": [
-      "static/chunks/webpack-bfaf2622c50ad3e2.js",
-      "static/chunks/d37c603c-55103a7e8f86740a.js",
-      "static/chunks/230-43fe802a5269f085.js",
-      "static/chunks/main-app-eca215e4c195e0f0.js",
-      "static/chunks/973-b0d7add66eb5285f.js",
-      "static/chunks/app/tao-qr/page-b89ed88ece809c9a.js"
-    ],
-    "/chinh-sach-bao-mat/page": [
-      "static/chunks/webpack-bfaf2622c50ad3e2.js",
-      "static/chunks/d37c603c-55103a7e8f86740a.js",
-      "static/chunks/230-43fe802a5269f085.js",
-      "static/chunks/main-app-eca215e4c195e0f0.js",
-      "static/chunks/543-8e654143dacbe00d.js",
-      "static/chunks/app/chinh-sach-bao-mat/page-6a89b561ac0f22f0.js"
+      "static/chunks/app/page-1a826f5a6f9f0d2e.js"
     ],
     "/quy-trinh-lap-dat/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -203,7 +195,15 @@
       "static/chunks/854-492089e739f881c1.js",
       "static/chunks/167-ba8ff955300a9d63.js",
       "static/chunks/311-9978515590f4535a.js",
-      "static/chunks/app/quy-trinh-lap-dat/page-57f443ab9c644acf.js"
+      "static/chunks/app/quy-trinh-lap-dat/page-3f098924740c0200.js"
+    ],
+    "/chinh-sach-bao-mat/page": [
+      "static/chunks/webpack-bfaf2622c50ad3e2.js",
+      "static/chunks/d37c603c-55103a7e8f86740a.js",
+      "static/chunks/230-43fe802a5269f085.js",
+      "static/chunks/main-app-eca215e4c195e0f0.js",
+      "static/chunks/543-8e654143dacbe00d.js",
+      "static/chunks/app/chinh-sach-bao-mat/page-6a89b561ac0f22f0.js"
     ],
     "/wifi-6/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -217,7 +217,7 @@
       "static/chunks/311-9978515590f4535a.js",
       "static/chunks/840-7886ab0551522602.js",
       "static/chunks/226-dde2532af6eac819.js",
-      "static/chunks/app/wifi-6/page-527d96aec0645a36.js"
+      "static/chunks/app/wifi-6/page-cddf156151f9ff35.js"
     ],
     "/truyen-hinh-fpt/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -230,15 +230,7 @@
       "static/chunks/167-ba8ff955300a9d63.js",
       "static/chunks/311-9978515590f4535a.js",
       "static/chunks/840-7886ab0551522602.js",
-      "static/chunks/app/truyen-hinh-fpt/page-86a2376c21667508.js"
-    ],
-    "/tin-tuc/page": [
-      "static/chunks/webpack-bfaf2622c50ad3e2.js",
-      "static/chunks/d37c603c-55103a7e8f86740a.js",
-      "static/chunks/230-43fe802a5269f085.js",
-      "static/chunks/main-app-eca215e4c195e0f0.js",
-      "static/chunks/543-8e654143dacbe00d.js",
-      "static/chunks/app/tin-tuc/page-3c39ec4f8bf1459a.js"
+      "static/chunks/app/truyen-hinh-fpt/page-8f2fac5351737181.js"
     ],
     "/tin-tuc/[slug]/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -248,7 +240,15 @@
       "static/chunks/543-8e654143dacbe00d.js",
       "static/chunks/854-492089e739f881c1.js",
       "static/chunks/167-ba8ff955300a9d63.js",
-      "static/chunks/app/tin-tuc/[slug]/page-f5ec97307ae598d2.js"
+      "static/chunks/app/tin-tuc/[slug]/page-e8a5f06de5a0c6dd.js"
+    ],
+    "/tin-tuc/page": [
+      "static/chunks/webpack-bfaf2622c50ad3e2.js",
+      "static/chunks/d37c603c-55103a7e8f86740a.js",
+      "static/chunks/230-43fe802a5269f085.js",
+      "static/chunks/main-app-eca215e4c195e0f0.js",
+      "static/chunks/543-8e654143dacbe00d.js",
+      "static/chunks/app/tin-tuc/page-3c39ec4f8bf1459a.js"
     ],
     "/admin/page": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -257,9 +257,9 @@
       "static/chunks/main-app-eca215e4c195e0f0.js",
       "static/css/a66e5eb593a0e74f.css",
       "static/chunks/543-8e654143dacbe00d.js",
-      "static/chunks/262-1991e3a7c6f8160a.js",
+      "static/chunks/849-fdb6ed97555b5ad7.js",
       "static/chunks/854-492089e739f881c1.js",
-      "static/chunks/app/admin/page-8dcbb34234b6c236.js"
+      "static/chunks/app/admin/page-5bdc107e5ecfdc26.js"
     ],
     "/admin/layout": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
@@ -275,7 +275,7 @@
       "static/chunks/main-app-eca215e4c195e0f0.js",
       "static/chunks/543-8e654143dacbe00d.js",
       "static/chunks/854-492089e739f881c1.js",
-      "static/chunks/app/cam-on/page-fdf0a5d8ac231cd1.js"
+      "static/chunks/app/cam-on/page-51e636bdebe872b3.js"
     ],
     "/cam-on/layout": [
       "static/chunks/webpack-bfaf2622c50ad3e2.js",
