@@ -456,6 +456,7 @@ export default function TrafficManagement({
                       </div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
                         {item.location} • {item.device}
+                        {item.isp ? ` • ${item.isp}` : ""}
                         {item.visitorId ? ` • ${item.visitorId}` : ""}
                       </div>
                     </td>
@@ -468,6 +469,11 @@ export default function TrafficManagement({
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10.5px] border border-amber-200">
                           🟠 Cần theo dõi
                         </span>
+                      )}
+                      {item.reason && (
+                        <div className="text-[10.5px] text-slate-600 mt-1 font-medium">
+                          {item.reason}
+                        </div>
                       )}
                     </td>
                     <td role="cell" data-label="Lượt Ads" className="py-2.5 px-3">

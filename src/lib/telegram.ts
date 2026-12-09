@@ -189,6 +189,9 @@ export interface ClickFraudAlertData {
   device: string;
   keywords: string[];
   campaign?: string;
+  ipCategory?: string;
+  isp?: string;
+  reason?: string;
 }
 
 /**
@@ -209,13 +212,13 @@ export async function sendClickFraudAlert(data: ClickFraudAlertData): Promise<bo
 🚨 <b>CẢNH BÁO NGHI VẤN CLICK TẶC GOOGLE ADS!</b>
 ━━━━━━━━━━━━━━━━━━
 🌐 <b>IP nghi vấn:</b> <code>${escapeHtml(data.ip)}</code>
-📍 <b>Vị trí:</b> ${escapeHtml(data.location || "Không xác định")}
+${data.reason ? `⚠️ <b>Lý do:</b> ${escapeHtml(data.reason)}\n` : ""}${data.isp ? `🏢 <b>Nhà mạng:</b> ${escapeHtml(data.isp)}\n` : ""}📍 <b>Vị trí:</b> ${escapeHtml(data.location || "Không xác định")}
 🔁 <b>Tần suất:</b> ${data.totalAdsClicks} lượt truy cập Ads (${data.uniqueGclids > 0 ? `${data.uniqueGclids} mã GCLID` : "cùng phiên/lặp"})
 🔍 <b>Từ khóa:</b> <code>${escapeHtml(kwText)}</code>
 ${data.campaign ? `🎯 <b>Chiến dịch:</b> ${escapeHtml(data.campaign)}\n` : ""}📱 <b>Thiết bị:</b> ${escapeHtml(data.device)}
 ⏰ <b>Thời gian:</b> ${nowStr}
 ━━━━━━━━━━━━━━━━━━
-👉 <i>Hãy copy IP <code>${escapeHtml(data.ip)}</code> đưa vào mục <b>Loại trừ IP</b> trên Google Ads hoặc kiểm tra tại https://gofpt.vn/admin</i>
+👉 <i>Đã lưu vào danh sách IP chờ chặn tại https://gofpt.vn/admin — copy dán vào <b>Loại trừ IP</b> trên Google Ads.</i>
 `.trim();
 
   try {

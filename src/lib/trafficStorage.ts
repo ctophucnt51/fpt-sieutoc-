@@ -66,6 +66,9 @@ export interface SuspiciousIpReport {
   lastSeen: string;
   conversionActions?: string[];
   hasConversion?: boolean;
+  ipCategory?: string;
+  isp?: string;
+  reason?: string;
   riskLevel: "high" | "medium";
   status: "pending" | "blocked" | "whitelisted";
 }
@@ -148,6 +151,9 @@ export interface ClickFraudTrigger {
   device: string;
   keywords: string[];
   campaign?: string;
+  ipCategory?: string;
+  isp?: string;
+  reason?: string;
 }
 
 export function recordPageview(input: {
@@ -252,7 +258,15 @@ export function recordPageview(input: {
     );
 
     const uniqueGclids = new Set(ipAdsVisits.map((v) => v.gclid).filter(Boolean));
-    const isSuspicious = uniqueGclids.size >= 2 || ipAdsVisits.length >= 3;
+    const hasConversionIn24h = ipAdsVisits.some((v) =>
+      (v.actions || []).some((a) => CONVERSION_ACTIONS.has(a))
+    );
+    const isDatacenterOrProxy =
+      input.ipCategory === "hosting" || input.ipCategory === "proxy";
+    const isRepeatNoConversion =
+      !hasConversionIn24h && (uniqueGclids.size >= 2 || ipAdsVisits.length >= 2);
+    const isSuspicious =
+      isDatacenterOrProxy || isRepeatNoConversion || uniqueGclids.size >= 3;
 
     if (isSuspicious) {
       const alertedIps = store.alertedIps || {};
@@ -265,6 +279,14 @@ export function recordPageview(input: {
         const keywords = Array.from(
           new Set(ipAdsVisits.map((v) => v.term).filter((t): t is string => Boolean(t)))
         );
+        const reason =
+          input.ipCategory === "hosting"
+            ? "IP Datacenter / Bot qua Google Ads"
+            : input.ipCategory === "proxy"
+            ? "IP VPN / Proxy qua Google Ads"
+            : uniqueGclids.size >= 2
+            ? "Đổi nhiều mã GCLID trên cùng IP trong 24h (0 đơn)"
+            : "Bấm quảng cáo ≥ 2 lần trong 24h (0 đơn)";
         fraudAlert = {
           ip: input.ip,
           location: input.location || "Không xác định",
@@ -273,6 +295,9 @@ export function recordPageview(input: {
           device: input.device === "mobile" ? "Mobile" : "Desktop",
           keywords,
           campaign: input.campaign,
+          ipCategory: input.ipCategory,
+          isp: input.isp,
+          reason,
         };
       }
     }
@@ -314,15 +339,19 @@ export function analyzeClickFraud(store: TrafficStore): SuspiciousIpReport[] {
     const uniqueSessions = new Set(list.map((v) => v.sessionId).filter(Boolean));
     const uniqueVisitors = new Set(list.map((v) => v.visitorId).filter(Boolean));
 
-    // Flag IP if >= 2 total Ads visits or >= 2 unique GCLIDs
-    if (list.length < 2 && uniqueGclids.size < 2) continue;
+    const hasDatacenterOrProxy = list.some(
+      (v) => v.ipCategory === "hosting" || v.ipCategory === "proxy"
+    );
+
+    // Flag IP if >= 2 total Ads visits, >= 2 unique GCLIDs, or Datacenter/Proxy via Google Ads
+    if (list.length < 2 && uniqueGclids.size < 2 && !hasDatacenterOrProxy) continue;
 
     for (const vid of Array.from(uniqueVisitors)) {
       if (vid) flaggedSingleIpVisitors.add(vid);
     }
 
     const riskLevel: "high" | "medium" =
-      uniqueGclids.size >= 2 || list.length >= 3 ? "high" : "medium";
+      uniqueGclids.size >= 2 || list.length >= 3 || hasDatacenterOrProxy ? "high" : "medium";
 
     const status: "pending" | "blocked" | "whitelisted" = blockedSet.has(ip)
       ? "blocked"
@@ -340,6 +369,17 @@ export function analyzeClickFraud(store: TrafficStore): SuspiciousIpReport[] {
     const conversionActions = Array.from(
       new Set(list.flatMap((v) => v.actions || []).filter((a) => CONVERSION_ACTIONS.has(a)))
     );
+    const flaggedCategory = list.find(
+      (v) => v.ipCategory === "hosting" || v.ipCategory === "proxy"
+    )?.ipCategory;
+    const reason =
+      flaggedCategory === "hosting"
+        ? "IP Datacenter / Bot"
+        : flaggedCategory === "proxy"
+        ? "IP VPN / Proxy"
+        : uniqueGclids.size >= 2
+        ? "Đổi nhiều GCLID"
+        : "Lặp click Ads";
 
     reports.push({
       ip,
@@ -358,6 +398,9 @@ export function analyzeClickFraud(store: TrafficStore): SuspiciousIpReport[] {
       lastSeen: timestamps[timestamps.length - 1],
       conversionActions,
       hasConversion: conversionActions.length > 0,
+      ipCategory: flaggedCategory || list[0]?.ipCategory,
+      isp: list[0]?.isp,
+      reason,
       riskLevel,
       status,
     });
