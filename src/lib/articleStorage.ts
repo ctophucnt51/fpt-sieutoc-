@@ -32,39 +32,40 @@ const INITIAL_ARTICLES: Article[] = [
     id: "art-fpt-can-tho-khuyen-mai-2026",
     slug: "bang-gia-lap-mang-fpt-can-tho-khuyen-mai-moi-nhat",
     title: "Lắp Mạng FPT Cần Thơ: Bảng Giá Cước 2026 & Ưu Đãi Mới Nhất Tại FPT Cần Thơ",
-    excerpt: "Tổng hợp chi tiết chương trình lắp mạng FPT Cần Thơ mới nhất 2026. FPT Cần Thơ ưu đãi gói chỉ Internet Wi-Fi 6 195.000đ/tháng, Combo Ngoại Hạng Anh 220.000đ/tháng, tặng kèm Camera AI an ninh miễn phí và lắp đặt trong 24 giờ.",
+    excerpt: "Tổng hợp chi tiết chương trình lắp mạng FPT Cần Thơ mới nhất 2026. Gói chỉ Internet Wi-Fi 6 từ 195.000đ/tháng, Combo Ngoại Hạng Anh 220.000đ/tháng (đã gồm VAT), khảo sát 0đ và lắp đặt trong 24 giờ.",
     content: `
       <h2>1. Tổng quan dịch vụ Lắp mạng FPT Cần Thơ</h2>
-      <p>Dịch vụ <strong>lắp mạng FPT Cần Thơ</strong> do <strong>FPT Cần Thơ</strong> cung cấp hiện đã phủ sóng 100% hạ tầng cáp quang băng rộng thế hệ mới tại khắp các phường, xã trực thuộc Thành phố Cần Thơ. Với công nghệ cáp quang FTTH kết hợp chuẩn Wi-Fi 6 tiên tiến, <strong>FPT Cần Thơ</strong> mang lại trải nghiệm truy cập Internet siêu tốc, đáp ứng hoàn hảo cho việc học tập trực tuyến, giải trí phim ảnh 4K, livestream bán hàng và chơi game mượt mà.</p>
+      <p>Dịch vụ <a href="/fpt-can-tho"><strong>lắp mạng FPT Cần Thơ</strong></a> hiện đã phủ sóng rộng khắp hạ tầng cáp quang băng rộng thế hệ mới tại các phường, xã trực thuộc Thành phố Cần Thơ. Với công nghệ cáp quang FTTH kết hợp chuẩn <a href="/wifi-6">Wi-Fi 6</a> tiên tiến, đường truyền đáp ứng ổn định cho học tập trực tuyến, giải trí 4K, bán hàng online và làm việc từ xa.</p>
       
-      <h2>2. Bảng giá lắp mạng FPT Cần Thơ cho cá nhân & gia đình</h2>
-      <p>Khi đăng ký <strong>lắp mạng FPT Cần Thơ</strong>, khách hàng được ưu tiên lựa chọn 2 gói cước chiến lược phù hợp nhất:</p>
+      <h2>2. Bảng giá lắp mạng FPT Cần Thơ cho cá nhân &amp; gia đình</h2>
+      <p>Khi đăng ký tại trang <a href="/fpt-can-tho">FPT Cần Thơ</a> hoặc xem chi tiết tại <a href="/bang-gia">bảng giá cước FPT</a>, khách hàng có thể chọn 2 nhóm gói cước phổ biến nhất (giá đã gồm 10% VAT):</p>
       <ul>
-        <li><strong>Gói chỉ Internet Wi-Fi 6 (195.000đ/tháng):</strong> Tốc độ truyền tải siêu tốc lên đến 1 Gbps (1000 Mbps), hỗ trợ kết nối từ 10 - 25 thiết bị đồng thời. Trang bị Modem Wi-Fi 6 hai băng tần miễn phí theo chính sách gói cước.</li>
-        <li><strong>Gói Combo Internet + Truyền hình + Ngoại Hạng Anh (220.000đ/tháng):</strong> Thưởng thức Bản quyền trọn vẹn các trận đấu Ngoại Hạng Anh (EPL) bản quyền Full HD cùng gần 170 kênh truyền hình FPT Play trên Smart TV, Smartphone, Tablet mà không cần đầu thu Box rườm rà.</li>
+        <li><strong><a href="/lap-mang-fpt">Gói chỉ Internet Wi-Fi 6 (từ 195.000đ/tháng)</a>:</strong> Tốc độ truyền tải đến 1 Gbps (1000 Mbps), đáp ứng tốt cho 10 – 25 thiết bị đồng thời, trang bị Modem Wi-Fi 6 hai băng tần theo chính sách gói cước.</li>
+        <li><strong><a href="/combo-ngoai-hang-anh">Gói Combo Internet + Truyền hình + Ngoại Hạng Anh (từ 220.000đ/tháng)</a>:</strong> Xem trực tiếp Bản quyền Ngoại Hạng Anh (EPL) cùng hệ thống kênh FPT Play trên Smart TV và điện thoại mà không cần đầu thu Box.</li>
       </ul>
 
-      <h2>3. chương trình ưu đãi hấp dẫn từ FPT Cần Thơ</h2>
-      <p>Đặc biệt trong tháng này, khách hàng hoàn tất thủ tục đăng ký <strong>lắp mạng FPT Cần Thơ</strong> sẽ nhận ngay gói quà tặng an ninh giá trị cao:</p>
+      <h2>3. Chương trình hỗ trợ lắp đặt tại FPT Cần Thơ</h2>
+      <p>Khách hàng hoàn tất thủ tục đăng ký <strong>lắp mạng FPT Cần Thơ</strong> được hỗ trợ đầy đủ theo chính sách gói cước &amp; khu vực:</p>
       <ul>
-        <li><strong>Trang bị Modem Wi-Fi 6 & Tặng Camera AI miễn phí:</strong> Camera FPT thông minh độ phân giải Full HD, nhận diện chuyển động người bằng AI và lưu trữ đám mây Cloud bảo mật chuẩn quốc tế Tier III.</li>
-        <li><strong>Khảo sát hạ tầng 0 đồng:</strong> Kỹ thuật viên <strong>FPT Cần Thơ</strong> kiểm tra tuyến cáp và tư vấn vị trí lắp đặt tận nơi không thu bất kỳ khoản phí nào.</li>
-        <li><strong>Thi công siêu tốc trong 24 giờ:</strong> Kéo cáp quang, cấu hình thiết bị và kích hoạt đường truyền hoàn tất ngay trong ngày.</li>
+        <li><strong>Trang bị Modem Wi-Fi 6 &amp; hỗ trợ <a href="/camera-fpt">Camera FPT AI</a>:</strong> Camera thông minh độ phân giải Full HD, nhận diện chuyển động người bằng AI và lưu trữ Cloud chuẩn Tier III.</li>
+        <li><strong>Khảo sát hạ tầng 0 đồng:</strong> Kỹ thuật viên kiểm tra port cáp quang và tư vấn vị trí đặt Modem tận nơi.</li>
+        <li><strong>Thi công nhanh trong 24 giờ:</strong> Kéo cáp quang, cấu hình thiết bị và bàn giao đường truyền hoàn tất trong ngày.</li>
       </ul>
 
       <h2>4. Phạm vi phục vụ của FPT Cần Thơ</h2>
-      <p><strong>FPT Cần Thơ</strong> tiếp nhận đăng ký và bảo trì kỹ thuật tại tất cả 31 Phường và 72 Xã thuộc Thành phố Cần Thơ (sau sáp nhập đơn vị hành chính 07/2025):</p>
+      <p>Hệ thống tiếp nhận đăng ký và bảo trì kỹ thuật tại 31 Phường và 72 Xã thuộc Thành phố Cần Thơ, cùng các khu vực lân cận như <a href="/fpt-hau-giang">FPT Hậu Giang</a> và <a href="/fpt-soc-trang">FPT Sóc Trăng</a>:</p>
       <ul>
         <li>Phường Ninh Kiều, Cái Khế, Tân An, An Bình, Thới An Đông, Bình Thủy, Long Tuyền, Cái Răng, Hưng Phú, Ô Môn, Phước Thới, Thới Long, Thốt Nốt, Thuận Hưng, Tân Lộc...</li>
         <li>Các xã Phong Điền, Nhơn Ái, Thới Lai, Đông Thuận, Cờ Đỏ, Vĩnh Thạnh, Thạnh Lộc, Vị Thanh, Ngã Bảy, Sóc Trăng, Vĩnh Châu...</li>
       </ul>
 
       <h2>5. Hướng dẫn liên hệ đăng ký lắp mạng FPT Cần Thơ</h2>
-      <p>Khách hàng có nhu cầu tư vấn hoặc đăng ký <strong>lắp mạng FPT Cần Thơ</strong> chỉ cần chuẩn bị ảnh Căn cước công dân (CCCD) và liên hệ qua:</p>
+      <p>Khách hàng có nhu cầu tư vấn hoặc đăng ký <a href="/fpt-can-tho">lắp mạng FPT Cần Thơ</a> chỉ cần chuẩn bị ảnh Căn cước công dân (CCCD) và liên hệ qua:</p>
       <div class="p-4 rounded-2xl bg-orange-50 border border-orange-200 text-slate-800 my-4">
-        <p><strong>Hotline tư vấn FPT Cần Thơ:</strong> <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a> (Hỗ trợ 24/7)</p>
+        <p><strong>Địa chỉ hỗ trợ:</strong> Số 10 Phan Văn Trị, Phường Ninh Kiều, Thành phố Cần Thơ</p>
+        <p class="mt-1"><strong>Hotline tư vấn 24/7:</strong> <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a></p>
         <p class="mt-1"><strong>Zalo hỗ trợ trực tiếp:</strong> <a href="https://zalo.me/0878800400" target="_blank" class="text-blue-600 font-bold">0878 800 400</a></p>
-        <p class="mt-1"><strong>Đăng ký trực tuyến:</strong> Điền thông tin vào form trên website để chuyên viên FPT Cần Thơ gọi lại sau 5 - 15 phút.</p>
+        <p class="mt-1"><strong>Đăng ký trực tuyến:</strong> Điền thông tin kiểm tra hạ tầng tại <a href="/fpt-can-tho" class="text-fpt-orange font-bold">gofpt.vn/fpt-can-tho</a> để chuyên viên gọi lại sau 5 – 15 phút.</p>
       </div>
     `,
     category: "khuyen-mai",
@@ -76,26 +77,26 @@ const INITIAL_ARTICLES: Article[] = [
     views: 1520,
     readTimeMinutes: 4,
     createdAt: "2026-10-20T08:30:00.000Z",
-    updatedAt: "2026-10-26T14:20:00.000Z",
+    updatedAt: "2026-12-09T15:56:00.000Z",
   },
   {
     id: "art-danh-gia-wifi-6-fpt",
     slug: "danh-gia-toc-do-wifi-6-khi-lap-mang-fpt-can-tho",
     title: "Đánh Giá Tốc Độ Wi-Fi 6 Khi Lắp Mạng FPT Cần Thơ Cho Hộ Gia Đình",
-    excerpt: "Trải nghiệm thực tế tốc độ mạng Wi-Fi 6 khi đăng ký lắp mạng FPT Cần Thơ. FPT Cần Thơ trang bị thiết bị Wi-Fi 6 thế hệ mới giúp sóng khỏe, ping dưới 10ms, phủ kín nhà phố nhiều tầng.",
+    excerpt: "Trải nghiệm thực tế tốc độ mạng Wi-Fi 6 khi đăng ký lắp mạng FPT Cần Thơ. Thiết bị Wi-Fi 6 thế hệ mới giúp sóng khỏe, ping dưới 10ms, phủ kín nhà phố nhiều tầng.",
     content: `
       <h2>1. Vì sao nên chọn Wi-Fi 6 khi lắp mạng FPT Cần Thơ?</h2>
-      <p>Khi đăng ký <strong>lắp mạng FPT Cần Thơ</strong>, khách hàng được <strong>FPT Cần Thơ</strong> nâng cấp miễn phí theo chính sách gói cước thiết bị Modem Wi-Fi 6 chuẩn 802.11ax thế hệ mới nhất. So với thế hệ Wi-Fi 5 cũ, công nghệ mới của <strong>FPT Cần Thơ</strong> mang lại bước đột phá lớn về tốc độ và khả năng chịu tải.</p>
+      <p>Khi đăng ký <a href="/fpt-can-tho"><strong>lắp mạng FPT Cần Thơ</strong></a>, khách hàng được trang bị thiết bị Modem <a href="/wifi-6"><strong>Wi-Fi 6 chuẩn 802.11ax</strong></a> theo chính sách gói cước. So với thế hệ Wi-Fi 5 cũ, công nghệ mới trên các <a href="/lap-mang-fpt">gói Internet FPT</a> mang lại bước cải thiện rõ rệt về tốc độ và khả năng chịu tải nhiều thiết bị.</p>
       
       <h2>2. Kết quả đo kiểm thực tế tại Thành phố Cần Thơ</h2>
       <ul>
-        <li><strong>Tốc độ đo được:</strong> Tốc độ tải về thực tế đạt từ 850 Mbps - 1000 Mbps trên đường truyền gói Sky FPT Cần Thơ.</li>
-        <li><strong>Độ trễ (Ping):</strong> Giảm xuống dưới 10ms khi kết nối máy chủ trong nước, giúp game thủ chơi Liên Quân, FO4, Valorant, PUBG mượt mà không bị giật lag.</li>
-        <li><strong>Khả năng xuyên tường:</strong> Băng tần kép 2.4 GHz và 5 GHz với công nghệ Beamforming tập trung sóng đến thiết bị, phát xuyên 2 - 3 sàn bê tông tại nhà phố Cần Thơ mà sóng vẫn ổn định.</li>
+        <li><strong>Tốc độ đo được:</strong> Tốc độ tải về thực tế đạt từ 850 Mbps – 1000 Mbps trên đường truyền gói Sky (tham khảo <a href="/bang-gia">bảng giá gói cước FPT</a>).</li>
+        <li><strong>Độ trễ (Ping):</strong> Giảm xuống dưới 10ms khi kết nối máy chủ trong nước, giúp chơi game trực tuyến và họp video ổn định, hạn chế giật lag.</li>
+        <li><strong>Khả năng xuyên tường:</strong> Băng tần kép 2.4 GHz và 5 GHz với công nghệ Beamforming tập trung sóng đến thiết bị, phát ổn định qua 2 – 3 sàn bê tông tại nhà phố Cần Thơ.</li>
       </ul>
 
-      <h2>3. FPT Cần Thơ cam kết chất lượng dịch vụ</h2>
-      <p>Mọi khách hàng sử dụng dịch vụ <strong>lắp mạng FPT Cần Thơ</strong> đều được hưởng chế độ bảo hành và hỗ trợ đổi mới modem Wi-Fi 6 trong suốt thời gian sử dụng dịch vụ theo chính sách FPT Telecom. Khi gặp bất kỳ sự cố kỹ thuật nào, đội ngũ kỹ sư <strong>FPT Cần Thơ</strong> sẽ có mặt xử lý trong vòng 60 - 120 phút.</p>
+      <h2>3. Hỗ trợ kỹ thuật &amp; bảo trì tại Cần Thơ</h2>
+      <p>Khách hàng sử dụng dịch vụ <a href="/fpt-can-tho">lắp mạng FPT Cần Thơ</a> được hưởng chính sách bảo hành và hỗ trợ kỹ thuật thiết bị Wi-Fi 6 trong suốt thời gian sử dụng dịch vụ. Khi cần kiểm tra tuyến cáp hoặc tư vấn lắp mới, vui lòng liên hệ Hotline <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a>.</p>
     `,
     category: "huong-dan",
     categoryName: "Hướng Dẫn Kỹ Thuật",
@@ -106,27 +107,27 @@ const INITIAL_ARTICLES: Article[] = [
     views: 1040,
     readTimeMinutes: 3,
     createdAt: "2026-10-22T09:00:00.000Z",
-    updatedAt: "2026-10-26T14:20:00.000Z",
+    updatedAt: "2026-12-09T15:56:00.000Z",
   },
   {
     id: "art-camera-ai-fpt-an-toan",
     slug: "fpt-can-tho-tang-camera-ai-mien-phi-khi-lap-mang-moi",
-    title: "FPT Cần Thơ Tặng Camera AI An Ninh Miễn Phí Cho Khách Hàng Lắp Mạng Mới",
-    excerpt: "Chương trình ưu đãi đặc biệt từ FPT Cần Thơ: Tặng ngay 01 Camera FPT AI an ninh thông minh 0đ khi đăng ký lắp mạng FPT Cần Thơ. Lưu trữ Cloud Việt Nam bảo mật cao chuẩn quốc tế Tier III.",
+    title: "FPT Cần Thơ Hỗ Trợ Camera AI An Ninh Cho Khách Hàng Lắp Mạng Mới",
+    excerpt: "Tìm hiểu chương trình hỗ trợ Camera FPT AI an ninh 0đ theo chính sách gói cước khi đăng ký lắp mạng FPT Cần Thơ. Lưu trữ Cloud Việt Nam bảo mật chuẩn Tier III.",
     content: `
-      <h2>1. chương trình ưu đãi hấp dẫn từ FPT Cần Thơ</h2>
-      <p>Nhằm đồng hành cùng người dân Thành phố Cần Thơ trong việc bảo vệ an ninh tổ ấm và giám sát cửa hàng, <strong>FPT Cần Thơ</strong> triển khai chương trình đặc biệt: <strong>Tặng Camera FPT AI an ninh thông minh miễn phí</strong> cho mọi hợp đồng <strong>lắp mạng FPT Cần Thơ</strong> đăng ký mới.</p>
+      <h2>1. Chương trình hỗ trợ Camera AI từ FPT Cần Thơ</h2>
+      <p>Nhằm đồng hành cùng hộ gia đình và cửa hàng tại Thành phố Cần Thơ trong việc giám sát an ninh, dịch vụ <a href="/fpt-can-tho"><strong>lắp mạng FPT Cần Thơ</strong></a> triển khai chính sách hỗ trợ <a href="/camera-fpt"><strong>Camera FPT AI thông minh</strong></a> theo điều kiện gói cước và khu vực đăng ký mới.</p>
       
-      <h2>2. Ưu điểm vượt trội của Camera AI do FPT Cần Thơ cung cấp</h2>
+      <h2>2. Tính năng nổi bật của Camera AI FPT</h2>
       <ul>
-        <li><strong>Nhận diện người thông minh bằng AI:</strong> Phân biệt chuẩn xác giữa chuyển động của con người với xe cộ hay thú cưng, giảm thiểu tối đa cảnh báo giả.</li>
-        <li><strong>Lưu trữ dữ liệu đám mây Cloud tại Việt Nam:</strong> Toàn bộ dữ liệu video được mã hóa an toàn trên hệ thống máy chủ FPT đạt chuẩn quốc tế Tier III, đảm bảo quyền riêng tư và không lo bị trộm thẻ nhớ.</li>
-        <li><strong>Hình ảnh sắc nét Full HD ban đêm:</strong> Hồng ngoại tầm xa quan sát rõ mặt người ngay cả trong bóng tối hoàn toàn.</li>
-        <li><strong>Đàm thoại 2 chiều to rõ:</strong> Dễ dàng nhắc nhở con nhỏ hoặc trao đổi với người thân từ xa qua ứng dụng FPT Camera trên điện thoại.</li>
+        <li><strong>Nhận diện người thông minh bằng AI:</strong> Phân biệt chuyển động của con người với xe cộ hay thú cưng, giúp giảm cảnh báo nhầm.</li>
+        <li><strong>Lưu trữ dữ liệu đám mây Cloud tại Việt Nam:</strong> Dữ liệu video được mã hóa trên hệ thống máy chủ đạt chuẩn quốc tế Tier III, hạn chế rủi ro mất dữ liệu khi hỏng thẻ nhớ.</li>
+        <li><strong>Hình ảnh sắc nét Full HD ban đêm:</strong> Hồng ngoại tầm xa hỗ trợ quan sát rõ trong điều kiện thiếu sáng.</li>
+        <li><strong>Đàm thoại 2 chiều:</strong> Dễ dàng trao đổi với người thân hoặc nhắc nhở giao nhận hàng từ xa qua ứng dụng FPT Camera.</li>
       </ul>
 
-      <h2>3. Cách nhận ưu đãi từ FPT Cần Thơ ngay hôm nay</h2>
-      <p>Để nhận trọn bộ Modem Wi-Fi 6 & Camera AI miễn phí từ <strong>FPT Cần Thơ</strong>, quý khách hãy liên hệ Hotline <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a> để được chuyên viên <strong>lắp mạng FPT Cần Thơ</strong> hỗ trợ khảo sát và lên hồ sơ lắp đặt trong 24 giờ.</p>
+      <h2>3. Cách kiểm tra ưu đãi Camera AI khi lắp mạng mới</h2>
+      <p>Để xem chi tiết thiết bị <a href="/camera-fpt">Camera FPT AI</a> và <a href="/bang-gia">bảng giá gói Internet Wi-Fi 6</a> áp dụng tại địa chỉ nhà bạn, hãy liên hệ Hotline <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a> hoặc đăng ký trực tiếp tại <a href="/fpt-can-tho">trang FPT Cần Thơ</a> để được khảo sát 0đ và lắp đặt trong 24 giờ.</p>
     `,
     category: "tin-tuc",
     categoryName: "Tin Tức FPT",
@@ -137,7 +138,117 @@ const INITIAL_ARTICLES: Article[] = [
     views: 920,
     readTimeMinutes: 3,
     createdAt: "2026-10-24T11:00:00.000Z",
-    updatedAt: "2026-10-26T14:20:00.000Z",
+    updatedAt: "2026-12-09T15:56:00.000Z",
+  },
+  {
+    id: "art-lap-mang-fpt-soc-trang-2026",
+    slug: "lap-mang-fpt-soc-trang-bang-gia-wifi-6-va-khu-vuc-ho-tro",
+    title: "Lắp Mạng FPT Sóc Trăng: Bảng Giá Wi-Fi 6 Từ 195K & Khu Vực",
+    excerpt: "Cập nhật bảng giá lắp mạng FPT Sóc Trăng 2026 từ 195.000đ/tháng (gồm VAT), Combo Ngoại Hạng Anh 220.000đ/tháng. Khảo sát 0đ, lắp nhanh 24h tại Sóc Trăng, Vĩnh Châu, Kế Sách.",
+    content: `
+      <h2>1. Nhu cầu lắp mạng FPT Sóc Trăng &amp; khu vực hỗ trợ</h2>
+      <p>Dịch vụ <a href="/fpt-soc-trang"><strong>lắp mạng FPT Sóc Trăng</strong></a> hiện tiếp nhận khảo sát hạ tầng tận nơi 0đ tại trung tâm Phường Sóc Trăng, Phú Lợi, Mỹ Xuyên, khu vực KCN An Nghiệp và mở rộng sang Vĩnh Châu, Ngã Năm, Kế Sách, Trần Đề, Long Phú, Thạnh Trị.</p>
+
+      <h2>2. Bảng giá cước Internet Wi-Fi 6 tại Sóc Trăng</h2>
+      <p>Toàn bộ giá cước hiển thị trên <a href="/bang-gia">bảng giá FPT</a> và trang <a href="/fpt-soc-trang">FPT Sóc Trăng</a> đều đã bao gồm 10% VAT:</p>
+      <ul>
+        <li><strong><a href="/lap-mang-fpt">Gói SKY Wi-Fi 6 (từ 195.000đ/tháng)</a>:</strong> Tốc độ đến 1 Gbps, trang bị Modem Wi-Fi 6 hai băng tần theo chính sách gói cước, phù hợp hộ gia đình, nhà trọ và cửa hàng kinh doanh.</li>
+        <li><strong><a href="/combo-ngoai-hang-anh">Combo Internet + Ngoại Hạng Anh (từ 220.000đ/tháng)</a>:</strong> Tích hợp đường truyền Wi-Fi 6 và truyền hình FPT Play xem trực tiếp bóng đá Ngoại Hạng Anh trên Smart TV.</li>
+      </ul>
+
+      <h2>3. Thủ tục &amp; thời gian lắp đặt tại Sóc Trăng</h2>
+      <p>Khách hàng cá nhân chỉ cần ảnh CCCD 2 mặt. Sau khi chuyên viên kiểm tra port quang tại đúng địa chỉ ấp/khóm/phường, kỹ thuật viên khu vực Sóc Trăng sẽ hẹn lịch kéo cáp và bàn giao Wi-Fi trong vòng 24 giờ (chi tiết xem thêm tại <a href="/quy-trinh-lap-dat">quy trình lắp đặt 24h</a>).</p>
+
+      <h2>4. Thông tin liên hệ tư vấn FPT Sóc Trăng</h2>
+      <div class="not-prose my-4 p-4 sm:p-5 rounded-2xl bg-orange-50/70 border border-orange-200 text-slate-800 space-y-2 text-xs sm:text-sm">
+        <p><strong>📍 Văn phòng hỗ trợ:</strong> Số 10 Phan Văn Trị, Phường Ninh Kiều, Thành phố Cần Thơ</p>
+        <p><strong>📞 Hotline hỗ trợ 24/7:</strong> <a href="tel:0878800400" class="text-fpt-orange font-black hover:underline">0878 800 400</a></p>
+        <p><strong>💬 Zalo kiểm tra hạ tầng:</strong> <a href="https://zalo.me/0878800400" target="_blank" class="text-blue-600 font-bold hover:underline">0878 800 400</a></p>
+        <p><strong>✉️ Email hỗ trợ:</strong> <a href="mailto:PhucNT51@fpt.com" class="text-slate-900 font-semibold hover:underline">PhucNT51@fpt.com</a></p>
+      </div>
+    `,
+    category: "khuyen-mai",
+    categoryName: "Khuyến Mãi",
+    thumbnail: "/images/products/internet-family.png",
+    author: "FPT Telecom Cần Thơ",
+    published: true,
+    featured: false,
+    views: 310,
+    readTimeMinutes: 3,
+    createdAt: "2026-12-09T15:00:00.000Z",
+    updatedAt: "2026-12-09T15:56:00.000Z",
+  },
+  {
+    id: "art-lap-mang-fpt-hau-giang-2026",
+    slug: "lap-mang-fpt-hau-giang-vi-thanh-nga-bay-long-my",
+    title: "Lắp Mạng FPT Hậu Giang Tại Vị Thanh, Ngã Bảy & Long Mỹ",
+    excerpt: "Hướng dẫn đăng ký lắp mạng FPT Hậu Giang (Vị Thanh, Ngã Bảy, Long Mỹ, Châu Thành A, Phụng Hiệp). Cước từ 195.000đ/tháng đã gồm VAT, Modem Wi-Fi 6, lắp nhanh 24h.",
+    content: `
+      <h2>1. Hạ tầng cáp quang FPT tại khu vực Hậu Giang</h2>
+      <p>Kênh tiếp nhận <a href="/fpt-hau-giang"><strong>lắp mạng FPT Hậu Giang</strong></a> hỗ trợ kiểm tra hạ tầng cáp quang FTTH tận nơi tại Phường Vị Thanh, Vị Tân, Ngã Bảy, Long Mỹ, khu vực KCN Sông Hậu (Châu Thành A) và Phụng Hiệp.</p>
+
+      <h2>2. Các gói cước FPT Hậu Giang được chọn nhiều</h2>
+      <ul>
+        <li><strong><a href="/lap-mang-fpt">Gói chỉ Internet SKY (từ 195.000đ/tháng)</a>:</strong> Băng thông đến 1 Gbps, chịu tải ổn định nhiều điện thoại và laptop cùng lúc, trang bị Modem <a href="/wifi-6">Wi-Fi 6</a>.</li>
+        <li><strong><a href="/combo-ngoai-hang-anh">Combo Internet + Truyền hình FPT Play (từ 220.000đ/tháng)</a>:</strong> Vừa có Wi-Fi tốc độ cao vừa xem truyền hình và Ngoại Hạng Anh bản quyền.</li>
+      </ul>
+      <p>Bạn có thể đối chiếu đầy đủ các mức cước theo tháng tại <a href="/bang-gia">bảng giá lắp mạng FPT</a> trước khi quyết định.</p>
+
+      <h2>3. Quy trình kiểm tra tuyến cáp &amp; lắp đặt trong 24 giờ</h2>
+      <p>Chỉ cần để lại số điện thoại và tên phường/xã tại trang <a href="/fpt-hau-giang">FPT Hậu Giang</a> hoặc tham khảo <a href="/quy-trinh-lap-dat">quy trình 4 bước lắp đặt</a>, nhân viên sẽ kiểm tra port cáp quang gần nhà bạn và điều phối kỹ thuật viên địa bàn lắp đặt trong 24 giờ.</p>
+
+      <h2>4. Thông tin liên hệ tư vấn FPT Hậu Giang</h2>
+      <div class="not-prose my-4 p-4 sm:p-5 rounded-2xl bg-orange-50/70 border border-orange-200 text-slate-800 space-y-2 text-xs sm:text-sm">
+        <p><strong>📍 Văn phòng hỗ trợ:</strong> Số 10 Phan Văn Trị, Phường Ninh Kiều, Thành phố Cần Thơ</p>
+        <p><strong>📞 Hotline hỗ trợ 24/7:</strong> <a href="tel:0878800400" class="text-fpt-orange font-black hover:underline">0878 800 400</a></p>
+        <p><strong>💬 Zalo kiểm tra hạ tầng:</strong> <a href="https://zalo.me/0878800400" target="_blank" class="text-blue-600 font-bold hover:underline">0878 800 400</a></p>
+        <p><strong>✉️ Email hỗ trợ:</strong> <a href="mailto:PhucNT51@fpt.com" class="text-slate-900 font-semibold hover:underline">PhucNT51@fpt.com</a></p>
+      </div>
+    `,
+    category: "tin-tuc",
+    categoryName: "Tin Tức FPT",
+    thumbnail: "/images/products/modem-fpt-wifi6-real.png",
+    author: "FPT Telecom Cần Thơ",
+    published: true,
+    featured: false,
+    views: 280,
+    readTimeMinutes: 3,
+    createdAt: "2026-12-09T15:10:00.000Z",
+    updatedAt: "2026-12-09T15:56:00.000Z",
+  },
+  {
+    id: "art-so-sanh-goi-sky-va-combo-fpt-2026",
+    slug: "so-sanh-goi-sky-fpt-195k-va-combo-ngoai-hang-anh-220k",
+    title: "So Sánh Gói SKY FPT 195K & Combo Ngoại Hạng Anh 220K 2026",
+    excerpt: "Nên chọn gói SKY FPT 195.000đ/tháng, gói GIGA hay Combo Ngoại Hạng Anh 220.000đ/tháng? Xem bảng so sánh tốc độ, thiết bị Wi-Fi 6 và thủ tục lắp đặt cho nhà trọ, hộ gia đình.",
+    content: `
+      <h2>1. Khi nào nên chọn gói SKY FPT 195.000đ/tháng?</h2>
+      <p><a href="/lap-mang-fpt"><strong>Gói SKY FPT (từ 195.000đ/tháng, đã gồm 10% VAT)</strong></a> phù hợp với sinh viên, nhà trọ, căn hộ và hộ gia đình chủ yếu sử dụng Wi-Fi cho điện thoại, laptop, camera và làm việc trực tuyến mà không cần thêm gói truyền hình bản quyền thể thao.</p>
+
+      <h2>2. Khi nào nên chọn Combo Internet + Ngoại Hạng Anh 220.000đ/tháng?</h2>
+      <p>Chỉ chênh thêm 25.000đ/tháng, <a href="/combo-ngoai-hang-anh"><strong>Combo Giga + Ngoại Hạng Anh (220.000đ/tháng)</strong></a> bổ sung quyền xem truyền hình FPT Play và giải Ngoại Hạng Anh trên Smart TV, điện thoại, phù hợp gia đình có TV phòng khách hoặc quán cà phê nhỏ.</p>
+
+      <h2>3. Thủ tục đăng ký nhanh theo từng khu vực</h2>
+      <p>Khách hàng chỉ cần CCCD (không yêu cầu hộ khẩu tại nơi thuê trọ). Bạn có thể xem chi tiết <a href="/bang-gia">bảng giá các gói GIGA / SKY / META</a> hoặc chọn đúng trang khu vực để được kiểm tra hạ tầng 0đ: <a href="/fpt-can-tho">FPT Cần Thơ</a>, <a href="/fpt-soc-trang">FPT Sóc Trăng</a>, <a href="/fpt-hau-giang">FPT Hậu Giang</a>.</p>
+
+      <h2>4. Thông tin liên hệ tư vấn chọn gói</h2>
+      <div class="not-prose my-4 p-4 sm:p-5 rounded-2xl bg-orange-50/70 border border-orange-200 text-slate-800 space-y-2 text-xs sm:text-sm">
+        <p><strong>📍 Văn phòng hỗ trợ:</strong> Số 10 Phan Văn Trị, Phường Ninh Kiều, Thành phố Cần Thơ</p>
+        <p><strong>📞 Hotline hỗ trợ 24/7:</strong> <a href="tel:0878800400" class="text-fpt-orange font-black hover:underline">0878 800 400</a></p>
+        <p><strong>💬 Zalo tư vấn trực tiếp:</strong> <a href="https://zalo.me/0878800400" target="_blank" class="text-blue-600 font-bold hover:underline">0878 800 400</a></p>
+        <p><strong>✉️ Email hỗ trợ:</strong> <a href="mailto:PhucNT51@fpt.com" class="text-slate-900 font-semibold hover:underline">PhucNT51@fpt.com</a></p>
+      </div>
+    `,
+    category: "goi-cuoc",
+    categoryName: "Tư Vấn Gói Cước",
+    thumbnail: "/images/banners/combo-vvip-official.jpg",
+    author: "FPT Telecom Cần Thơ",
+    published: true,
+    featured: false,
+    views: 250,
+    readTimeMinutes: 3,
+    createdAt: "2026-12-09T15:20:00.000Z",
+    updatedAt: "2026-12-09T15:56:00.000Z",
   },
 ];
 
