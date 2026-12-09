@@ -392,6 +392,69 @@ ${ispLine}📱 <b>Thiết bị:</b> ${escapeHtml(deviceLabel)} • ${escapeHtml(
   }
 }
 
+export interface HeldConversionAlertData {
+  id: string;
+  eventType: string;
+  pagePath: string;
+  packageName?: string;
+  leadId?: string;
+  gclid?: string;
+  utm_source?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+}
+
+/**
+ * Send a Telegram alert when an incognito conversion is held for Admin review.
+ */
+export async function sendHeldConversionTelegramAlert(
+  data: HeldConversionAlertData
+): Promise<boolean> {
+  const { botToken, chatId, enabled } = getTelegramConfig();
+  if (!enabled || !botToken || !chatId) {
+    return false;
+  }
+
+  const nowStr = new Date().toLocaleString("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    hour12: false,
+  });
+
+  const eventLabel =
+    data.eventType === "hotline_click"
+      ? "Bấm gọi Hotline"
+      : data.eventType === "zalo_click"
+      ? "Bấm chat Zalo"
+      : "Gửi form đăng ký";
+
+  const msg = `
+🕵️ <b>GIỮ CHUYỂN ĐỔI ẨN DANH (CHỜ DUYỆT)</b>
+━━━━━━━━━━━━━━━━━━
+⚡ <b>Hành động:</b> ${escapeHtml(eventLabel)}
+🔗 <b>Trang đích:</b> ${escapeHtml(data.pagePath || "/")}
+${data.packageName ? `📦 <b>Gói quan tâm:</b> ${escapeHtml(data.packageName)}\n` : ""}${data.utm_term ? `🔍 <b>Từ khóa:</b> <code>${escapeHtml(data.utm_term)}</code>\n` : ""}${data.utm_campaign ? `📣 <b>Chiến dịch:</b> ${escapeHtml(data.utm_campaign)}\n` : ""}${data.gclid ? `🏷️ <b>GCLID:</b> <code>${escapeHtml(data.gclid.slice(0, 32))}${data.gclid.length > 32 ? "..." : ""}</code>\n` : ""}${data.leadId ? `🆔 <b>Lead ID:</b> <code>${escapeHtml(data.leadId)}</code>\n` : ""}⏰ <b>Thời gian:</b> ${nowStr}
+━━━━━━━━━━━━━━━━━━
+<i>Chưa gửi tín hiệu cho Google Ads. Vào /admin → Google Ads để duyệt nếu là khách thật.</i>
+`.trim();
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: msg,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")

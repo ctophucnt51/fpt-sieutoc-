@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { appendGoogleAdsEvent } from "@/lib/googleAdsStorage";
+import { sendHeldConversionTelegramAlert } from "@/lib/telegram";
 
 export async function POST(request: NextRequest) {
   try {
@@ -37,6 +38,22 @@ export async function POST(request: NextRequest) {
       isIncognito,
       status,
     });
+
+    if (status === "held_incognito") {
+      sendHeldConversionTelegramAlert({
+        id: record.id,
+        eventType: record.eventType,
+        pagePath: record.pagePath || "/",
+        packageName: record.packageName,
+        leadId: record.leadId,
+        gclid: record.gclid,
+        utm_source: record.utm_source,
+        utm_campaign: record.utm_campaign,
+        utm_term: record.utm_term,
+      }).catch((err) =>
+        console.warn("Telegram held conversion alert non-fatal error:", err)
+      );
+    }
 
     return NextResponse.json({ success: true, event: record });
   } catch (error) {
