@@ -37,8 +37,36 @@ export default function ProvinceLandingView({
   localFaqs,
   serviceNote,
 }: ProvinceLandingViewProps) {
+  const serviceSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: `Lắp Mạng Internet FPT ${shortName} Wi-Fi 6`,
+    serviceType: "Internet cáp quang Wi-Fi 6 & Truyền hình FPT Play",
+    provider: {
+      "@type": "LocalBusiness",
+      name: "FPT Siêu Tốc",
+      telephone: "+84878800400",
+      url: "https://gofpt.vn",
+    },
+    areaServed: [
+      { "@type": "AdministrativeArea", name: shortName },
+      ...districts.map((d) => ({ "@type": "Place", name: d })),
+    ],
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "VND",
+      price: "195000",
+      url: `https://gofpt.vn/${campaignContext}`,
+      availability: "https://schema.org/InStock",
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+      />
       <HeroSection
         badge={`FPT ${shortName} • Hỗ Trợ Khảo Sát & Lắp Đặt 24h`}
         headline={

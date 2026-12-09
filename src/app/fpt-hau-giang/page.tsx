@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import ProvinceLandingView from "@/components/landing/ProvinceLandingView";
 
 export const metadata: Metadata = {
-  title: "FPT Hậu Giang - Lắp Mạng Wi-Fi 6, Combo Ngoại Hạng Anh & Camera AI",
+  title: "Lắp Mạng FPT Hậu Giang Wi-Fi 6 Từ 195K",
   description:
-    "Đăng ký lắp mạng FPT khu vực Hậu Giang (TP. Cần Thơ) tốc độ đến 1 Gbps, trang bị Modem Wi-Fi 6. Hỗ trợ khảo sát & lắp đặt nhanh trong 24h tại Phường Vị Thanh, Vị Tân, Ngã Bảy, Long Mỹ và các xã lân cận.",
+    "Đăng ký lắp mạng FPT Hậu Giang từ 195.000đ/tháng (gồm VAT), tốc độ đến 1 Gbps, Modem Wi-Fi 6. Khảo sát 0đ, lắp đặt 24h tại Vị Thanh, Ngã Bảy, Long Mỹ, Phụng Hiệp.",
   alternates: {
     canonical: "/fpt-hau-giang",
   },

@@ -135,6 +135,8 @@ export default function RootLayout({
                 },
                 areaServed: [
                   { "@type": "City", name: "Thành phố Cần Thơ" },
+                  { "@type": "AdministrativeArea", name: "Sóc Trăng" },
+                  { "@type": "AdministrativeArea", name: "Hậu Giang" },
                   { "@type": "AdministrativeArea", name: "Đồng bằng sông Cửu Long" },
                 ],
                 openingHoursSpecification: {

@@ -9,7 +9,7 @@ import BottomCtaSection from "@/components/home/BottomCtaSection";
 export const metadata: Metadata = {
   title: "Lắp Mạng Internet FPT Cáp Quang Wi-Fi 6",
   description:
-    "Đăng ký Internet cáp quang FPT Wi-Fi 6 tốc độ từ 300 Mbps đến 1 Gbps. Trang bị Modem Wi-Fi 6 hai băng tần theo chính sách gói cước. Khảo sát và ký hợp đồng tận nhà trong 24 giờ.",
+    "Đăng ký Internet cáp quang FPT Wi-Fi 6 tốc độ 300 Mbps đến 1 Gbps, từ 195.000đ/tháng. Trang bị Modem Wi-Fi 6 theo gói, khảo sát và lắp đặt trong 24 giờ.",
   alternates: {
     canonical: "/lap-mang-fpt",
   },

@@ -18,6 +18,9 @@ export interface PageAuditResult {
 
 export const AUDITED_ROUTES: { route: string; name: string }[] = [
   { route: "/", name: "Trang chủ" },
+  { route: "/fpt-can-tho", name: "FPT Cần Thơ" },
+  { route: "/fpt-soc-trang", name: "FPT Sóc Trăng" },
+  { route: "/fpt-hau-giang", name: "FPT Hậu Giang" },
   { route: "/lap-mang-fpt", name: "Internet Wi-Fi 6" },
   { route: "/combo-ngoai-hang-anh", name: "Combo Ngoại Hạng Anh" },
   { route: "/truyen-hinh-fpt", name: "Truyền Hình FPT" },

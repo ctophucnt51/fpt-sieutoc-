@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import ProvinceLandingView from "@/components/landing/ProvinceLandingView";
 
 export const metadata: Metadata = {
-  title: "FPT Cần Thơ - Lắp Mạng Wi-Fi 6, Combo Ngoại Hạng Anh & Camera AI",
+  title: "Lắp Mạng FPT Cần Thơ Wi-Fi 6 Từ 195K",
   description:
-    "Đăng ký lắp mạng FPT Cần Thơ tốc độ đến 1 Gbps, trang bị Modem Wi-Fi 6. Hỗ trợ khảo sát & lắp đặt nhanh trong 24h tại 103 phường, xã thuộc TP. Cần Thơ mới (Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn, Thốt Nốt, Vị Thanh, Sóc Trăng...).",
+    "Đăng ký lắp mạng FPT Cần Thơ từ 195.000đ/tháng (gồm VAT), tốc độ đến 1 Gbps, Modem Wi-Fi 6. Khảo sát 0đ, lắp đặt 24h tại Ninh Kiều, Cái Răng, Ô Môn, Thốt Nốt.",
   alternates: {
     canonical: "/fpt-can-tho",
   },

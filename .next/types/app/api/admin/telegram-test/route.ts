@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-tg-report.Dwg4aB/src/app/api/admin/telegram-test/route.ts
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/api/admin/telegram-test/route.ts
 import * as entry from '../../../../../../src/app/api/admin/telegram-test/route.js'
 import type { NextRequest } from 'next/server.js'
 

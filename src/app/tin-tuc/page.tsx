@@ -210,14 +210,31 @@ export default function TinTucPage({
         </div>
 
         {/* Bottom Fast Consultation Banner - White Glassmorphism */}
-        <div className="mt-14 p-6 sm:p-8 rounded-2xl bg-white text-slate-900 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 border border-[#E4E8ED] shadow-[0_4px_16px_rgba(243,112,33,0.08)]">
-          <div className="space-y-1">
+        <div className="mt-14 p-6 sm:p-8 rounded-2xl bg-white text-slate-900 text-center sm:text-left flex flex-col lg:flex-row items-center justify-between gap-6 border border-[#E4E8ED] shadow-[0_4px_16px_rgba(243,112,33,0.08)]">
+          <div className="space-y-2">
             <h3 className="text-base sm:text-lg font-black tracking-tight text-slate-900">
               Cần Tư Vấn Khảo Sát Tuyến Cáp Nhanh Chóng?
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 font-normal">
-              Đội ngũ chuyên viên FPT hỗ trợ kiểm tra cổng quang tại nhà miễn phí trong 15 phút.
+              Đội ngũ chuyên viên hỗ trợ kiểm tra cổng quang tại nhà 0đ, báo giá minh bạch đã gồm 10% VAT.
             </p>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1 text-xs font-semibold">
+              <Link href="/fpt-can-tho" className="text-fpt-dark hover:underline">
+                FPT Cần Thơ
+              </Link>
+              <span className="text-slate-300">•</span>
+              <Link href="/fpt-soc-trang" className="text-fpt-dark hover:underline">
+                FPT Sóc Trăng
+              </Link>
+              <span className="text-slate-300">•</span>
+              <Link href="/fpt-hau-giang" className="text-fpt-dark hover:underline">
+                FPT Hậu Giang
+              </Link>
+              <span className="text-slate-300">•</span>
+              <Link href="/bang-gia" className="text-slate-700 hover:underline">
+                Bảng Giá Cước
+              </Link>
+            </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
