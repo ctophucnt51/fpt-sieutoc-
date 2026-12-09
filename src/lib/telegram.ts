@@ -295,7 +295,9 @@ ${statsLine}${highlightsBlock}${actionsBlock}⏰ <b>Thời gian:</b> ${nowStr}
       }),
       signal: AbortSignal.timeout(6000),
     });
-    return res.ok;
+    if (!res.ok) return false;
+    const result = await res.json();
+    return result.ok === true;
   } catch {
     return false;
   }

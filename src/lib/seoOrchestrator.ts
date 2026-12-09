@@ -1,3 +1,4 @@
+import { getDailySeoReportState } from "./seoDailyReport";
 import { getGoogleSitemapStatus, syncGoogleSitemap } from "./seoIndexing";
 import { auditSeoBatch, getSeoInventory, getSeoInventoryWithLinkIssues, inspectSeoInventory } from "./seoTechnical";
 import { getSeoRunLog } from "./seoRun";
@@ -1463,6 +1464,7 @@ export function getFullSeoIntelligenceState() {
   return {
     inventory: getSeoInventoryWithLinkIssues(),
     seoRunLog: getSeoRunLog(),
+    dailySeoReport: getDailySeoReportState(),
     googleSitemap: getGoogleSitemapStatus(),
     keywords: readMemoryFile<SeoKeywordMapItem[]>("keywords.json", []),
     baseline: readMemoryFile<SeoBaselineRecord | null>("baseline.json", null),

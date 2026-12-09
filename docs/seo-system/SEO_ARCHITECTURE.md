@@ -54,7 +54,7 @@ Vì hosting production chạy **cPanel / CloudLinux (`PassengerMaxInstances 1`)*
 - **Nhiệm vụ chạy nhẹ trên server (< 15 giây, không spawn process nặng):**
   1. Thu thập dữ liệu thực tế từ GSC API, Serper.dev, PageSpeed Insights API, Traffic/Lead nội bộ.
   2. Cập nhật `performance.json`, `baseline.json` và tự động sinh **Task Queue** (ví dụ: *"Từ khóa X tụt từ Top 4 xuống Top 7"*, *"Trang Y thiếu canonical"*).
-  3. Gửi tóm tắt & cảnh báo về **Telegram** khi có biến động hoặc có đề xuất chờ duyệt trong **Approval Center**.
+  3. Gửi một báo cáo SEO hằng ngày qua **Telegram** từ 08:00 giờ Việt Nam, kể cả ngày không có đề xuất mới. Trạng thái gửi nằm ở **Admin → SEO → Vận hành SEO → Tổng quan**. Nếu gửi lỗi, hệ thống thử lại ở lần kích hoạt tiếp theo sau ít nhất 10 phút. Khi dùng cron ngoài, OnePanel cần có lượt chạy từ 08:00 giờ Việt Nam trở đi.
 - **Giới hạn an toàn:** Server Runtime **không tự ý sửa code `.tsx` hay chạy `next build`** trên hosting cPanel yếu CPU/process.
 
 ### Lớp B: Execution Runtime (Antigravity Agent / GitHub Workflow)

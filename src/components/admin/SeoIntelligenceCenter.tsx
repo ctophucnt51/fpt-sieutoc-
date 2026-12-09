@@ -242,6 +242,13 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                     ? `Lần tự động thành công gần nhất lúc ${seoDate(data.seoRunLog.lastScheduledSuccess)}.`
                     : "Chưa ghi nhận lần tự động hoàn tất thành công."}
                 </p>
+                <p className="text-slate-700">
+                  Báo cáo Telegram 8 giờ · {data.dailySeoReport?.sentAt
+                    ? `Lần gửi thành công gần nhất ${seoDate(data.dailySeoReport.sentAt)}`
+                    : "Chưa ghi nhận lần gửi thành công"}
+                  {data.dailySeoReport?.status === "failed" && data.dailySeoReport.attemptedAt
+                    ? ` · Lần thử lúc ${seoDate(data.dailySeoReport.attemptedAt)} chưa thành công` : ""}
+                </p>
                 {data.seoRunLog.lastScheduledSuccess &&
                   Date.now() - Date.parse(data.seoRunLog.lastScheduledSuccess) > 36 * 3600_000 && (
                     <p className="font-semibold text-amber-800">Đã quá 36 giờ kể từ lần thành công gần nhất. Kiểm tra lịch chạy.</p>

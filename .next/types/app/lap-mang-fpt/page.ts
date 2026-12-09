@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/lap-mang-fpt/page.tsx
+// File: /private/tmp/gofpt-tg-report.Dwg4aB/src/app/lap-mang-fpt/page.tsx
 import * as entry from '../../../../src/app/lap-mang-fpt/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
