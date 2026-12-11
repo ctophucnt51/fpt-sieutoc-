@@ -22,7 +22,7 @@ export default function HoiDapPage() {
             Câu Hỏi Thường Gặp <span className="text-fpt-dark">Dịch Vụ FPT</span>
           </>
         }
-        subheadline="Tổng hợp chi tiết các câu hỏi về thủ tục đăng ký, gói cước, thiết bị Wi-Fi 6, Camera AI và chính sách bảo trì kỹ thuật."
+        subheadline="Tổng hợp chi tiết các câu hỏi về thủ tục đăng ký lắp mới, gói cước, thiết bị Wi-Fi 6, Camera AI và chính sách bảo hành chính hãng từ FPT Telecom."
         defaultPackage="SKY"
         formHeadline="GỬI CÂU HỎI CHO CHUYÊN VIÊN FPT"
       />

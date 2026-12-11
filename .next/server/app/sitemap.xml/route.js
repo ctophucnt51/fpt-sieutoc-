@@ -18,7 +18,7 @@
       </ul>
 
       <h2>4. Phạm vi phục vụ của FPT Cần Thơ</h2>
-      <p>Hệ thống tiếp nhận đăng k\xfd v\xe0 bảo tr\xec kỹ thuật tại 31 Phường v\xe0 72 X\xe3 thuộc Th\xe0nh phố Cần Thơ, c\xf9ng c\xe1c khu vực l\xe2n cận như <a href="/fpt-hau-giang">FPT Hậu Giang</a> v\xe0 <a href="/fpt-soc-trang">FPT S\xf3c Trăng</a>:</p>
+      <p>Hệ thống tiếp nhận đăng k\xfd lắp mới tại 31 Phường v\xe0 72 X\xe3 thuộc Th\xe0nh phố Cần Thơ, c\xf9ng c\xe1c khu vực l\xe2n cận như <a href="/fpt-hau-giang">FPT Hậu Giang</a> v\xe0 <a href="/fpt-soc-trang">FPT S\xf3c Trăng</a>:</p>
       <ul>
         <li>Phường Ninh Kiều, C\xe1i Khế, T\xe2n An, An B\xecnh, Thới An Đ\xf4ng, B\xecnh Thủy, Long Tuyền, C\xe1i Răng, Hưng Ph\xfa, \xd4 M\xf4n, Phước Thới, Thới Long, Thốt Nốt, Thuận Hưng, T\xe2n Lộc...</li>
         <li>C\xe1c x\xe3 Phong Điền, Nhơn \xc1i, Thới Lai, Đ\xf4ng Thuận, Cờ Đỏ, Vĩnh Thạnh, Thạnh Lộc, Vị Thanh, Ng\xe3 Bảy, S\xf3c Trăng, Vĩnh Ch\xe2u...</li>
@@ -43,8 +43,8 @@
         <li><strong>Khả năng xuy\xean tường:</strong> Băng tần k\xe9p 2.4 GHz v\xe0 5 GHz với c\xf4ng nghệ Beamforming tập trung s\xf3ng đến thiết bị, ph\xe1t ổn định qua 2 – 3 s\xe0n b\xea t\xf4ng tại nh\xe0 phố Cần Thơ.</li>
       </ul>
 
-      <h2>3. Hỗ trợ kỹ thuật &amp; bảo tr\xec tại Cần Thơ</h2>
-      <p>Kh\xe1ch h\xe0ng sử dụng dịch vụ <a href="/fpt-can-tho">lắp mạng FPT Cần Thơ</a> được hưởng ch\xednh s\xe1ch bảo h\xe0nh v\xe0 hỗ trợ kỹ thuật thiết bị Wi-Fi 6 trong suốt thời gian sử dụng dịch vụ. Khi cần kiểm tra tuyến c\xe1p hoặc tư vấn lắp mới, vui l\xf2ng li\xean hệ Hotline <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a>.</p>
+      <h2>3. Ch\xednh s\xe1ch thiết bị &amp; tư vấn lắp mới tại Cần Thơ</h2>
+      <p>Kh\xe1ch h\xe0ng đăng k\xfd <a href="/fpt-can-tho">lắp mạng FPT Cần Thơ</a> được hưởng ch\xednh s\xe1ch bảo h\xe0nh thiết bị ch\xednh h\xe3ng từ nh\xe0 mạng FPT Telecom (tổng đ\xe0i 1900 6600 hoặc ứng dụng Hi FPT). Khi cần kiểm tra tuyến c\xe1p hoặc tư vấn lắp mới, vui l\xf2ng li\xean hệ Hotline <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a>.</p>
     `,category:"huong-dan",categoryName:"Hướng Dẫn Kỹ Thuật",thumbnail:"/images/products/modem-wifi6-official.png",author:"Ban Kỹ Thuật FPT Cần Thơ",published:!0,featured:!1,views:1040,readTimeMinutes:3,createdAt:"2026-10-22T09:00:00.000Z",updatedAt:"2026-12-09T15:56:00.000Z"},{id:"art-camera-ai-fpt-an-toan",slug:"fpt-can-tho-tang-camera-ai-mien-phi-khi-lap-mang-moi",title:"FPT Cần Thơ Hỗ Trợ Camera AI An Ninh Cho Kh\xe1ch H\xe0ng Lắp Mạng Mới",excerpt:"T\xecm hiểu chương tr\xecnh hỗ trợ Camera FPT AI an ninh 0đ theo ch\xednh s\xe1ch g\xf3i cước khi đăng k\xfd lắp mạng FPT Cần Thơ. Lưu trữ Cloud Việt Nam bảo mật chuẩn Tier III.",content:`
       <h2>1. Chương tr\xecnh hỗ trợ Camera AI từ FPT Cần Thơ</h2>
       <p>Nhằm đồng h\xe0nh c\xf9ng hộ gia đ\xecnh v\xe0 cửa h\xe0ng tại Th\xe0nh phố Cần Thơ trong việc gi\xe1m s\xe1t an ninh, dịch vụ <a href="/fpt-can-tho"><strong>lắp mạng FPT Cần Thơ</strong></a> triển khai ch\xednh s\xe1ch hỗ trợ <a href="/camera-fpt"><strong>Camera FPT AI th\xf4ng minh</strong></a> theo điều kiện g\xf3i cước v\xe0 khu vực đăng k\xfd mới.</p>

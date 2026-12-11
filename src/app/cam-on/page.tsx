@@ -138,7 +138,7 @@ function CamOnContent() {
       {/* Security badge */}
       <div className="mt-6 pt-4 border-t border-slate-200/70 flex items-center justify-center gap-2 text-xs text-slate-600">
         <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-        <span>Thông tin của bạn được cam kết bảo mật 100% theo quy định pháp luật.</span>
+        <span>Thông tin của bạn được cam kết bảo mật theo quy định pháp luật.</span>
       </div>
     </div>
   );

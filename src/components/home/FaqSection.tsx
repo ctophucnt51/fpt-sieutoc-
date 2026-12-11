@@ -14,7 +14,7 @@ interface FaqItem {
 const faqs: FaqItem[] = [
   {
     q: "Chi phí đăng ký và lắp đặt ban đầu là bao nhiêu?",
-    a: "Khi quý khách lựa chọn hình thức thanh toán trả trước (6 tháng hoặc 12 tháng), FPT Telecom áp dụng chương trình miễn phí lắp đặt 100%, trang bị miễn phí Modem Wi-Fi 6 thế hệ mới và ĐẶC BIỆT TẶNG KÈM CAMERA FPT AI THÔNG MINH MIỄN PHÍ. Đối với hình thức thanh toán từng tháng, phí hòa mạng ban đầu là 299.000đ theo quy định.",
+    a: "Khi lựa chọn hình thức thanh toán trả trước (6 tháng hoặc 12 tháng), khách hàng được áp dụng chính sách ưu đãi phí hòa mạng, trang bị Modem Wi-Fi 6 và hỗ trợ Camera FPT AI theo chính sách gói cước & khu vực. Với hình thức trả từng tháng, phí hòa mạng ban đầu là 299.000đ theo quy định.",
     icon: "/images/icons/svg/qua-tang.svg",
   },
   {
@@ -34,7 +34,7 @@ const faqs: FaqItem[] = [
   },
   {
     q: "Nếu mạng bị sự cố hoặc giật lag thì báo cho ai?",
-    a: "Quý khách có thể liên hệ trực tiếp tổng đài kỹ thuật FPT 1900 6600, báo qua ứng dụng chăm sóc khách hàng Hi FPT trên điện thoại, hoặc nhắn trực tiếp Hotline/Zalo 0878 800 400. Kỹ thuật viên khu vực sẽ có mặt hỗ trợ xử lý tại nhà trong vòng 2 giờ.",
+    a: "Sau khi lắp đặt hoàn tất, mọi yêu cầu bảo hành thiết bị và chăm sóc đường truyền được thực hiện trực tiếp bởi nhà mạng FPT Telecom qua tổng đài 1900 6600 hoặc ứng dụng Hi FPT trên điện thoại.",
     icon: "/images/icons/svg/ho-tro.svg",
   },
   {

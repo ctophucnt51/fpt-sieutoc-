@@ -182,7 +182,7 @@ export default function Wifi6Explainer() {
                 </div>
                 <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Công Nghệ Mesh Mở Rộng</h3>
                 <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                  Phủ sóng toàn bộ nhà nhiều tầng, chung cư lớn chỉ với 1 tên Wi-Fi duy nhất.
+                  Phủ sóng toàn bộ nhà nhiều tầng, chung cư lớn chỉ với 1 tên Wi-Fi đồng nhất.
                 </p>
               </div>
 

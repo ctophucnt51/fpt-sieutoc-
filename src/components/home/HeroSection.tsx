@@ -262,7 +262,7 @@ export default function HeroSection({
                   </span>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E4E8ED] shadow-2xs whitespace-nowrap">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                    <span>Hỗ trợ kỹ thuật 24/7</span>
+                    <span>Tư vấn lắp mới 24/7</span>
                   </span>
                 </div>
                 <p className="text-[11px] text-[#475569] text-center lg:text-left leading-relaxed">

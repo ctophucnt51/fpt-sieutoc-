@@ -13,7 +13,11 @@ Mọi nội dung trên website (trang chủ, trang dịch vụ, bảng giá, bà
 3. **Minh bạch giá cước & Quyền riêng tư:**
    - Giá cước luôn ghi rõ đơn vị (`/tháng`), VAT (đã gồm VAT), và điều kiện áp dụng.
    - Thông tin liên hệ phải khớp 100% thực tế: Địa chỉ `Số 10 Phan Văn Trị, Phường Ninh Kiều, Thành phố Cần Thơ`, Hotline `0878 800 400`, Email `PhucNT51@fpt.com`.
-4. **Kiểm tra tự động:** Trước khi đẩy code, luôn đảm bảo bộ lọc `PROHIBITED_ADS_PATTERNS` trong `src/lib/seoAuditor.ts` không phát hiện vi phạm trên bất kỳ trang nào.
+4. **CẤM tuyệt đối vi phạm chính sách "Dịch vụ hỗ trợ kỹ thuật của bên thứ ba cho người tiêu dùng" (Third-Party Consumer Technical Support — ƯU TIÊN CAO NHẤT):**
+   - **CẤM dùng** trên website, bài viết và mẫu quảng cáo Google Ads các cụm từ: `hỗ trợ kỹ thuật`, `bảo trì kỹ thuật`, `bảo trì tận nơi`, `xử lý sự cố`, `sửa chữa`, `tổng đài kỹ thuật`, `CSKH 24/7` gắn với hotline đại lý (`0878 800 400`).
+   - Luôn định vị `gofpt.vn` và số `0878 800 400` là **kênh tiếp nhận đăng ký lắp mới & tư vấn gói cước** (`tư vấn lắp mới 24/7`, `khảo sát hạ tầng 0đ`, `lắp đặt trong 24 giờ`).
+   - Khi nhắc đến bảo hành/chăm sóc sau lắp đặt, phải ghi rõ do **nhà mạng FPT Telecom trực tiếp cung cấp** qua tổng đài chính thức `1900 6600` hoặc ứng dụng `Hi FPT`.
+5. **Kiểm tra tự động:** Trước khi đẩy code, luôn đảm bảo bộ lọc `PROHIBITED_ADS_PATTERNS` trong `src/lib/seoAuditor.ts` không phát hiện vi phạm trên bất kỳ trang nào.
 
 ---
 

@@ -60,9 +60,9 @@ export default function FptHauGiangPage() {
             "Nếu chỉ dùng Internet nhiều thiết bị, gói SKY từ 195.000đ/tháng (đã gồm VAT) là lựa chọn tiết kiệm; nếu cần xem bóng đá/truyền hình trên TV có thể chọn Combo từ 220.000đ/tháng.",
         },
         {
-          question: "Trong quá trình sử dụng gặp sự cố mạng tại Hậu Giang liên hệ ai?",
+          question: "Trong quá trình sử dụng dịch vụ tại Hậu Giang được bảo hành thế nào?",
           answer:
-            "Khách hàng được hỗ trợ kỹ thuật 24/7 qua tổng đài FPT và đội ngũ kỹ thuật viên địa bàn Hậu Giang kiểm tra xử lý trực tiếp tại nhà.",
+            "Sau khi lắp đặt, khách hàng được bảo hành thiết bị và chăm sóc đường truyền chính hãng trực tiếp từ nhà mạng FPT Telecom qua tổng đài 1900 6600 hoặc ứng dụng Hi FPT.",
         },
       ]}
     />

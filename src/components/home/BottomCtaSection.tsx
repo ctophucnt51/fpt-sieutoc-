@@ -65,7 +65,7 @@ export default function BottomCtaSection({
 
             <div className="flex items-center justify-center lg:justify-start gap-1.5 text-xs text-[#475569] font-medium">
               <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span>Cam kết bảo mật 100% &amp; không làm phiền nếu chưa có nhu cầu</span>
+              <span>Cam kết bảo mật thông tin &amp; không làm phiền nếu chưa có nhu cầu</span>
             </div>
           </div>
 

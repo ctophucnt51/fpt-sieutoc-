@@ -53,7 +53,7 @@ const INITIAL_ARTICLES: Article[] = [
       </ul>
 
       <h2>4. Phạm vi phục vụ của FPT Cần Thơ</h2>
-      <p>Hệ thống tiếp nhận đăng ký và bảo trì kỹ thuật tại 31 Phường và 72 Xã thuộc Thành phố Cần Thơ, cùng các khu vực lân cận như <a href="/fpt-hau-giang">FPT Hậu Giang</a> và <a href="/fpt-soc-trang">FPT Sóc Trăng</a>:</p>
+      <p>Hệ thống tiếp nhận đăng ký lắp mới tại 31 Phường và 72 Xã thuộc Thành phố Cần Thơ, cùng các khu vực lân cận như <a href="/fpt-hau-giang">FPT Hậu Giang</a> và <a href="/fpt-soc-trang">FPT Sóc Trăng</a>:</p>
       <ul>
         <li>Phường Ninh Kiều, Cái Khế, Tân An, An Bình, Thới An Đông, Bình Thủy, Long Tuyền, Cái Răng, Hưng Phú, Ô Môn, Phước Thới, Thới Long, Thốt Nốt, Thuận Hưng, Tân Lộc...</li>
         <li>Các xã Phong Điền, Nhơn Ái, Thới Lai, Đông Thuận, Cờ Đỏ, Vĩnh Thạnh, Thạnh Lộc, Vị Thanh, Ngã Bảy, Sóc Trăng, Vĩnh Châu...</li>
@@ -95,8 +95,8 @@ const INITIAL_ARTICLES: Article[] = [
         <li><strong>Khả năng xuyên tường:</strong> Băng tần kép 2.4 GHz và 5 GHz với công nghệ Beamforming tập trung sóng đến thiết bị, phát ổn định qua 2 – 3 sàn bê tông tại nhà phố Cần Thơ.</li>
       </ul>
 
-      <h2>3. Hỗ trợ kỹ thuật &amp; bảo trì tại Cần Thơ</h2>
-      <p>Khách hàng sử dụng dịch vụ <a href="/fpt-can-tho">lắp mạng FPT Cần Thơ</a> được hưởng chính sách bảo hành và hỗ trợ kỹ thuật thiết bị Wi-Fi 6 trong suốt thời gian sử dụng dịch vụ. Khi cần kiểm tra tuyến cáp hoặc tư vấn lắp mới, vui lòng liên hệ Hotline <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a>.</p>
+      <h2>3. Chính sách thiết bị &amp; tư vấn lắp mới tại Cần Thơ</h2>
+      <p>Khách hàng đăng ký <a href="/fpt-can-tho">lắp mạng FPT Cần Thơ</a> được hưởng chính sách bảo hành thiết bị chính hãng từ nhà mạng FPT Telecom (tổng đài 1900 6600 hoặc ứng dụng Hi FPT). Khi cần kiểm tra tuyến cáp hoặc tư vấn lắp mới, vui lòng liên hệ Hotline <a href="tel:0878800400" class="text-fpt-orange font-black">0878 800 400</a>.</p>
     `,
     category: "huong-dan",
     categoryName: "Hướng Dẫn Kỹ Thuật",

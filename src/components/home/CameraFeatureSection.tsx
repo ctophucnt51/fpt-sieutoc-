@@ -27,7 +27,7 @@ export default function CameraFeatureSection() {
             FPT Camera AI Thông Minh &bull; Lưu Trữ Đám Mây An Toàn
           </h2>
           <p className="mt-2 text-xs sm:text-sm lg:text-base text-slate-600 font-normal">
-            Giải pháp giám sát an ninh toàn diện cho gia đình, cửa hàng và xưởng sản xuất. Máy chủ Cloud đặt 100% tại Việt Nam, không lo lộ lọt video.
+            Giải pháp giám sát an ninh toàn diện cho gia đình, cửa hàng và xưởng sản xuất. Máy chủ Cloud đặt tại Việt Nam, bảo mật dữ liệu theo quy chuẩn Tier III.
           </p>
         </div>
 

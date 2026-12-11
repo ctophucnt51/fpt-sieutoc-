@@ -94,7 +94,7 @@ export default function QuyTrinhLapDatPage() {
                   Mạng lưới hạ tầng cáp quang FTTH phủ sóng 34 tỉnh, thành phố
                 </p>
                 <p className="text-[11px] text-slate-600 mt-1">
-                  Đội ngũ kỹ thuật trực chiến tại từng phường, xã, hỗ trợ bảo trì tận nơi 24/7.
+                  Đội ngũ kỹ thuật viên FPT Telecom triển khai khảo sát và lắp đặt mới tại từng phường, xã.
                 </p>
               </div>
             </div>

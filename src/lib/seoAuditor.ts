@@ -49,6 +49,11 @@ export const PROHIBITED_ADS_PATTERNS = [
   /tốt\s*nhất\s*(thị\s*trường|việt\s*nam)/i,
   /giảm\s*99%/i,
   /100%\s*(không\s*giật|miễn\s*phí\s*mãi)/i,
+  // Chính sách Dịch vụ hỗ trợ kỹ thuật của bên thứ ba cho người tiêu dùng
+  /hỗ\s*trợ\s*kỹ\s*thuật/i,
+  /bảo\s*trì\s*(?:kỹ\s*thuật|tận\s*nơi|suốt\s*quá\s*trình)/i,
+  /xử\s*lý\s*sự\s*cố/i,
+  /tổng\s*đài\s*kỹ\s*thuật/i,
 ];
 
 export const AI_SLOP_PATTERNS: { regex: RegExp; label: string }[] = [
