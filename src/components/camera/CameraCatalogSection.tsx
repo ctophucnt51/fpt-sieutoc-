@@ -275,7 +275,7 @@ export default function CameraCatalogSection() {
               Bảng Giá Tham Khảo Gói Lưu Trữ Cloud FPT Camera
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Dữ liệu mã hóa lưu trữ trên hệ thống Data Center FPT Telecom tại Việt Nam, xem lại mượt mà trên điện thoại và hỗ trợ kỹ thuật 24/7.
+              Dữ liệu mã hóa lưu trữ trên hệ thống Data Center FPT Telecom tại Việt Nam, xem lại mượt mà trên điện thoại và bảo hành chính hãng từ FPT Telecom.
             </p>
           </div>
 

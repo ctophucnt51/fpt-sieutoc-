@@ -150,7 +150,7 @@ export default function FaqSection() {
             href="/hoi-dap"
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-fpt-light border border-[#E4E8ED] hover:border-orange-300 text-xs sm:text-sm font-bold text-[#0F172A] hover:text-fpt-dark shadow-2xs transition-all whitespace-nowrap"
           >
-            <span>Xem trang Hỏi Đáp &amp; Hỗ Trợ Kỹ Thuật</span>
+            <span>Xem trang Hỏi Đáp &amp; Thủ Tục Đăng Ký</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
