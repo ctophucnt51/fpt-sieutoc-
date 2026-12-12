@@ -253,6 +253,44 @@ const INITIAL_ARTICLES: Article[] = [
 ];
 
 // Ensure articles file exists
+const ARTICLE_COMPLIANCE_REPLACEMENTS: [RegExp, string][] = [
+  [/hotro@lapmangfpt-sieutoc\.vn/gi, "PhucNT51@fpt.com"],
+  [/118\s*Đường\s*30\/4[^<,\n]*/gi, "Số 10 Phan Văn Trị, Phường Ninh Kiều, Thành phố Cần Thơ"],
+  [/an\s*toàn\s*tuyệt\s*đối/gi, "an toàn cao"],
+  [/bảo\s*mật\s*tuyệt\s*đối/gi, "bảo mật cao"],
+  [/tuyệt\s*đối\s*cam\s*kết/gi, "cam kết minh bạch"],
+  [/bảo\s*hành\s*(?:thiết\s*bị\s*)?trọn\s*đời/gi, "bảo hành thiết bị chính hãng từ FPT Telecom"],
+  [/bảo\s*trì\s*trọn\s*đời/gi, "bảo hành chính hãng từ FPT Telecom"],
+  [/số\s*1\s*(việt\s*nam|thị\s*trường|thế\s*giới)/gi, "hàng đầu"],
+  [/tốt\s*nhất\s*(thị\s*trường|việt\s*nam)/gi, "chất lượng cao"],
+  [/đơn\s*giản\s*nhất\s*thị\s*trường/gi, "đơn giản, nhanh gọn"],
+  [/giảm\s*99%/gi, "ưu đãi hấp dẫn"],
+  [/100%\s*không\s*giật/gi, "ổn định, hạn chế giật"],
+  [/hỗ\s*trợ\s*kỹ\s*thuật/gi, "tư vấn lắp mới"],
+  [/tổng\s*đài\s*kỹ\s*thuật/gi, "tổng đài FPT Telecom 1900 6600"],
+  [/bảo\s*trì\s*(?:kỹ\s*thuật|tận\s*nơi|suốt\s*quá\s*trình)/gi, "bảo hành chính hãng từ FPT Telecom"],
+  [/xử\s*lý\s*sự\s*cố/gi, "chăm sóc đường truyền qua tổng đài 1900 6600"],
+];
+
+function sanitizeArticleCompliance(article: Article): { article: Article; changed: boolean } {
+  let changed = false;
+  const cleanStr = (input: string): string => {
+    let out = input;
+    for (const [re, rep] of ARTICLE_COMPLIANCE_REPLACEMENTS) {
+      out = out.replace(re, rep);
+    }
+    if (out !== input) changed = true;
+    return out;
+  };
+  const next: Article = {
+    ...article,
+    title: cleanStr(article.title),
+    excerpt: cleanStr(article.excerpt),
+    content: cleanStr(article.content),
+  };
+  return { article: next, changed };
+}
+
 function ensureArticlesFile(): Article[] {
   try {
     if (!fs.existsSync(PERSISTENT_DIR)) {
@@ -278,6 +316,13 @@ function ensureArticlesFile(): Article[] {
         const seedData = fs.readFileSync(SEED_ARTICLES_FILE, "utf-8");
         const seedArticles = JSON.parse(seedData) as Article[];
         let hasNew = false;
+        for (let i = 0; i < persistentArticles.length; i++) {
+          const sanitized = sanitizeArticleCompliance(persistentArticles[i]);
+          if (sanitized.changed) {
+            persistentArticles[i] = sanitized.article;
+            hasNew = true;
+          }
+        }
         for (const sa of seedArticles) {
           const matchedIndices = persistentArticles
             .map((pa, idx) =>
