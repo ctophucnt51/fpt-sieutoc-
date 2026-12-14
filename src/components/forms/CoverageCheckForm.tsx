@@ -145,6 +145,7 @@ export default function CoverageCheckForm({
   const effectivePkgInput =
     selectedPackageId !== undefined ? selectedPackageId : defaultPackage || null;
 
+  const [editingPackage, setEditingPackage] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [address, setAddress] = useState("");
   const [chosenPkgKey, setChosenPkgKey] = useState<string>(() =>
@@ -164,6 +165,7 @@ export default function CoverageCheckForm({
 
   // Sync when caller changes selectedPackageId / defaultPackage
   useEffect(() => {
+    setEditingPackage(false);
     setChosenPkgKey(resolveInitialPackageKey(effectivePkgInput, allPackages, lockPackage));
     setIsSuccess(false);
     setSubmitError(null);
@@ -437,10 +439,10 @@ export default function CoverageCheckForm({
             <div aria-live="polite" className={onClose ? "pr-12" : ""}>
               <p className="text-xs font-bold text-fpt-dark">Bước {step}/2</p>
               <h2 className="mt-1 text-xl font-bold leading-tight tracking-tight text-fpt-navy sm:text-2xl">
-                {step === 1 ? "Địa chỉ lắp đặt" : "Thông tin liên hệ"}
+                {step === 1 ? "Kiểm tra khu vực lắp đặt" : "Thông tin liên hệ"}
               </h2>
             </div>
-            <div aria-hidden="true" className="mb-4 mt-3 grid grid-cols-2 gap-1.5 sm:mb-5">
+            <div aria-hidden="true" className="mb-3 mt-2 grid grid-cols-2 gap-1.5">
               <div className="h-1 rounded-full bg-fpt-orange" />
               <div className={`h-1 rounded-full ${step === 2 ? "bg-fpt-orange" : "bg-slate-200"}`} />
             </div>
@@ -472,7 +474,7 @@ export default function CoverageCheckForm({
                       setAddress(e.target.value);
                       if (addressError) setAddressError(null);
                     }}
-                    placeholder="Số nhà, đường/ấp, xã/phường, tỉnh/thành"
+                    placeholder="Số nhà, đường, phường/xã"
                     aria-invalid={Boolean(addressError)}
                     aria-describedby={addressError ? `${addressInputId}-error` : undefined}
                     className={fieldClass(Boolean(addressError))}
@@ -482,44 +484,29 @@ export default function CoverageCheckForm({
                   )}
                 </div>
 
-                {lockPackage ? (
-                  <div className="flex items-start gap-2 rounded-xl border border-fpt-border bg-fpt-light px-3 py-2.5 text-sm font-semibold text-fpt-dark">
-                    <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                    <p className="min-w-0 break-words">
-                      {packageDisplayLabel}
-                      {priceLabel && <> <span aria-hidden="true">·</span> {priceLabel}</>}
-                    </p>
+                {lockPackage && !editingPackage ? (
+                  <div className="flex items-center gap-2 rounded-xl bg-fpt-light px-3 text-sm font-semibold text-fpt-dark">
+                    <Check aria-hidden="true" className="size-4 shrink-0" />
+                    <span className="min-w-0 flex-1">{packageDisplayLabel}{priceLabel && ` · ${priceLabel}`}</span>
+                    <button type="button" onClick={() => setEditingPackage(true)} className="min-h-11 shrink-0 underline">Đổi gói</button>
                   </div>
                 ) : (
-                  <fieldset>
-                    <legend className="mb-1.5 text-sm font-semibold text-fpt-navy">Gói quan tâm</legend>
-                    <div className="grid gap-1.5">
-                      {GENERAL_SERVICE_OPTIONS.map(({ id: optionId, label }) => {
-                        const isChecked = chosenPkgKey === optionId;
-                        return (
-                          <label key={optionId} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:border-fpt-border has-[:checked]:border-fpt-action has-[:checked]:bg-fpt-light has-[:checked]:font-semibold has-[:checked]:text-fpt-dark has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-fpt-action">
-                            <input
-                              type="radio"
-                              name={`${uid}-package`}
-                              value={optionId}
-                              checked={isChecked}
-                              onChange={() => setChosenPkgKey(optionId)}
-                              className="sr-only"
-                            />
-                            <span
-                              aria-hidden="true"
-                              className={`grid size-4 shrink-0 place-items-center rounded-full border transition-colors ${
-                                isChecked ? "border-fpt-action bg-white" : "border-slate-400 bg-white"
-                              }`}
-                            >
-                              {isChecked && <span className="size-2 rounded-full bg-fpt-action" />}
-                            </span>
-                            <span>{label}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
+                  <label className="block text-sm font-semibold text-fpt-navy">
+                    Gói quan tâm
+                    <select className="mt-1.5 block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 font-normal"
+                      value={chosenPkgKey} onChange={event => setChosenPkgKey(event.target.value)}>
+                      {lockPackage ? (
+                        <>
+                          {!matchedPackage && <option value={chosenPkgKey}>{packageDisplayLabel}</option>}
+                          {allPackages.map(pkg => (
+                            <option key={pkg.id} value={pkg.id}>{pkg.name} · {pkg.priceDisplay}{pkg.billingCycle}</option>
+                          ))}
+                        </>
+                      ) : GENERAL_SERVICE_OPTIONS.map(option => (
+                        <option key={option.id} value={option.id}>{option.label}</option>
+                      ))}
+                    </select>
+                  </label>
                 )}
 
                 <button type="submit" className={primaryButtonClass}>

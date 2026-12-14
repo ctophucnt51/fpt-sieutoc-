@@ -146,16 +146,15 @@ export default function SportsEplSection() {
                   </div>
                 </div>
 
-                {/* Official EPL Banner from FPT.VN */}
                 <div className="overflow-hidden rounded-2xl border border-slate-800 shadow-xs">
                   <img
-                    src="/images/banners/fpt-official-banner.jpg"
-                    alt="Bản quyền Ngoại hạng Anh trên FPT Play"
-                    width={480}
-                    height={180}
+                    src="/images/banners/xem-bong-da-tai-nha.webp"
+                    alt="Gia đình xem bóng đá trên TV tại nhà"
+                    width={1200}
+                    height={480}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-40 sm:h-44 object-cover"
+                    className="block h-auto w-full"
                   />
                 </div>
 

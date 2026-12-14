@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useSiteConfig } from "@/context/ConfigContext";
 
 const linkGroups = [
@@ -37,33 +37,10 @@ export default function Footer() {
   if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <footer id="site-footer" className="scroll-mt-20 border-t border-slate-200 bg-slate-50 pb-[var(--mobile-navigation-space)] text-slate-700 md:pb-0 lg:scroll-mt-28">
+    <footer id="site-footer" className="scroll-mt-20 border-t border-slate-200 bg-white pb-[var(--mobile-navigation-space)] text-slate-700 md:pb-0 lg:scroll-mt-28">
       <div className="mx-auto max-w-[1280px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10">
-        <section aria-labelledby="footer-consultation"
-          className="grid gap-3.5 rounded-2xl border border-fpt-border bg-fpt-light p-4 sm:rounded-3xl sm:p-6 md:grid-cols-[1fr_auto] md:items-center md:gap-6 lg:px-8">
-          <div>
-            <h2 id="footer-consultation" className="text-lg font-extrabold leading-tight text-slate-900 sm:text-2xl">
-              Tư vấn lắp mạng FPT
-            </h2>
-            <p className="mt-1 text-sm leading-snug text-slate-700">Hỏi về gói cước và khu vực lắp đặt.</p>
-          </div>
-          <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3">
-            <a href={contact.hotlineTel} aria-label={`Gọi tư vấn ${contact.hotlineDisplay}`}
-              className="fpt-primary-action inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2 text-[13px] font-bold tabular-nums transition-colors sm:min-h-12 sm:px-4 sm:text-sm">
-              <Phone aria-hidden="true" className="h-4 w-4 shrink-0" />
-              {contact.hotlineDisplay}
-            </a>
-            <a href={contact.zaloUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2 text-[13px] font-bold text-slate-800 transition-colors hover:border-blue-200 hover:text-blue-700 sm:min-h-12 sm:px-4 sm:text-sm">
-              <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-blue-700" />
-              Chat Zalo
-              <ArrowUpRight aria-hidden="true" className="hidden h-4 w-4 shrink-0 md:block" />
-            </a>
-          </div>
-        </section>
-
-        <div className="grid grid-cols-2 gap-x-5 text-sm sm:gap-x-8 lg:grid-cols-[1.14fr_0.88fr_0.85fr_1.18fr] lg:gap-8 lg:py-9">
-          <div className="col-span-2 border-b border-slate-200 py-5 lg:col-span-1 lg:border-0 lg:py-0">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 text-sm sm:gap-x-8 lg:grid-cols-[1.14fr_0.88fr_0.85fr_1.18fr] lg:gap-8 lg:pb-9">
+          <div className="sm:col-span-2 border-b border-slate-200 pb-5 lg:col-span-1 lg:border-0 lg:py-0">
             <Link href="/" aria-label="FPT Siêu Tốc · Trang chủ"
               className="inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-lg sm:gap-3">
               <img src="/images/logo-ftel.svg" alt="" width={109} height={36} loading="lazy" decoding="async"
@@ -79,25 +56,51 @@ export default function Footer() {
             <p className="mt-2 max-w-sm leading-relaxed">
               Tư vấn và tiếp nhận đăng ký Internet cáp quang, truyền hình FPT Play và Camera FPT.
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a href={contact.hotlineTel} aria-label={`Gọi tư vấn ${contact.hotlineDisplay}`}
+                className="fpt-primary-action inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2 text-[13px] font-bold tabular-nums transition-colors sm:min-h-12 sm:px-3 sm:text-[13px]">
+                <Phone aria-hidden="true" className="h-4 w-4 shrink-0" />
+                {contact.hotlineDisplay}
+              </a>
+              <a href={contact.zaloUrl} target="_blank" rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2 text-[13px] font-bold text-slate-800 transition-colors hover:border-blue-200 hover:text-blue-700 sm:min-h-12 sm:px-3 sm:text-[13px]">
+                <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-blue-700" />
+                Chat Zalo
+                <ArrowUpRight aria-hidden="true" className="hidden h-4 w-4 shrink-0 xl:block" />
+              </a>
+            </div>
           </div>
 
           {linkGroups.map(({ title, links }) => (
-            <nav key={title} aria-label={title} className="min-w-0 py-5 lg:py-0">
-              <h2 className="mb-1 text-[15px] font-extrabold text-slate-900">{title}</h2>
-              <ul>
-                {links.map(({ href, label }) => (
-                  <li key={href}>
-                    <Link href={href} aria-current={pathname === href ? "page" : undefined}
-                      className={`${footerLink} aria-[current=page]:text-fpt-dark aria-[current=page]:underline`}>
-                      {label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            <nav key={title} aria-label={title} className="min-w-0 border-b border-slate-200 sm:border-0 sm:py-5 lg:py-0">
+              <details className="group sm:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between text-[15px] font-bold text-slate-900 sm:hidden [&::-webkit-details-marker]:hidden">
+                  {title}
+                  <ChevronDown className="size-5 text-fpt-orange transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <ul className="sm:hidden">
+                  {links.map(({ href, label }) => (
+                    <li key={href}><Link className={footerLink} href={href}>{label}</Link></li>
+                  ))}
+                </ul>
+              </details>
+              <div className="hidden sm:block">
+                <h2 className="mb-1 text-[15px] font-extrabold text-slate-900">{title}</h2>
+                <ul>
+                  {links.map(({ href, label }) => (
+                    <li key={href}>
+                      <Link href={href} aria-current={pathname === href ? "page" : undefined}
+                        className={`${footerLink} aria-[current=page]:text-fpt-dark aria-[current=page]:underline`}>
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </nav>
           ))}
 
-          <section aria-labelledby="footer-location" className="col-span-2 min-w-0 border-t border-slate-200 py-5 lg:col-span-1 lg:border-0 lg:py-0">
+          <section aria-labelledby="footer-location" className="sm:col-span-2 min-w-0 sm:border-t border-slate-200 py-5 lg:col-span-1 lg:border-0 lg:py-0">
             <h2 id="footer-location" className="mb-3 text-[15px] font-extrabold text-slate-900">Điểm tiếp nhận</h2>
             <ul className="space-y-3 leading-snug">
               <li className="flex gap-2.5">
@@ -120,9 +123,9 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-slate-200 bg-white">
+      <div className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto max-w-[1280px] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
-          <p className="max-w-[94ch] text-xs leading-relaxed text-slate-600">
+          <p className="text-xs leading-relaxed text-slate-600">
             {disclaimer.officialDisclaimer} Bảng giá, chương trình khuyến mãi thực tế có thể thay đổi tùy theo khu vực địa lý cụ thể và chính sách kinh doanh từng thời điểm của FPT Telecom. Quý khách vui lòng liên hệ trực tiếp hotline để được báo giá chính xác nhất tại địa chỉ lắp đặt.
           </p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-5 text-xs text-slate-600 md:mt-3">

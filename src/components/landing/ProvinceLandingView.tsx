@@ -73,7 +73,7 @@ export default function ProvinceLandingView({
           <>
             Lắp Mạng <span className="text-fpt-dark">FPT {shortName}</span>{" "}
             <br className="hidden sm:inline" />
-            Wi-Fi 6 Siêu Tốc &amp; Combo Ngoại Hạng Anh
+            Wi-Fi 6 và Combo FPT Play
           </>
         }
         subheadline={`Kênh tiếp nhận đăng ký lắp mạng Internet FPT tại ${provinceName}: tốc độ đến 1 Gbps, trang bị Modem Wi-Fi 6, gói chỉ Internet từ 195.000đ/tháng (đã gồm 10% VAT), khảo sát hạ tầng 0đ và lắp đặt trong 24h.`}
@@ -83,7 +83,7 @@ export default function ProvinceLandingView({
         campaignContext={campaignContext}
       />
 
-      <section className="py-5 bg-white border-b border-[#E4E8ED]">
+      <section id="khu-vuc" className="scroll-mt-28 py-5 bg-white border-b border-[#E4E8ED]">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div className="text-xs sm:text-sm font-bold text-slate-900 shrink-0">

@@ -115,7 +115,7 @@ export default function ArticleDetailPage({
       <div className="max-w-[1280px] mx-auto px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
           {/* Main Article Content (8 cols) - Clean & Minimal */}
-          <article className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-6 sm:p-10 space-y-6">
+          <article className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 sm:p-9 space-y-5">
             {/* Header info */}
             <div className="space-y-3 border-b border-slate-100 pb-6">
               <div className="flex items-center gap-2 flex-wrap">
@@ -178,7 +178,7 @@ export default function ArticleDetailPage({
 
             {/* Rendered HTML Body with Clean Editorial Typography */}
             <div
-              className="prose prose-slate max-w-none text-slate-700 text-sm sm:text-base leading-relaxed
+              className="prose prose-slate max-w-none text-slate-700 text-base leading-[1.8]
                 prose-headings:tracking-tight
                 prose-h2:text-lg sm:prose-h2:text-xl prose-h2:font-black prose-h2:text-fpt-dark prose-h2:pt-6 prose-h2:pb-2 prose-h2:border-b prose-h2:border-slate-200 prose-h2:mt-6 prose-h2:mb-3
                 prose-h3:text-base sm:prose-h3:text-lg prose-h3:font-bold prose-h3:text-slate-900 prose-h3:mt-5 prose-h3:mb-2

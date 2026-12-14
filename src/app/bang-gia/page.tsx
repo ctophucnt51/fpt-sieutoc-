@@ -16,44 +16,15 @@ export const metadata: Metadata = {
 export default function BangGiaPage() {
   return (
     <>
-      {/* Compact Pricing Page Header (Không lặp lại Hero trang chủ) */}
-      <section className="bg-gradient-to-br from-[#F8FAFC] via-white to-fpt-light py-7 sm:py-10 border-b border-[#E4E8ED]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0F172A] tracking-tight leading-tight">
-                Bảng Giá Cước <span className="text-fpt-dark">Internet Wi-Fi 6 &amp; Combo FPT</span>
-              </h1>
-              <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed">
-                Tổng hợp đầy đủ các gói cước cá nhân, gia đình, game thủ và Combo Ngoại Hạng Anh. Giá niêm yết đã bao gồm 10% VAT, khảo sát hạ tầng tận nơi miễn phí.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <a
-                href="#bang-gia"
-                className="px-3.5 py-2 rounded-full bg-white border border-[#E4E8ED] hover:border-fpt-orange text-xs font-bold text-[#0F172A] shadow-2xs transition-colors whitespace-nowrap"
-              >
-                Thẻ gói cước
-              </a>
-              <a
-                href="#so-sanh-nhanh"
-                className="px-3.5 py-2 rounded-full bg-white border border-[#E4E8ED] hover:border-fpt-orange text-xs font-bold text-[#0F172A] shadow-2xs transition-colors whitespace-nowrap"
-              >
-                Bảng so sánh
-              </a>
-              <a
-                href="#chinh-sach-uu-dai"
-                className="px-3.5 py-2 rounded-full bg-white border border-[#E4E8ED] hover:border-fpt-orange text-xs font-bold text-[#0F172A] shadow-2xs transition-colors whitespace-nowrap"
-              >
-                Ưu đãi trả trước
-              </a>
-            </div>
-          </div>
-        </div>
+      <section className="bg-slate-50 px-4 pt-5 text-center sm:pt-9">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">Bảng giá Internet &amp; Combo FPT</h1>
+        <nav className="flex flex-wrap justify-center gap-x-5 text-sm font-semibold text-fpt-dark" aria-label="Thông tin giá">
+          <a className="inline-flex min-h-11 items-center hover:underline" href="#so-sanh-nhanh">So sánh gói ↓</a>
+          <a className="inline-flex min-h-11 items-center hover:underline" href="#chinh-sach-uu-dai">Ưu đãi trả trước ↓</a>
+        </nav>
       </section>
 
-      <PricingSection
+      <PricingSection compact
         initialTab="all"
         title="Chọn Gói Cước Phù Hợp Nhu Cầu Của Bạn"
         subtitle="Bấm lọc theo danh mục bên dưới để xem chi tiết tốc độ và thiết bị trang bị"

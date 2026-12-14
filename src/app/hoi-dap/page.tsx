@@ -27,7 +27,7 @@ export default function HoiDapPage() {
         formHeadline="GỬI CÂU HỎI CHO CHUYÊN VIÊN FPT"
       />
 
-      <FaqSection />
+      <FaqSection searchable />
 
       <BottomCtaSection
         defaultPackage="SKY"

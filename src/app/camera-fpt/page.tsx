@@ -32,9 +32,9 @@ export default function CameraFptPage() {
         campaignContext="camera-fpt"
       />
 
-      <CameraFeatureSection />
-
       <CameraCatalogSection />
+
+      <CameraFeatureSection />
 
       <ProcessSection />
 

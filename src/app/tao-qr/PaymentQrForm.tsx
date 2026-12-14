@@ -122,7 +122,7 @@ export default function PaymentQrForm() {
   }
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-2">
+    <div className="grid items-start gap-5 lg:grid-cols-2 lg:[&>:only-child]:col-span-2 lg:[&>:only-child]:mx-auto lg:[&>:only-child]:w-full lg:[&>:only-child]:max-w-lg">
       <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="space-y-1.5">
           <label htmlFor="payment-contract" className="block text-sm font-bold text-slate-900">Số hợp đồng</label>

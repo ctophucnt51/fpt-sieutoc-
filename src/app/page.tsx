@@ -24,9 +24,7 @@ export default function HomePage() {
         badge="Đại lý tiếp nhận đăng ký Lắp Mạng FPT"
         headline={
           <>
-            Lắp Mạng FPT Wi-Fi 6 &amp;{" "}
-            <br className="hidden sm:inline" />
-            <span className="text-fpt-dark">Combo Internet Ngoại Hạng Anh</span>
+            Lắp mạng FPT <span className="text-fpt-orange">Wi-Fi 6</span>
           </>
         }
         showPriorityCards={true}
@@ -37,7 +35,7 @@ export default function HomePage() {
       {/* 2. Bảng Giá & So Sánh Gói Cước (Hiển thị tức thì, không delay opacity để đạt Speed Index tối ưu) */}
       <PricingSection
         initialTab="all"
-        title="Bảng Giá Gói Cước Lắp Mạng FPT & Combo Phổ Biến"
+        title="Các gói Internet và Combo FPT"
         subtitle="Giá cước tham khảo đã gồm 10% VAT • Trang bị Modem Wi-Fi 6 theo gói • Khảo sát lắp đặt 24h"
       />
 

@@ -1,35 +1,27 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-export default function ProcessSection() {
+export default function ProcessSection({ showDetails = true }: { showDetails?: boolean }) {
   const steps = [
     {
       step: "01",
       title: "Gửi Yêu Cầu Tư Vấn",
       desc: "Chỉ mất 30 giây điền số điện thoại và địa chỉ hoặc bấm gọi Hotline 0878 800 400.",
-      iconImg: "/images/icons/svg/hotline.svg",
-      highlight: "Nhanh chóng",
     },
     {
       step: "02",
       title: "Khảo Sát Hạ Tầng & Báo Giá",
       desc: "Chuyên viên liên hệ lại sau 5 - 15 phút, kiểm tra cổng quang tại địa chỉ nhà bạn và báo giá chuẩn xác.",
-      iconImg: "/images/icons/svg/khao-sat.svg",
-      highlight: "15 phút",
     },
     {
       step: "03",
       title: "Ký Hợp Đồng Điện Tử",
       desc: "Ký hợp đồng online bảo mật qua tin nhắn OTP hoặc nhân viên hỗ trợ tận nhà theo yêu cầu.",
-      iconImg: "/images/icons/svg/hop-dong.svg",
-      highlight: "Bảo mật",
     },
     {
       step: "04",
       title: "Lắp Đặt & Bàn Giao Trong 24H",
       desc: "Kỹ thuật viên kéo cáp quang, trang bị modem Wi-Fi 6, đo kiểm tốc độ và bàn giao nghiệm thu.",
-      iconImg: "/images/icons/svg/lap-dat.svg",
-      highlight: "Siêu tốc",
     },
   ];
 
@@ -57,47 +49,19 @@ export default function ProcessSection() {
           </p>
         </div>
 
-        {/* 4 Steps Grid - Phong cách Long Châu White Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 relative">
-          {steps.map((item, idx) => (
-            <div
-              key={idx}
-              className="bg-[#F4F6FB] hover:bg-white rounded-2xl p-5 sm:p-6 border border-[#E4E8ED] hover:border-fpt-orange shadow-xs hover:shadow-[0_8px_24px_rgba(243,112,33,0.12)] transition-all duration-300 flex flex-col justify-between group"
-            >
+        <ol className="grid gap-5 lg:grid-cols-4">
+          {steps.map(item => (
+            <li key={item.step} className="flex items-start gap-4 lg:flex-col lg:border-t lg:border-slate-200 lg:pt-5">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-fpt-light font-bold text-fpt-dark">{item.step}</span>
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-[11px] font-black text-white bg-fpt-action px-3 py-0.5 rounded-full shadow-xs uppercase tracking-tight">
-                    BƯỚC {item.step}
-                  </span>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#475569] border border-[#E4E8ED]">
-                    {item.highlight}
-                  </span>
-                </div>
-
-                <div className="w-12 h-12 rounded-xl bg-white border border-[#E4E8ED] p-1 flex items-center justify-center mb-3.5 group-hover:scale-105 transition-all shadow-xs">
-                  <img
-                    src={item.iconImg}
-                    alt={item.title}
-                    width={32}
-                    height={32}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-8 h-8 object-contain shrink-0"
-                  />
-                </div>
-
-                <h3 className="font-extrabold text-sm sm:text-base text-[#0F172A] mb-1.5 group-hover:text-fpt-dark transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-[#334155] leading-relaxed font-normal">
-                  {item.desc}
-                </p>
+                <h3 className="font-bold text-slate-900">{item.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">{item.desc}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
-        <div className="mt-6 text-center">
+        {showDetails && <div className="mt-6 text-center">
           <Link
             href="/quy-trinh-lap-dat"
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#F4F6FB] hover:bg-fpt-light border border-[#E4E8ED] hover:border-orange-300 text-xs sm:text-sm font-bold text-[#0F172A] hover:text-fpt-dark transition-all whitespace-nowrap"
@@ -105,7 +69,7 @@ export default function ProcessSection() {
             <span>Xem chi tiết thủ tục &amp; vùng phủ sóng</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
-        </div>
+        </div>}
       </div>
     </section>
   );

@@ -23,7 +23,7 @@ export default function ComboNgoaiHangAnhPage() {
         headline={
           <>
             Combo Giga Wi-Fi 6 + <br />
-            <span className="text-red-600">
+            <span className="text-fpt-dark">
               Xem Bản Quyền Ngoại Hạng Anh Chỉ 220K/Tháng
             </span>
           </>

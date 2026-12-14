@@ -29,7 +29,7 @@ export default function QuyTrinhLapDatPage() {
         formHeadline="ĐẶT LỊCH KHẢO SÁT MIỄN PHÍ"
       />
 
-      <ProcessSection />
+      <ProcessSection showDetails={false} />
 
       {/* Hạ tầng phủ sóng & Thủ tục cần chuẩn bị */}
       <section className="py-10 sm:py-14 bg-[#F4F6FB] border-b border-[#E4E8ED]">

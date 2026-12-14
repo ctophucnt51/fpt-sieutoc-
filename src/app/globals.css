@@ -40,14 +40,17 @@
   }
 }
 
-.hero-benefits {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+body:has(#site-footer) {
+  background: #f6f7f9;
+  color: #344054;
 }
 
-@container (min-width: 33rem) {
-  .hero-benefits {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+body:has(#site-footer) main :is(h1, h2, h3, h4) {
+  letter-spacing: -0.025em;
+}
+
+body:has(#site-footer) main section[id] {
+  scroll-margin-top: 5rem;
 }
 
 html {

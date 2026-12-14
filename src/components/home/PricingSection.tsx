@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, Gauge, Info, Router, Tv, Wifi } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Gauge, Info, Router } from "lucide-react";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
 
@@ -15,12 +15,14 @@ const FILTERS = [
 type PricingFilter = (typeof FILTERS)[number]["id"];
 
 interface PricingSectionProps {
+  compact?: boolean;
   initialTab?: PricingFilter;
   title?: string;
   subtitle?: string;
 }
 
 export default function PricingSection({
+  compact = false,
   initialTab = "all",
   title = "Bảng giá gói cước Internet & Combo FPT",
   subtitle = "Giá cước tham khảo đã gồm 10% VAT. Ưu đãi và thiết bị áp dụng theo từng gói và khu vực lắp đặt.",
@@ -42,13 +44,13 @@ export default function PricingSection({
   });
 
   return (
-    <section id="bang-gia" className="scroll-mt-20 bg-slate-50 py-9 sm:py-14 lg:scroll-mt-28">
+    <section id="bang-gia" className={`scroll-mt-20 bg-slate-50 pb-9 sm:pb-14 lg:scroll-mt-28 ${compact ? "pt-1" : "pt-9 sm:pt-14"}`}>
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="mb-6 max-w-3xl sm:mx-auto sm:mb-9 sm:text-center">
-          <h2 className="text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl">
+          <h2 className={compact ? "sr-only" : "text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl"}>
             {title}
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">{subtitle}</p>
+          {!compact && <p className="mt-2 text-sm leading-relaxed text-slate-600">{subtitle}</p>}
 
           <div role="group" aria-label="Lọc gói cước" className="mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 sm:mt-6 sm:inline-grid sm:grid-cols-4">
             {FILTERS.map(({ id, label }) => {
@@ -80,21 +82,20 @@ export default function PricingSection({
               const [startingPrice, ...otherPrices] = pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/);
               const hasPriceRange = otherPrices.length > 0;
               const isCombo = pkg.category === "combo";
-              const CategoryIcon = isCombo ? Tv : Wifi;
+
               const coreFeatures = pkg.features.slice(0, 2);
               const remainingFeatures = pkg.features.slice(2);
 
               return (
                 <article
                   key={pkg.id}
-                  className={`flex min-w-0 flex-col rounded-[22px] border bg-white shadow-sm ${pkg.highlight ? "border-orange-300" : "border-slate-200"}`}
+                  className={`flex min-w-0 flex-col rounded-[22px] border bg-white shadow-sm ${pkg.highlight ? "border-fpt-border" : "border-slate-200"}`}
                 >
-                  <div className={`rounded-t-[21px] border-b border-slate-200/80 px-4 py-4 sm:px-5 ${isCombo ? "bg-fpt-light" : "bg-[#F0F6FE]"}`}>
+                  <div className={`rounded-t-[21px] border-b border-slate-200/80 px-4 py-4 sm:px-5 ${isCombo ? "bg-fpt-light" : "bg-slate-50"}`}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span className={`grid size-10 shrink-0 place-items-center rounded-xl border bg-white ${isCombo ? "border-orange-200 text-fpt-dark" : "border-blue-200 text-blue-800"}`}>
-                          <CategoryIcon aria-hidden="true" className="size-[18px]" />
-                        </span>
+                        <img src={isCombo ? "/images/products/fpt-play-box-remote.webp" : "/images/products/modem-fpt-wifi6-real.png"}
+                          alt="" loading="lazy" width={56} height={56} className="size-14 shrink-0 object-contain mix-blend-multiply" />
                         <div className="min-w-0">
                           <p className="text-[11px] font-semibold text-slate-600">{isCombo ? "Internet + FPT Play" : "Internet Wi-Fi 6"}</p>
                           <h3 className="break-words text-xl font-bold leading-tight tracking-tight text-slate-950">{pkg.name}</h3>

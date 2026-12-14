@@ -9,7 +9,7 @@ import StickyMobileBar from "@/components/layout/StickyMobileBar";
 import { googleTracker } from "@/components/tracking/GoogleAds";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import {
-  ArrowRight, Camera, ChevronRight, CircleHelp, Flame, Headset, ListChecks,
+  ArrowRight, Camera, ChevronRight, CircleHelp, Flame, ListChecks,
   MapPin, Menu, MessageCircle, Newspaper, Phone, QrCode, Tag, Tv, Wifi, X,
 } from "lucide-react";
 
@@ -103,30 +103,37 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky-header w-full border-b border-slate-200 bg-white shadow-[0_4px_16px_-12px_rgba(15,23,42,0.3)]">
-        <div className="hidden border-b border-orange-100 bg-fpt-light lg:block">
-          <div className="mx-auto flex min-h-9 max-w-[1280px] items-center justify-between gap-5 px-5 xl:px-8">
-            <div className="flex min-w-0 items-center gap-2.5 text-xs text-slate-700">
-              <Flame aria-hidden="true" className="h-4 w-4 shrink-0 text-fpt-dark" />
-              <span className="shrink-0 font-bold text-fpt-dark">{siteConfig.promo?.topBarBadge || "Ưu đãi"}</span>
-              <span className="truncate border-l border-orange-200 pl-2.5 font-medium">
-                {siteConfig.promo?.topBarAnnouncement || "Trang bị Modem Wi-Fi 6 • Ưu đãi tặng 1 Camera AI (Miễn phí lưu trữ) khi lắp Internet FPT"}
-              </span>
-            </div>
-            <button type="button" onClick={() => openConsultation("Top Bar Kiểm Tra Hạ Tầng")}
-              className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md text-xs font-bold text-fpt-dark hover:underline">
-              Kiểm tra hạ tầng <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </button>
+      <div className="hidden bg-fpt-light lg:block">
+        <div className="mx-auto flex min-h-9 max-w-[1280px] items-center justify-between gap-5 px-5 xl:px-8">
+          <div className="flex min-w-0 items-center gap-2.5 text-xs text-slate-700">
+            <Flame aria-hidden="true" className="h-4 w-4 shrink-0 text-fpt-dark" />
+            <span className="shrink-0 font-bold text-fpt-dark">{siteConfig.promo?.topBarBadge || "Ưu đãi"}</span>
+            <span className="truncate border-l border-orange-200 pl-2.5 font-medium">
+              {siteConfig.promo?.topBarAnnouncement || "Trang bị Modem Wi-Fi 6 • Ưu đãi tặng 1 Camera AI (Miễn phí lưu trữ) khi lắp Internet FPT"}
+            </span>
           </div>
+          <button type="button" onClick={() => openConsultation("Top Bar Kiểm Tra Hạ Tầng")}
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md text-xs font-bold text-fpt-dark hover:underline">
+            Kiểm tra hạ tầng <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </button>
         </div>
-
+      </div>
+      <header className="sticky-header border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-[60px] max-w-[1280px] items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top)] sm:px-5 lg:min-h-[66px] lg:gap-4 lg:pt-0 xl:px-8">
-          <Wordmark />
+          <div className="flex items-center gap-1 sm:gap-3">
+            <button type="button" onClick={(event) => openMobileMenu(event.currentTarget)}
+              aria-haspopup="dialog" aria-controls="mobile-site-menu" aria-expanded={mobileMenuOpen}
+              aria-label="Mở menu điều hướng"
+              className="grid h-11 w-11 place-items-center rounded-xl lg:hidden text-slate-800 hover:bg-slate-50">
+              <Menu aria-hidden="true" className="h-5 w-5" />
+            </button>
+            <Wordmark />
+          </div>
 
           <nav aria-label="Điều hướng chính" className="hidden min-w-0 items-center justify-center gap-px lg:flex xl:gap-2">
             {desktopLinks.map(({ href, label }) => (
               <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined}
-                className="relative inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-2 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-fpt-dark aria-[current=page]:bg-fpt-light aria-[current=page]:text-fpt-dark xl:px-3">
+                className="relative inline-flex min-h-[66px] items-center whitespace-nowrap border-b-2 border-transparent px-2 text-[13px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-fpt-dark aria-[current=page]:border-fpt-orange aria-[current=page]:text-fpt-dark xl:px-3">
                 {label}
               </Link>
             ))}
@@ -147,16 +154,13 @@ export default function Header() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
-            <button type="button" onClick={() => openConsultation("GENERAL")}
-              className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-fpt-light px-2.5 text-xs font-bold text-fpt-dark hover:bg-orange-100">
-              <Headset aria-hidden="true" className="h-4 w-4" /> Tư vấn
-            </button>
-            <button type="button" onClick={(event) => openMobileMenu(event.currentTarget)}
-              aria-haspopup="dialog" aria-controls="mobile-site-menu" aria-expanded={mobileMenuOpen}
-              aria-label="Mở menu điều hướng"
-              className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 text-slate-800 hover:bg-slate-50">
-              <Menu aria-hidden="true" className="h-5 w-5" />
-            </button>
+            <a href={siteConfig.contact.hotlineTel} aria-label={`Gọi tư vấn ${siteConfig.contact.hotlineDisplay}`}
+              onClick={() => trackHotline("Mobile Header")}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-fpt-light font-bold text-fpt-dark sm:px-4">
+              <Phone aria-hidden="true" className="size-5" />
+              <span className="hidden sm:inline">{siteConfig.contact.hotlineDisplay}</span>
+            </a>
+
           </div>
         </div>
       </header>
@@ -203,7 +207,7 @@ export default function Header() {
                     <li key={href}>
                       <Link href={href} onClick={closeMobileMenu} aria-current={isCurrent(href) ? "page" : undefined}
                         className="group flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 aria-[current=page]:bg-fpt-light aria-[current=page]:text-fpt-dark">
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600 group-aria-[current=page]:bg-white group-aria-[current=page]:text-fpt-dark">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-fpt-light text-fpt-dark group-aria-[current=page]:bg-white group-aria-[current=page]:text-fpt-dark">
                           <Icon aria-hidden="true" className="h-4 w-4" />
                         </span>
                         <span className="min-w-0 flex-1">{label}</span>

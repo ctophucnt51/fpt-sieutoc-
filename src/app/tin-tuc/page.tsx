@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/siteConfig";
 import { Clock, Eye, Calendar, ArrowRight, BookOpen, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Tin Tức & Khuyến Mãi Lắp Mạng FPT",
+  title: "Tin Tức & Khuyến mãi Lắp Mạng FPT",
   description:
     "Tổng hợp tin tức, bảng giá lắp mạng FPT Cần Thơ, combo Internet Wi-Fi 6 và truyền hình FPT Play mới nhất, ưu đãi Modem Wi-Fi 6 và Camera AI.",
   keywords: [
@@ -37,11 +37,11 @@ export default function TinTucPage({
   const featuredArticle = allArticles.find((a) => a.featured) || allArticles[0];
 
   const categories = [
-    { id: "all", name: "Tất Cả Bài Viết" },
+    { id: "all", name: "Tất cả" },
     { id: "khuyen-mai", name: "Khuyến Mãi" },
-    { id: "huong-dan", name: "Hướng Dẫn Kỹ Thuật" },
-    { id: "tin-tuc", name: "Tin Tức FPT" },
-    { id: "goi-cuoc", name: "Tư Vấn Gói Cước" },
+    { id: "huong-dan", name: "Hướng dẫn" },
+    { id: "tin-tuc", name: "Tin tức" },
+    { id: "goi-cuoc", name: "Gói cước" },
   ];
 
   return (
@@ -49,15 +49,7 @@ export default function TinTucPage({
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-6 sm:mb-8">
-          <span className="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold text-xs uppercase tracking-wider mb-1.5">
-            FPT Telecom Cần Thơ • 2026
-          </span>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-            Lắp Mạng FPT Cần Thơ: Tin Tức &amp; Bảng Giá FPT Cần Thơ Mới Nhất
-          </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-            Tổng hợp thông tin chính thống về dịch vụ <strong>lắp mạng FPT Cần Thơ</strong>, các gói cước Wi-Fi 6 siêu tốc từ 195K/tháng, ưu đãi tặng Camera AI và thủ tục đăng ký lắp mạng nhanh chóng tại văn phòng giao dịch <strong>FPT Cần Thơ</strong>.
-          </p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Tin tức &amp; cẩm nang FPT</h1>
         </div>
 
         {/* Category Filter Pills - White Glassmorphism */}
@@ -66,7 +58,7 @@ export default function TinTucPage({
             <Link
               key={cat.id}
               href={cat.id === "all" ? "/tin-tuc" : `/tin-tuc?category=${cat.id}`}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+              className={`inline-flex min-h-11 items-center px-3 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 currentCategory === cat.id
                   ? "bg-fpt-action text-white shadow-[0_2px_10px_rgba(194,65,12,0.3)]"
                   : "bg-white text-[#2F364A] border border-[#E4E8ED] hover:border-orange-200 hover:text-fpt-dark shadow-[0_0_8px_-2px_rgba(243,112,33,0.06)]"

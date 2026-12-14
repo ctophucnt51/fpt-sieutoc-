@@ -29,19 +29,16 @@ export default function KhuyenMaiPage() {
         formHeadline="ĐĂNG KÝ TƯ VẤN GÓI CƯỚC & THIẾT BỊ"
       />
 
-      {/* Official FPT Telecom Award Banner from FPT.VN */}
-      <section className="py-6 sm:py-8 bg-white border-b border-[#E4E8ED]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl overflow-hidden border border-[#E4E8ED] shadow-sm">
-            <img
-              src="/images/banners/fpt-award-banner.jpg"
-              alt="FPT Telecom - Thương hiệu được yêu thích nhất"
-              className="w-full h-auto object-cover"
-            />
-          </div>
-        </div>
+      <section className="mx-auto grid max-w-[1280px] gap-4 px-4 py-6 sm:grid-cols-2 lg:px-8">
+        <a href="/bang-gia#chinh-sach-uu-dai" className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-fpt-orange">
+          <h2 className="font-bold text-fpt-dark">Ưu đãi trả trước →</h2>
+          <p className="mt-2 text-sm">Xem điều kiện theo kỳ thanh toán và khu vực.</p>
+        </a>
+        <a href="/camera-fpt" className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-fpt-orange">
+          <h2 className="font-bold text-fpt-dark">Camera kèm Internet →</h2>
+          <p className="mt-2 text-sm">Xem thiết bị và chi phí lưu trữ theo gói.</p>
+        </a>
       </section>
-
       <SportsEplSection />
 
       <CameraFeatureSection />

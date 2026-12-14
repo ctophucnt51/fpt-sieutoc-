@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-footer-release.H3m919/src/app/api/seo-images/[filename]/route.ts
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/api/seo-images/[filename]/route.ts
 import * as entry from '../../../../../../src/app/api/seo-images/[filename]/route.js'
 import type { NextRequest } from 'next/server.js'
 

@@ -44,7 +44,17 @@ const faqs: FaqItem[] = [
   },
 ];
 
-export default function FaqSection() {
+function normalizeQuestion(text: string) {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+}
+
+export default function FaqSection({ searchable = false }: { searchable?: boolean }) {
+  const [query, setQuery] = useState("");
+  const words = normalizeQuestion(query).split(/[^a-z0-9]+/).filter(Boolean);
+  const matches = faqs.map(faq => {
+    const content = normalizeQuestion(faq.q + " " + faq.a).split(/[^a-z0-9]+/);
+    return words.every(word => content.some(token => token.startsWith(word)));
+  });
   const [openIndices, setOpenIndices] = useState<number[]>([]);
 
   const toggle = (idx: number) => {
@@ -73,7 +83,14 @@ export default function FaqSection() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       <div className="max-w-5xl xl:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-6 sm:mb-8 max-w-2xl mx-auto">
+        {searchable ? (
+          <div className="mx-auto mb-5 max-w-xl">
+            <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+              aria-label="Tìm câu hỏi" placeholder="Tìm theo phí lắp đặt, thủ tục, modem…"
+              className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base" />
+            {!matches.includes(true) && <p role="status" className="mt-3 text-sm">Chưa có câu hỏi phù hợp. Hãy thử từ khóa khác.</p>}
+          </div>
+        ) : <div className="text-center mb-6 sm:mb-8 max-w-2xl mx-auto">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-fpt-dark border border-[#E4E8ED] font-bold text-xs uppercase tracking-wider mb-2.5 shadow-xs">
             <img
               src="/images/icons/svg/cau-hoi.svg"
@@ -92,11 +109,12 @@ export default function FaqSection() {
           <p className="mt-2 text-xs sm:text-sm text-[#334155] font-medium">
             Tổng hợp các thắc mắc phổ biến nhất giúp quý khách an tâm trước khi đăng ký dịch vụ.
           </p>
-        </div>
+        </div>}
 
         {/* 2-Column Responsive FAQ Grid on Desktop, 1-Column on Mobile - Phong cách Long Châu */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-start">
           {faqs.map((faq, idx) => {
+            if (!matches[idx]) return null;
             const isOpen = openIndices.includes(idx);
             return (
               <div
@@ -145,7 +163,7 @@ export default function FaqSection() {
           })}
         </div>
 
-        <div className="mt-6 text-center">
+        {!searchable && <div className="mt-6 text-center">
           <Link
             href="/hoi-dap"
             className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-fpt-light border border-[#E4E8ED] hover:border-orange-300 text-xs sm:text-sm font-bold text-[#0F172A] hover:text-fpt-dark shadow-2xs transition-all whitespace-nowrap"
@@ -153,7 +171,7 @@ export default function FaqSection() {
             <span>Xem trang Hỏi Đáp &amp; Thủ Tục Đăng Ký</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
-        </div>
+        </div>}
       </div>
     </section>
   );

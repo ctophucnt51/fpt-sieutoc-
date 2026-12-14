@@ -8,7 +8,7 @@ import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
 import { Ellipsis, Home, PhoneCall, ClipboardPenLine, Tag } from "lucide-react";
 
-const itemClass = "flex min-h-11 min-w-0 select-none flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold leading-none text-slate-700 transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-offset-[-2px] aria-[current=page]:bg-fpt-light aria-[current=page]:text-fpt-dark aria-expanded:bg-fpt-light aria-expanded:text-fpt-dark";
+const itemClass = "flex min-h-11 min-w-0 select-none flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold leading-none text-slate-700 transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-offset-[-2px] aria-[current=page]:text-fpt-orange aria-[current=page]:font-bold aria-expanded:bg-fpt-light aria-expanded:text-fpt-dark";
 const iconClass = "h-5 w-5 shrink-0 stroke-[1.8]";
 
 interface StickyMobileBarProps {
@@ -55,7 +55,7 @@ export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBa
           onClick={handleOpenRegister}
           className={`${itemClass} group`}
         >
-          <span className="fpt-primary-action grid h-6 w-10 place-items-center rounded-lg group-hover:bg-fpt-hover">
+          <span className="fpt-primary-action grid h-6 w-11 place-items-center rounded-lg group-hover:bg-fpt-hover">
             <ClipboardPenLine aria-hidden="true" className="h-4 w-4 stroke-2" />
           </span>
           <span className="whitespace-nowrap">Đăng ký</span>
