@@ -93,25 +93,20 @@ export function trackGoogleConversion(params?: {
 
   const eventType = params?.eventType || "form_submit";
 
+  // Strictly record Google Ads conversions only upon completed form submission (or admin test)
+  if (eventType !== "form_submit" && !(eventType === "test" && params?.forceTest)) {
+    return false;
+  }
+
   // Suppress conversion firing for blocked IPs/devices according to active fraud policy
   if (!params?.forceTest && typeof window !== "undefined") {
     const fb = (window as any).__fptFraudBlock;
-    if (fb?.blocked) {
-      if (
-        (eventType === "form_submit" && fb.policy?.blockForm) ||
-        (eventType === "hotline_click" && fb.policy?.blockCall) ||
-        (eventType === "zalo_click" && fb.policy?.blockZalo)
-      ) {
-        return false;
-      }
+    if (fb?.blocked && fb.policy?.blockForm) {
+      return false;
     }
   }
 
-  const isCall = eventType === "hotline_click" || eventType === "zalo_click";
-  const label =
-    params?.conversionLabel ||
-    (isCall ? googleAdsCallConversionLabel : googleAdsConversionLabel) ||
-    "";
+  const label = params?.conversionLabel || googleAdsConversionLabel || "";
 
   const value = params?.value ?? (googleAdsConversionValue || 1);
   const transactionId = params?.transactionId || `lead_${Date.now()}`;
@@ -156,7 +151,7 @@ export function trackGoogleConversion(params?: {
     currency: "VND",
   });
 
-  if (gtagReady && window.gtag && !isCall) {
+  if (gtagReady && window.gtag) {
     window.gtag("event", "generate_lead", {
       event_category: "form",
       event_label: params?.packageName || "Đăng ký lắp mạng FPT",
@@ -191,12 +186,7 @@ export const googleTracker = {
       conversionLabel: label,
     }),
 
-  callConversion: (channel: "hotline" | "zalo", label?: string) =>
-    trackGoogleConversion({
-      eventType: channel === "zalo" ? "zalo_click" : "hotline_click",
-      packageName: label || (channel === "zalo" ? "Chat Zalo FPT" : "Gọi Hotline FPT"),
-      transactionId: `${channel}_${Date.now()}`,
-    }),
+  callConversion: (_channel: "hotline" | "zalo", _label?: string) => false,
 
   testConversion: (overrideConfig?: Partial<TrackingRuntimeConfig>) => {
     if (typeof window !== "undefined" && overrideConfig) {

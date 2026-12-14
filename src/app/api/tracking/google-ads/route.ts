@@ -13,6 +13,11 @@ export async function POST(request: NextRequest) {
         ? body.eventType
         : "form_submit";
 
+    // Only record conversions for completed form submissions (or explicit admin test)
+    if (eventType !== "form_submit" && eventType !== "test") {
+      return NextResponse.json({ success: true, ignored: "form_submit_only" });
+    }
+
     if (!body.sendTo || typeof body.sendTo !== "string") {
       return NextResponse.json({ success: false, message: "Missing sendTo" }, { status: 400 });
     }
