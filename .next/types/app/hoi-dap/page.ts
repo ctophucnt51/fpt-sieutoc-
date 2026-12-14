@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/hoi-dap/page.tsx
+// File: /private/tmp/gofpt-header-release.A7na27/src/app/hoi-dap/page.tsx
 import * as entry from '../../../../src/app/hoi-dap/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

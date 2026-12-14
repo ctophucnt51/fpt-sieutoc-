@@ -6,10 +6,10 @@ import { useLeadModal } from "@/context/LeadModalContext";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
-import { Ellipsis, Home, PhoneCall, Send, Tag } from "lucide-react";
+import { Ellipsis, Home, PhoneCall, ClipboardPenLine, Tag } from "lucide-react";
 
-const itemClass = "flex min-h-[44px] min-w-0 select-none flex-col items-center justify-center gap-1 px-1 text-[11px] font-semibold leading-none text-slate-600 transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-offset-[-2px] fpt-nav-item mx-0.5 my-1 rounded-lg";
-const iconClass = "size-5 shrink-0 stroke-[1.7]";
+const itemClass = "flex min-h-11 min-w-0 select-none flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold leading-none text-slate-700 transition-colors hover:bg-slate-50 active:bg-slate-100 focus-visible:outline-offset-[-2px] aria-[current=page]:bg-fpt-light aria-[current=page]:text-fpt-dark aria-expanded:bg-fpt-light aria-expanded:text-fpt-dark";
+const iconClass = "h-5 w-5 shrink-0 stroke-[1.8]";
 
 interface StickyMobileBarProps {
   menuOpen: boolean;
@@ -34,9 +34,9 @@ export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBa
   return (
     <nav
       aria-label="Thanh điều hướng di động"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-12px_rgba(15,23,42,0.3)] md:hidden"
     >
-      <div className="grid min-h-[calc(var(--mobile-navigation-height)-1px)] grid-cols-5">
+      <div className="grid min-h-[calc(var(--mobile-navigation-height)-1px)] grid-cols-5 items-center gap-0.5 px-1.5">
         <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={itemClass}>
           <Home aria-hidden="true" className={iconClass} />
           <span className="whitespace-nowrap">Trang chủ</span>
@@ -53,9 +53,11 @@ export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBa
           aria-controls="site-lead-dialog"
           aria-expanded={isOpen}
           onClick={handleOpenRegister}
-          className={itemClass}
+          className={`${itemClass} group`}
         >
-          <Send aria-hidden="true" className={iconClass} />
+          <span className="fpt-primary-action grid h-6 w-10 place-items-center rounded-lg group-hover:bg-fpt-hover">
+            <ClipboardPenLine aria-hidden="true" className="h-4 w-4 stroke-2" />
+          </span>
           <span className="whitespace-nowrap">Đăng ký</span>
         </button>
 
