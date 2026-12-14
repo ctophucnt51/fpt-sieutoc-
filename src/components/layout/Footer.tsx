@@ -44,7 +44,7 @@ export default function Footer() {
             <Link href="/" aria-label="FPT Siêu Tốc · Trang chủ"
               className="inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-lg sm:gap-3">
               <img src="/images/logo-ftel.svg" alt="" width={109} height={36} loading="lazy" decoding="async"
-                className="h-6 w-auto shrink-0 sm:h-7" />
+                className="h-9 w-auto shrink-0 lg:h-7" />
               <span aria-hidden="true" className="h-5 w-px shrink-0 bg-slate-300" />
               <span className="whitespace-nowrap text-sm font-black leading-tight tracking-tight text-slate-900">
                 FPT <span className="text-fpt-action">Siêu Tốc</span>

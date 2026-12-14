@@ -43,9 +43,9 @@ function Wordmark({ onClick }: { onClick?: () => void }) {
     <Link href="/" onClick={onClick} aria-label="FPT Siêu Tốc · Trang chủ"
       className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg lg:gap-3">
       <img src="/images/logo-ftel.svg" alt="" width={110} height={36} decoding="async"
-        className="h-[26px] w-auto sm:h-7 lg:h-8 xl:h-9" />
+        className="h-[29px] w-auto min-[350px]:h-9 lg:h-8 xl:h-9" />
       <span aria-hidden="true" className="h-5 w-px bg-slate-200" />
-      <span className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-black leading-tight tracking-tight text-slate-900 sm:text-sm xl:text-base">
+      <span className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-black leading-tight tracking-tight text-slate-900 min-[350px]:text-[15px] lg:text-sm xl:text-base">
         <span>FPT</span>
         <span className="animate-shimmer-orange">Siêu Tốc</span>
       </span>
@@ -109,7 +109,7 @@ export default function Header() {
             <Flame aria-hidden="true" className="h-4 w-4 shrink-0 text-fpt-dark" />
             <span className="shrink-0 font-bold text-fpt-dark">{siteConfig.promo?.topBarBadge || "Ưu đãi"}</span>
             <span className="truncate border-l border-orange-200 pl-2.5 font-medium">
-              {siteConfig.promo?.topBarAnnouncement || "Trang bị Modem Wi-Fi 6 • Ưu đãi tặng 1 Camera AI (Miễn phí lưu trữ) khi lắp Internet FPT"}
+              {pathname === "/combo-4-trong-1" ? "Combo FPT 4 trong 1 chỉ 195K/tháng tại Tây Nam Bộ" : siteConfig.promo?.topBarAnnouncement || "Trang bị Modem Wi-Fi 6 • Ưu đãi tặng 1 Camera AI (Miễn phí lưu trữ) khi lắp Internet FPT"}
             </span>
           </div>
           <button type="button" onClick={() => openConsultation("Top Bar Kiểm Tra Hạ Tầng")}
@@ -146,7 +146,7 @@ export default function Header() {
               {siteConfig.contact.hotlineDisplay}
             </a>
             <button type="button" onClick={() => {
-              trackHotline("Header CTA Button");
+              if (pathname !== "/combo-4-trong-1") trackHotline("Header CTA Button");
               openConsultation("Desktop Header CTA");
             }} className="fpt-primary-action inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-sm font-bold transition-colors">
               Đăng ký ngay <ArrowRight aria-hidden="true" className="h-4 w-4" />

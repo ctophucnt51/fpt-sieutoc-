@@ -17,6 +17,11 @@ export function LeadModalProvider({ children }: { children: React.ReactNode }) {
   const [selectedPackage, setSelectedPackage] = useState<string | undefined>(undefined);
 
   const openLeadModal = (pkgName?: string) => {
+    const campaignForm = document.getElementById("dang-ky-combo-tnb");
+    if (campaignForm) {
+      campaignForm.scrollIntoView({ block: "start" });
+      return;
+    }
     setSelectedPackage(pkgName);
     setIsOpen(true);
   };

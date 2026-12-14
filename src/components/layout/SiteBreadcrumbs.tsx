@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import BreadcrumbTrail from "./BreadcrumbTrail";
 
 const routeLabels: Record<string, string> = {
+  "/combo-4-trong-1": "Combo FPT 4 trong 1",
   "/bang-gia": "Bảng giá cước FPT",
   "/lap-mang-fpt": "Lắp mạng FPT",
   "/wifi-6": "Wi-Fi 6",

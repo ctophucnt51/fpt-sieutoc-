@@ -17,6 +17,7 @@ export interface CoverageCheckFormProps {
   defaultPackage?: string;
   /** When true (e.g. opened from a package card), locks the package display without a dropdown */
   lockPackage?: boolean;
+  allowPackageChange?: boolean;
   /** Layout variant: "split" (2 columns with modem on desktop) or "compact" (single column for Hero/Modal) */
   layout?: "split" | "compact";
   /** Preview mode: simulates submission without calling /api/leads or firing tracking pixels */
@@ -116,6 +117,7 @@ export default function CoverageCheckForm({
   selectedPackageId,
   defaultPackage,
   lockPackage = false,
+  allowPackageChange = true,
   layout = "split",
   previewMode = false,
   simulateError = false,
@@ -485,10 +487,10 @@ export default function CoverageCheckForm({
                 </div>
 
                 {lockPackage && !editingPackage ? (
-                  <div className="flex items-center gap-2 rounded-xl bg-fpt-light px-3 text-sm font-semibold text-fpt-dark">
+                  <div className="flex min-h-11 items-center gap-2 rounded-xl bg-fpt-light px-3 text-sm font-semibold text-fpt-dark">
                     <Check aria-hidden="true" className="size-4 shrink-0" />
                     <span className="min-w-0 flex-1">{packageDisplayLabel}{priceLabel && ` · ${priceLabel}`}</span>
-                    <button type="button" onClick={() => setEditingPackage(true)} className="min-h-11 shrink-0 underline">Đổi gói</button>
+                    {allowPackageChange && <button type="button" onClick={() => setEditingPackage(true)} className="min-h-11 shrink-0 underline">Đổi gói</button>}
                   </div>
                 ) : (
                   <label className="block text-sm font-semibold text-fpt-navy">
