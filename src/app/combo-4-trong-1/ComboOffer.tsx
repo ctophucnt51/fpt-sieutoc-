@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Camera, ChevronDown, MapPin, MessageCircle, Trophy, Tv, Wifi } from "lucide-react";
+import { Cctv, ChevronDown, MapPin, MessageCircle, Trophy, Tv, Wifi } from "lucide-react";
 import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import { useSiteConfig } from "@/context/ConfigContext";
@@ -11,7 +11,7 @@ const services = [
   { icon: Wifi, title: "Internet", detail: "Wi-Fi 6" },
   { icon: Tv, title: "Truyền hình", detail: "FPT Play" },
   { icon: Trophy, title: "Ngoại hạng Anh", detail: "Bản quyền" },
-  { icon: Camera, title: "Camera", detail: "FPT" },
+  { icon: Cctv, title: "Camera", detail: "FPT" },
 ];
 
 const questions = [
