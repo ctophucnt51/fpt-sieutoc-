@@ -43,7 +43,7 @@ function Wordmark({ onClick }: { onClick?: () => void }) {
     <Link href="/" onClick={onClick} aria-label="FPT Siêu Tốc · Trang chủ"
       className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg lg:gap-3">
       <img src="/images/logo-ftel.svg" alt="" width={110} height={36} decoding="async"
-        className="h-6 w-auto sm:h-7 xl:h-8" />
+        className="h-[26px] w-auto sm:h-7 lg:h-8 xl:h-9" />
       <span aria-hidden="true" className="h-5 w-px bg-slate-200" />
       <span className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-black leading-tight tracking-tight text-slate-900 sm:text-sm xl:text-base">
         <span>FPT</span>
