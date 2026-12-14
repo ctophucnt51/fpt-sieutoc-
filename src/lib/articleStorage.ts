@@ -268,8 +268,10 @@ const ARTICLE_COMPLIANCE_REPLACEMENTS: [RegExp, string][] = [
   [/100%\s*không\s*giật/gi, "ổn định, hạn chế giật"],
   [/hỗ\s*trợ\s*kỹ\s*thuật/gi, "tư vấn lắp mới"],
   [/tổng\s*đài\s*kỹ\s*thuật/gi, "tổng đài FPT Telecom 1900 6600"],
-  [/bảo\s*trì\s*(?:kỹ\s*thuật|tận\s*nơi|suốt\s*quá\s*trình)/gi, "bảo hành chính hãng từ FPT Telecom"],
+  [/bảo\s*trì\s*(?:kỹ\s*thuật|tận\s*nơi|suốt\s*quá\s*trình)?/gi, "bảo hành chính hãng từ FPT Telecom"],
   [/xử\s*lý\s*sự\s*cố/gi, "chăm sóc đường truyền qua tổng đài 1900 6600"],
+  [/tuyệt\s*đối/gi, "cao"],
+  [/100%\s+(?=cáp|tốc|miễn|bảo|chính|tại|không)/gi, "hệ thống "],
 ];
 
 function sanitizeArticleCompliance(article: Article): { article: Article; changed: boolean } {
