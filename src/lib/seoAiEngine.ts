@@ -384,7 +384,9 @@ Gói cước thực tế:
 ${lessonsBlock}${existingTitlesBlock}${fptRefsBlock}
 
 Quy tắc BẮT BUỘC:
-1. Tuân thủ 100% Google Ads: CẤM dùng "số 1", "tốt nhất", "nhanh nhất", "rẻ nhất", "duy nhất", "tuyệt đối", "trọn đời", "100% miễn phí", "giảm 99%", "hoàn hảo".
+1. Tuân thủ 100% chính sách Google Ads:
+   - CẤM dùng: "số 1", "tốt nhất", "nhanh nhất", "rẻ nhất", "duy nhất", "tuyệt đối", "trọn đời", "100% cáp/miễn phí/...", "giảm 99%", "ưu đãi sốc", "hoàn hảo".
+   - CẤM vi phạm chính sách hỗ trợ kỹ thuật bên thứ ba: KHÔNG dùng "hỗ trợ kỹ thuật", "bảo trì", "xử lý sự cố", "khắc phục sự cố", "sửa chữa", "CSKH", "chăm sóc khách hàng", "tổng đài kỹ thuật" gắn với hotline đại lý 0878 800 400. Chỉ định vị là kênh tiếp nhận đăng ký lắp mới (tư vấn 24/7, khảo sát 0đ, lắp trong 24h); nếu nhắc bảo hành thì ghi rõ do nhà mạng FPT Telecom thực hiện qua 1900 6600 / Hi FPT.
 2. ${ANTI_AI_SLOP_STYLE_RULE}
 3. Dùng HTML sạch: <h2>, <h3><span class="text-fpt-orange">2.1.</span> ...</h3>, <p>, <ul><li>, 1 bảng giá dùng class "not-prose my-5 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs", khối FAQ dùng "not-prose my-4 space-y-3", khối liên hệ dùng "not-prose my-4 p-4 sm:p-5 rounded-2xl bg-orange-50/70 border border-orange-200".
 4. Chèn internal link tới "/lap-mang-fpt" và "/combo-ngoai-hang-anh".

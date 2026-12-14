@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { Article, slugifyVietnamese } from "@/types/article";
+import { runQaSafetyCheck } from "@/lib/seoAuditor";
 
 export type { Article };
 export { slugifyVietnamese };
@@ -437,12 +438,26 @@ export function upsertArticle(articleData: Partial<Article>): { success: boolean
       // If title changed and no explicit slug provided, re-generate slug
       const slug = articleData.slug || slugifyVietnamese(articleData.title || articles[index].title);
 
-      const updatedArticle: Article = {
+      const updatedArticleRaw: Article = {
         ...articles[index],
         ...articleData,
         slug,
         updatedAt: now,
       };
+      const { article: updatedArticle } = sanitizeArticleCompliance(updatedArticleRaw);
+      if (updatedArticle.published) {
+        const qa = runQaSafetyCheck({
+          title: updatedArticle.title,
+          description: updatedArticle.excerpt,
+          contentHtml: updatedArticle.content,
+        });
+        if (!qa.googleAdsSafe) {
+          return {
+            success: false,
+            error: `QA Gate chặn lưu bài viết do vi phạm chính sách Google Ads: ${qa.violations.join(" ")}`,
+          };
+        }
+      }
 
       articles[index] = updatedArticle;
       if (!saveAllArticles(articles)) return { success: false, error: "Không lưu được bài viết." };
@@ -500,7 +515,7 @@ export function upsertArticle(articleData: Partial<Article>): { success: boolean
         }
       }
 
-      const newArticle: Article = {
+      const newArticleRaw: Article = {
         id,
         slug: finalSlug,
         title: articleData.title.trim(),
@@ -517,6 +532,20 @@ export function upsertArticle(articleData: Partial<Article>): { success: boolean
         createdAt: now,
         updatedAt: now,
       };
+      const { article: newArticle } = sanitizeArticleCompliance(newArticleRaw);
+      if (newArticle.published) {
+        const qa = runQaSafetyCheck({
+          title: newArticle.title,
+          description: newArticle.excerpt,
+          contentHtml: newArticle.content,
+        });
+        if (!qa.googleAdsSafe) {
+          return {
+            success: false,
+            error: `QA Gate chặn xuất bản do vi phạm chính sách Google Ads: ${qa.violations.join(" ")}`,
+          };
+        }
+      }
 
       articles.unshift(newArticle);
       if (!saveAllArticles(articles)) return { success: false, error: "Không lưu được bài viết." };
