@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-header-release.A7na27/src/app/admin/page.tsx
+// File: /private/tmp/gofpt-footer-release.H3m919/src/app/admin/page.tsx
 import * as entry from '../../../../src/app/admin/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

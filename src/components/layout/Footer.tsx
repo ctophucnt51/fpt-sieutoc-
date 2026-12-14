@@ -2,332 +2,135 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useSiteConfig } from "@/context/ConfigContext";
-import { Clock, MapPin, ChevronRight, Phone, Mail, ShieldCheck } from "lucide-react";
+
+const linkGroups = [
+  {
+    title: "Dịch vụ FPT",
+    links: [
+      { href: "/lap-mang-fpt", label: "Internet Wi-Fi 6" },
+      { href: "/combo-ngoai-hang-anh", label: "Combo Ngoại Hạng Anh" },
+      { href: "/truyen-hinh-fpt", label: "Truyền hình FPT Play" },
+      { href: "/camera-fpt", label: "Camera AI" },
+      { href: "/wifi-6", label: "Modem Wi-Fi 6" },
+    ],
+  },
+  {
+    title: "Thông tin",
+    links: [
+      { href: "/bang-gia", label: "Bảng giá cước" },
+      { href: "/khuyen-mai", label: "Ưu đãi" },
+      { href: "/quy-trinh-lap-dat", label: "Quy trình lắp đặt" },
+      { href: "/hoi-dap", label: "Hỏi đáp" },
+      { href: "/tin-tuc", label: "Tin tức" },
+    ],
+  },
+];
+
+const footerLink = "flex min-h-11 w-fit max-w-full items-center rounded-md py-1.5 font-medium leading-snug text-slate-700 transition-colors hover:text-fpt-dark hover:underline underline-offset-4 md:min-h-9";
 
 export default function Footer() {
   const pathname = usePathname();
-  const siteConfig = useSiteConfig();
+  const { brand, contact, disclaimer } = useSiteConfig();
 
-  // Do not render website footer inside admin dashboard
-  if (pathname?.startsWith("/admin")) {
-    return null;
-  }
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <footer className="relative z-20 w-full bg-white text-[#2F364A] pt-10 sm:pt-14 pb-[calc(1rem+var(--mobile-navigation-space))] md:pb-12 border-t border-[#E4E8ED] overflow-hidden">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-7 sm:gap-8 mb-8 sm:mb-10">
-          
-          {/* Col 1: Về Chúng Tôi & Cam Kết */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="bg-[#F4F6FB] p-2 rounded-2xl border border-[#E4E8ED] shrink-0">
-                <img
-                  src="/images/logo-ftel.svg"
-                  alt="FPT Telecom"
-                  width={109}
-                  height={36}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-7 w-auto max-w-[110px] object-contain"
-                />
-              </div>
-              <div>
-                <span className="font-extrabold text-base sm:text-lg text-[#0F172A] tracking-tight block">
-                  Lắp Mạng FPT <span className="text-fpt-action">Siêu Tốc</span>
-                </span>
-                <span className="text-[11px] text-fpt-dark font-bold block mt-0.5">
-                  {siteConfig.contact.partnerRole || "Kênh Đại Lý Tiếp Nhận Dịch Vụ FPT Telecom"}
-                </span>
-              </div>
-            </div>
+    <footer id="site-footer" className="scroll-mt-20 border-t border-slate-200 bg-slate-50 pb-[var(--mobile-navigation-space)] text-slate-700 md:pb-0 lg:scroll-mt-28">
+      <div className="mx-auto max-w-[1280px] px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10">
+        <section aria-labelledby="footer-consultation"
+          className="grid gap-3.5 rounded-2xl border border-fpt-border bg-fpt-light p-4 sm:rounded-3xl sm:p-6 md:grid-cols-[1fr_auto] md:items-center md:gap-6 lg:px-8">
+          <div>
+            <h2 id="footer-consultation" className="text-lg font-extrabold leading-tight text-slate-900 sm:text-2xl">
+              Tư vấn lắp mạng FPT
+            </h2>
+            <p className="mt-1 text-sm leading-snug text-slate-700">Hỏi về gói cước và khu vực lắp đặt.</p>
+          </div>
+          <div className="grid min-w-0 grid-cols-2 gap-2.5 sm:gap-3">
+            <a href={contact.hotlineTel} aria-label={`Gọi tư vấn ${contact.hotlineDisplay}`}
+              className="fpt-primary-action inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2 text-[13px] font-bold tabular-nums transition-colors sm:min-h-12 sm:px-4 sm:text-sm">
+              <Phone aria-hidden="true" className="h-4 w-4 shrink-0" />
+              {contact.hotlineDisplay}
+            </a>
+            <a href={contact.zaloUrl} target="_blank" rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2 text-[13px] font-bold text-slate-800 transition-colors hover:border-blue-200 hover:text-blue-700 sm:min-h-12 sm:px-4 sm:text-sm">
+              <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-blue-700" />
+              Chat Zalo
+              <ArrowUpRight aria-hidden="true" className="hidden h-4 w-4 shrink-0 md:block" />
+            </a>
+          </div>
+        </section>
 
-            <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed font-normal">
-              Kênh tư vấn &amp; hỗ trợ tiếp nhận đăng ký trực tuyến các dịch vụ Internet cáp quang Wi-Fi 6, Truyền hình FPT Play, Thể thao Ngoại Hạng Anh và FPT Camera an ninh thông minh trên toàn quốc.
-            </p>
-
-            {/* Live Status Beacon (Long Châu style) */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        <div className="grid grid-cols-2 gap-x-5 text-sm sm:gap-x-8 lg:grid-cols-[1.14fr_0.88fr_0.85fr_1.18fr] lg:gap-8 lg:py-9">
+          <div className="col-span-2 border-b border-slate-200 py-5 lg:col-span-1 lg:border-0 lg:py-0">
+            <Link href="/" aria-label="FPT Siêu Tốc · Trang chủ"
+              className="inline-flex min-h-11 max-w-full items-center gap-2.5 rounded-lg sm:gap-3">
+              <img src="/images/logo-ftel.svg" alt="" width={109} height={36} loading="lazy" decoding="async"
+                className="h-6 w-auto shrink-0 sm:h-7" />
+              <span aria-hidden="true" className="h-5 w-px shrink-0 bg-slate-300" />
+              <span className="whitespace-nowrap text-sm font-black leading-tight tracking-tight text-slate-900">
+                FPT <span className="text-fpt-action">Siêu Tốc</span>
               </span>
-              <span>Hỗ trợ tiếp nhận thông tin 24/7</span>
-            </div>
-
-            <div className="pt-1 flex items-center gap-2 text-xs text-emerald-700 font-medium">
-              <img
-                src="/images/icons/svg/hop-dong.svg"
-                alt="HĐ điện tử"
-                width={16}
-                height={16}
-                loading="lazy"
-                decoding="async"
-                className="w-4 h-4 object-contain shrink-0"
-              />
-              <span>Khảo sát 0đ • Ký HĐ điện tử • Lắp đặt trong 24h</span>
-            </div>
+            </Link>
+            <p className="mt-2 font-semibold leading-snug text-slate-900">
+              {contact.partnerRole || "Kênh Đại Lý Tiếp Nhận Dịch Vụ FPT Telecom"}
+            </p>
+            <p className="mt-2 max-w-sm leading-relaxed">
+              Tư vấn và tiếp nhận đăng ký Internet cáp quang, truyền hình FPT Play và Camera FPT.
+            </p>
           </div>
 
-          {/* Col 2: Dịch Vụ Tư Vấn */}
-          <div>
-            <h3 className="text-[#0F172A] font-bold text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-3.5 bg-fpt-orange rounded-full"></span>
-              Dịch Vụ Tư Vấn
-            </h3>
-            <ul className="space-y-2.5 text-xs sm:text-[13px]">
-              <li>
-                <Link
-                  href="/lap-mang-fpt"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Lắp Internet Cáp Quang Wi-Fi 6</span>
-                </Link>
+          {linkGroups.map(({ title, links }) => (
+            <nav key={title} aria-label={title} className="min-w-0 py-5 lg:py-0">
+              <h2 className="mb-1 text-[15px] font-extrabold text-slate-900">{title}</h2>
+              <ul>
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href} aria-current={pathname === href ? "page" : undefined}
+                      className={`${footerLink} aria-[current=page]:text-fpt-dark aria-[current=page]:underline`}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+
+          <section aria-labelledby="footer-location" className="col-span-2 min-w-0 border-t border-slate-200 py-5 lg:col-span-1 lg:border-0 lg:py-0">
+            <h2 id="footer-location" className="mb-3 text-[15px] font-extrabold text-slate-900">Điểm tiếp nhận</h2>
+            <ul className="space-y-3 leading-snug">
+              <li className="flex gap-2.5">
+                <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-fpt-dark" />
+                <span>{contact.address}</span>
+              </li>
+              <li className="flex gap-2.5">
+                <Clock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-fpt-dark" />
+                <span>{contact.workingHours}</span>
               </li>
               <li>
-                <Link
-                  href="/wifi-6"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Modem Wi-Fi 6 Băng Tần Kép</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/combo-ngoai-hang-anh"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Combo Internet + Ngoại Hạng Anh (EPL)</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/truyen-hinh-fpt"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Combo Truyền Hình FPT Play</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/camera-fpt"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Camera FPT AI An Ninh</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/bang-gia"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Bảng Giá Cước Mới Nhất</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/khuyen-mai"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Ưu Đãi &amp; Khuyến Mãi</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/quy-trinh-lap-dat"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Quy Trình Lắp Đặt 24H</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/hoi-dap"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Câu Hỏi Thường Gặp</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tin-tuc"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Tin Tức &amp; Khuyến Mãi Mới Nhất</span>
-                </Link>
+                <a href={`mailto:${contact.supportEmail}`}
+                  className="flex min-h-11 w-fit max-w-full items-start gap-2.5 rounded-md py-2.5 font-semibold leading-snug text-slate-800 hover:text-fpt-dark hover:underline lg:min-h-0 lg:py-0">
+                  <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-fpt-dark" />
+                  <span className="break-all">{contact.supportEmail}</span>
+                </a>
               </li>
             </ul>
-          </div>
-
-          {/* Col 3: Kênh Tư Vấn 24/7 (Long Châu Style Hotline Cards) */}
-          <div>
-            <h3 className="text-[#0F172A] font-bold text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-3.5 bg-fpt-orange rounded-full"></span>
-              Kênh Tư Vấn 24/7
-            </h3>
-            <ul className="space-y-3 text-xs sm:text-[13px]">
-              {/* Phone Card */}
-              <li>
-                <div className="p-3 rounded-2xl bg-[#F4F6FB] border border-[#E4E8ED] hover:border-orange-300 transition-all">
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-fpt-light border border-orange-200/70 p-1 flex items-center justify-center shrink-0">
-                      <img
-                        src="/images/icons/svg/hotline.svg"
-                        alt="Hotline"
-                        width={22}
-                        height={22}
-                        className="w-[22px] h-[22px] object-contain"
-                      />
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-[#475569] font-medium">Hotline Bán Hàng &amp; Tư Vấn:</span>
-                      <a
-                        href={siteConfig.contact.hotlineTel}
-                        className="text-[#0F172A] font-bold hover:text-fpt-dark text-sm sm:text-base tracking-tight transition-colors inline-block"
-                      >
-                        {siteConfig.contact.hotlineDisplay}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </li>
-
-              {/* Zalo Card */}
-              <li>
-                <div className="p-3 rounded-2xl bg-[#F4F6FB] border border-[#E4E8ED] hover:border-blue-300 transition-all">
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/70 p-1 flex items-center justify-center shrink-0">
-                      <img
-                        src="/images/icons/svg/chat-zalo.svg"
-                        alt="Zalo"
-                        width={22}
-                        height={22}
-                        className="w-[22px] h-[22px] object-contain"
-                      />
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-[#475569] font-medium">Tư Vấn Zalo Nhanh:</span>
-                      <a
-                        href={siteConfig.contact.zaloUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 hover:text-blue-700 font-bold transition-colors inline-block text-xs sm:text-sm"
-                      >
-                        Chat Zalo {siteConfig.contact.hotlineDisplay}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </li>
-
-              {/* Physical Address */}
-              <li className="flex items-start gap-2 text-[#475569] text-xs px-1">
-                <MapPin className="w-4 h-4 text-slate-600 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[#475569] font-medium">Điểm tiếp nhận: </span>
-                  <span className="text-[#0F172A] font-semibold">Số 10 Phan Văn Trị, Phường Ninh Kiều, Thành phố Cần Thơ</span>
-                </div>
-              </li>
-
-              {/* Email */}
-              <li className="flex items-start gap-2 text-[#475569] text-xs px-1">
-                <Mail className="w-4 h-4 text-slate-600 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[#475569] font-medium">Email hỗ trợ: </span>
-                  <a
-                    href="mailto:PhucNT51@fpt.com"
-                    className="text-[#0F172A] hover:text-fpt-dark font-semibold transition-colors"
-                  >
-                    PhucNT51@fpt.com
-                  </a>
-                </div>
-              </li>
-
-              {/* Working Hours */}
-              <li className="flex items-start gap-2 text-[#475569] text-xs px-1">
-                <Clock className="w-4 h-4 text-slate-600 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[#475569] font-medium">Giờ phục vụ: </span>
-                  <span className="text-[#0F172A] font-semibold">{siteConfig.contact.workingHours}</span>
-                </div>
-              </li>
-
-              {/* Coverage */}
-              <li className="flex items-start gap-2 text-[#475569] text-xs px-1">
-                <ShieldCheck className="w-4 h-4 text-slate-600 mt-0.5 shrink-0" />
-                <div>
-                  <span className="text-[#475569] font-medium">Phạm vi hỗ trợ: </span>
-                  <span className="text-[#0F172A] font-semibold">Cần Thơ, Miền Tây &amp; Toàn quốc</span>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 4: Pháp Lý & Chứng Nhận */}
-          <div className="space-y-3.5">
-            <h3 className="text-[#0F172A] font-bold text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-3.5 bg-fpt-orange rounded-full"></span>
-              Chính Sách &amp; Pháp Lý
-            </h3>
-            <ul className="space-y-2 text-xs sm:text-[13px]">
-              <li>
-                <Link
-                  href="/chinh-sach-bao-mat"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Chính Sách Bảo Mật Dữ Liệu Cá Nhân</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dieu-khoan"
-                  className="group flex items-center gap-1.5 text-[#475569] hover:text-fpt-dark transition-all duration-200 hover:translate-x-1"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-600 group-hover:text-fpt-dark transition-colors" />
-                  <span>Điều Khoản Sử Dụng Dịch Vụ</span>
-                </Link>
-              </li>
-            </ul>
-
-            {/* Decree 13 Card */}
-            <div className="p-3 rounded-2xl bg-[#F4F6FB] border border-[#E4E8ED] text-[11px] sm:text-xs text-[#475569] leading-relaxed font-medium">
-              Tuân thủ Nghị định 13/2023/NĐ-CP: Mọi thông tin khách hàng chỉ phục vụ liên hệ xác nhận nhu cầu lắp đặt và được bảo mật nghiêm ngặt.
-            </div>
-
-            {/* Verified Partner Badge (Tuân thủ chuẩn Google Ads, không giả mạo chứng nhận chính phủ) */}
-            <div className="pt-1">
-              <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-fpt-light border border-orange-200/80 text-fpt-dark">
-                <ShieldCheck className="w-5 h-5 shrink-0 text-fpt-dark" />
-                <div className="text-[11px] leading-tight text-[#0F172A]">
-                  <span className="font-bold block">Kênh Đại Lý FPT Telecom</span>
-                  <span className="text-[10px] text-[#475569] font-normal">Tư vấn chính sách khuyến mãi chính hãng</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          </section>
         </div>
+      </div>
 
-        {/* Legal Disclaimer Box */}
-        <div className="pt-6 border-t border-[#E4E8ED] text-xs text-[#475569] space-y-3">
-          <p className="leading-relaxed bg-[#F4F6FB] p-3.5 rounded-2xl border border-[#E4E8ED] text-[#475569]">
-            <strong className="text-[#0F172A] font-semibold">Tuyên bố miễn trừ trách nhiệm: </strong>
-            {siteConfig.disclaimer.officialDisclaimer} Bảng giá, chương trình khuyến mãi thực tế có thể thay đổi tùy theo khu vực địa lý cụ thể và chính sách kinh doanh từng thời điểm của FPT Telecom. Quý khách vui lòng liên hệ trực tiếp hotline để được báo giá chính xác nhất tại địa chỉ lắp đặt.
+      <div className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-[1280px] px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+          <p className="max-w-[94ch] text-xs leading-relaxed text-slate-600">
+            {disclaimer.officialDisclaimer} Bảng giá, chương trình khuyến mãi thực tế có thể thay đổi tùy theo khu vực địa lý cụ thể và chính sách kinh doanh từng thời điểm của FPT Telecom. Quý khách vui lòng liên hệ trực tiếp hotline để được báo giá chính xác nhất tại địa chỉ lắp đặt.
           </p>
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-2 pt-3 text-[#475569] text-[11px]">
-            <p suppressHydrationWarning>© {new Date().getFullYear()} {siteConfig.brand.name}. Mọi quyền được bảo lưu.</p>
-            <p>Hệ thống tối ưu tiếp nhận thông tin khách hàng dịch vụ FPT Telecom.</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-5 text-xs text-slate-600 md:mt-3">
+            <nav aria-label="Chính sách và pháp lý" className="flex flex-wrap items-center gap-x-4 md:order-last">
+              <Link href="/chinh-sach-bao-mat" className={footerLink}>Chính sách bảo mật</Link>
+              <Link href="/dieu-khoan" className={footerLink}>Điều khoản sử dụng</Link>
+            </nav>
+            <p suppressHydrationWarning>© {new Date().getFullYear()} {brand.name}. Mọi quyền được bảo lưu.</p>
           </div>
         </div>
       </div>

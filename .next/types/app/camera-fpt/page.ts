@@ -1,4 +1,4 @@
-// File: /private/tmp/gofpt-header-release.A7na27/src/app/camera-fpt/page.tsx
+// File: /private/tmp/gofpt-footer-release.H3m919/src/app/camera-fpt/page.tsx
 import * as entry from '../../../../src/app/camera-fpt/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 
