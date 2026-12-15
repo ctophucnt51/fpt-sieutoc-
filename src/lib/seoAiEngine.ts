@@ -114,48 +114,54 @@ async function callGeminiJson(prompt: string): Promise<{ ok: boolean; data?: any
     return { ok: false, error: `Đã đạt giới hạn AI LLM hôm nay (${budget.usedToday}/${budget.limitToday}).` };
   }
 
-  const preferred = process.env.GEMINI_SEO_MODEL?.trim();
-  const candidates = Array.from(
-    new Set([
-      ...(preferred ? [preferred] : []),
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite",
-      "gemini-2.0-flash",
-    ])
-  );
+  const preferred = process.env.GEMINI_SEO_MODEL?.trim().replace(/^models\//, "");
+  const candidates = Array.from(new Set([
+    ...(preferred && !/^gemini-2\.(0|5)-flash/.test(preferred) ? [preferred] : []),
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+  ]));
 
-  let lastError = "Lỗi khi gọi Gemini SEO Engine.";
+  const errors: string[] = [];
   for (const model of candidates) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     try {
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 2048, responseMimeType: "application/json" },
+          generationConfig: { maxOutputTokens: 8192, responseMimeType: "application/json" },
         }),
         signal: AbortSignal.timeout(50000),
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       if (!res.ok) {
-        lastError = json?.error?.message || `Gemini API (${model}) trả về HTTP ${res.status}.`;
+        const detail = String(json?.error?.message || res.statusText || "")
+          .split(apiKey).join("[ẩn]").slice(0, 180);
+        errors.push(`${model} (HTTP ${res.status}): ${detail}`);
         continue;
       }
 
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      const parsed = JSON.parse(rawText);
+      const candidate = json?.candidates?.[0];
+      const parts = candidate?.content?.parts;
+      const raw = Array.isArray(parts)
+        ? parts.filter(part => !part.thought && typeof part.text === "string").map(part => part.text).join("")
+        : "";
+      if (!raw || candidate.finishReason === "MAX_TOKENS") {
+        errors.push(`${model}: ${candidate?.finishReason || json?.promptFeedback?.blockReason || "phản hồi trống"}`);
+        continue;
+      }
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new SyntaxError();
       return { ok: true, data: parsed };
-    } catch (err: any) {
-      lastError = err?.message || `Lỗi khi gọi ${model}.`;
+    } catch (err) {
+      const reason = err instanceof SyntaxError ? "JSON không hợp lệ"
+        : err instanceof Error && err.name === "TimeoutError" ? "quá thời gian chờ" : "lỗi kết nối";
+      errors.push(`${model}: ${reason}`);
     }
   }
-
-  return { ok: false, error: lastError };
+  return { ok: false, error: errors.join(" | ") };
 }
 
 // ─── OpenAI / ChatGPT caller ──────────────────────────────────────────────────
