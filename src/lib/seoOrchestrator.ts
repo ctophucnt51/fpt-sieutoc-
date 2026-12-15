@@ -500,6 +500,11 @@ export function runSeoMasterCycle(): {
       keyword: "gói cước F-Game FPT giảm ping chơi game và livestream",
       categoryLabel: "Gói cước chuyên dụng",
     },
+    { slugHint: "khao-sat-ha-tang-truoc-khi-thue-nha", keyword: "kiểm tra hạ tầng cáp quang trước khi thuê nhà tại Cần Thơ", categoryLabel: "Kinh nghiệm đăng ký" },
+    { slugHint: "di-day-mang-am-tuong-nha-moi", keyword: "chuẩn bị đường dây mạng âm tường khi xây nhà mới", categoryLabel: "Kinh nghiệm lắp đặt" },
+    { slugHint: "bang-thong-hop-truc-tuyen-gia-dinh", keyword: "chọn băng thông cho gia đình họp trực tuyến và học online cùng lúc", categoryLabel: "Tư vấn chọn gói" },
+    { slugHint: "chon-vi-tri-camera-cong-nguoc-sang", keyword: "chọn vị trí camera cổng nhà tránh ngược sáng", categoryLabel: "Camera gia đình" },
+    { slugHint: "lap-internet-chung-cu-ban-quan-ly", keyword: "lắp internet tại chung cư cần chuẩn bị gì với ban quản lý", categoryLabel: "Kinh nghiệm đăng ký" },
   ];
 
   const approvals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []);
@@ -1165,6 +1170,9 @@ export async function runSeoMasterCycleAsync(options?: {
 
   let draftedCount = 0;
   let contentErrorNote = "";
+  const articleRoutes: string[] = [];
+  let duplicateCount = 0;
+  const maxArticles = Math.max(0, Math.min(2, autoPilot.maxArticlesPerCycle ?? 1));
   if (runAi && isAiConfigured()) {
     const approvals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []);
     const keywordsMap = readMemoryFile<SeoKeywordMapItem[]>("keywords.json", []);
@@ -1229,7 +1237,6 @@ export async function runSeoMasterCycleAsync(options?: {
     }
 
     // 3b. Content SEO Agent: Auto-draft 1 pending Content task (if none pending, run Keyword Spy first)
-    const maxArticles = Math.max(0, Math.min(2, autoPilot.maxArticlesPerCycle ?? 1));
     if (maxArticles > 0) {
       let tasks = readMemoryFile<SeoTaskItem[]>("tasks.json", []);
       let pendingContentTasks = tasks.filter(
@@ -1237,7 +1244,8 @@ export async function runSeoMasterCycleAsync(options?: {
       );
 
       if (pendingContentTasks.length === 0 && autoPilot.enabled) {
-        await runKeywordResearchNow(maxArticles);
+        const research = await runKeywordResearchNow(maxArticles);
+        if (!research.addedCount) contentErrorNote = research.message;
         tasks = readMemoryFile<SeoTaskItem[]>("tasks.json", []);
         pendingContentTasks = tasks.filter(
           (t) => t.status === "pending" && t.ownerAgent === "Content SEO Agent"
@@ -1286,6 +1294,7 @@ export async function runSeoMasterCycleAsync(options?: {
           findSimilarArticle(keyword, currentArticles) ||
           findSimilarArticle(keyword, activeDrafts);
         if (existingSimilar) {
+          duplicateCount++;
           task.status = "completed";
           task.updatedAt = new Date().toISOString();
           tasksModifiedInDrafting = true;
@@ -1310,6 +1319,7 @@ export async function runSeoMasterCycleAsync(options?: {
             findSimilarArticle(draftRes.article.title, currentArticles, draftRes.article.slug) ||
             findSimilarArticle(draftRes.article.title, activeDrafts, draftRes.article.slug);
           if (dupAfterGen) {
+          duplicateCount++;
             task.status = "completed";
             task.updatedAt = new Date().toISOString();
             tasksModifiedInDrafting = true;
@@ -1356,7 +1366,10 @@ export async function runSeoMasterCycleAsync(options?: {
       // Nếu task duy nhất bị rớt kiểm duyệt QA/lỗi AI, tự động lấy thêm 1 từ khóa dự phòng chạy bù trong cùng chu kỳ
       if (draftedCount < maxArticles && autoPilot.enabled && !retriedFallback) {
         retriedFallback = true;
+        // Keyword research enqueues against the on-disk queue. Persist transitions before reloading it.
+        if (tasksModifiedInDrafting) writeMemoryFile("tasks.json", tasks);
         const fallbackKw = await runKeywordResearchNow(1);
+        if (!fallbackKw.addedCount && !contentErrorNote) contentErrorNote = fallbackKw.message;
         if (fallbackKw.addedCount > 0) {
           tasks = readMemoryFile<SeoTaskItem[]>("tasks.json", []);
           const fallbackTask = tasks.find(
@@ -1395,7 +1408,9 @@ export async function runSeoMasterCycleAsync(options?: {
       if (!shouldApprove) continue;
 
       const res = decideSeoApproval(item.id, "approve", "SEO Master Auto-Pilot");
+      if (!res.success && item.type === "article_draft") contentErrorNote = res.message;
       if (res.success) {
+        if (item.type === "article_draft" && res.updatedRoute) articleRoutes.push(res.updatedRoute);
         autoApprovedCount++;
         if (res.updatedRoute) publishedUrls.push(res.updatedRoute);
         if (item.taskId) {
@@ -1423,6 +1438,18 @@ export async function runSeoMasterCycleAsync(options?: {
     if (sitemapResult.status === "error" && sitemapResult.message) sourceWarnings.push(sitemapResult.message);
   }
 
+  let publication = options?.monitorOnly ? "Chỉ theo dõi, không xuất bản." : "";
+  if (articleRoutes.length) {
+    publication = "Đã xuất bản " + articleRoutes.length + " bài: " + articleRoutes.join(", ");
+  } else if (runAi) {
+    const reason = !isAiConfigured() ? "Máy chủ chưa cấu hình khóa AI."
+      : !maxArticles ? "Giới hạn bài mỗi chu trình đang bằng 0."
+      : !autoPilot.enabled || !autoPilot.autoApproveArticles ? "Tự duyệt bài đang tắt. Kiểm tra hàng chờ duyệt."
+      : contentErrorNote || "Không còn nhiệm vụ viết bài phù hợp.";
+    publication = "Chưa xuất bản bài mới. " + (duplicateCount ? "Bỏ qua " + duplicateCount + " chủ đề trùng. " : "") + reason;
+    sourceWarnings.push(publication);
+  }
+
   // 4b. Internal Link Agent: Tự động kiểm tra & bổ sung internal links cho bài đã xuất bản
   const ilRes = runInternalLinkAuditAndFix(!options?.monitorOnly && Boolean(autoPilot.enabled));
 
@@ -1443,17 +1470,17 @@ export async function runSeoMasterCycleAsync(options?: {
     sourceWarnings,
     indexNowSubmitted,
     newLessonsCount,
-    summary: `${syncRes.summary}${gscSynced ? " Đã đồng bộ GSC." : ""}${
+    summary: `${publication} ${syncRes.summary}${gscSynced ? " Đã đồng bộ GSC." : ""}${
       serpCheckedCount > 0 ? ` Check ${serpCheckedCount} từ khóa SERP.` : ""
     }${technicalAuditedCount > 0 ? ` Audit kỹ thuật ${technicalAuditedCount} trang.` : ""}${
       newApprovalsAdded > 0 ? ` AI tạo ${newApprovalsAdded} đề xuất.` : ""
-    }${autoApprovedCount > 0 ? ` Auto-Pilot đã duyệt & xuất bản ${autoApprovedCount} mục.` : ""}${
+    }${autoApprovedCount > 0 ? ` Auto-Pilot đã duyệt ${autoApprovedCount} mục.` : ""}${
       ilRes.fixedCount > 0 ? ` Bổ sung Internal Link cho ${ilRes.fixedCount} bài.` : ""
     }${indexNowSubmitted > 0 ? ` Đã gửi ${indexNowSubmitted} URL tới IndexNow.` : ""}${
       googleSitemapSubmitted ? " Đã gửi Sitemap lên Google." : ""
     }${
       newLessonsCount > 0 ? ` Rút ra ${newLessonsCount} bài học mới.` : ""
-    }${contentErrorNote ? ` (${contentErrorNote})` : ""}`,
+    }`,
   };
 }
 

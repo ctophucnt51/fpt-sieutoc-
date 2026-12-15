@@ -46,7 +46,7 @@ export async function runLoggedSeoJob<T extends SeoRunResult>(source: RunSource,
     recordRun({
       source, startedAt, finishedAt: new Date().toISOString(),
       status: result.sourceWarnings.length ? "warning" : "success",
-      summary: [result.summary, ...result.sourceWarnings].join(" "),
+      summary: [result.summary, ...result.sourceWarnings.filter(w => !result.summary.includes(w))].join(" "),
       audited: result.technicalAuditedCount, inspected: result.googleInspectedCount,
     });
     return result;
