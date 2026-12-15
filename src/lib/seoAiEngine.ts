@@ -103,7 +103,42 @@ export function pickThumbnail(keyword: string, category?: string): string {
 
 // ─── Gemini caller ────────────────────────────────────────────────────────────
 
-async function callGeminiJson(prompt: string): Promise<{ ok: boolean; data?: any; error?: string }> {
+type SeoOutput = "article" | "meta" | "keywords";
+
+const fields = {
+  article: ["title", "slug", "excerpt", "category", "categoryName", "content"],
+  meta: ["title", "description", "rationale"],
+  keywords: ["keyword", "targetUrl", "areaName", "intent", "priority", "rationale"],
+};
+
+function geminiSchema(kind: SeoOutput) {
+  const required = fields[kind];
+  const object = {
+    type: "OBJECT",
+    properties: Object.fromEntries(required.map(name => [name, { type: "STRING" }])),
+    required,
+  };
+  return kind === "keywords"
+    ? { type: "OBJECT", properties: { suggestions: { type: "ARRAY", items: object } }, required: ["suggestions"] }
+    : object;
+}
+
+function parseGeminiOutput(raw: string, kind: SeoOutput) {
+  const fenced = raw.trim().match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  let value = JSON.parse(fenced ? fenced[1] : raw.trim());
+  if (typeof value === "string") value = JSON.parse(value);
+  if (Array.isArray(value)) {
+    if (kind === "keywords") value = { suggestions: value };
+    else if (value.length === 1) value = value[0];
+  }
+  const rows = kind === "keywords" ? value?.suggestions : [value];
+  if (!Array.isArray(rows) || !rows.length || !rows.every(row =>
+    fields[kind].every(key => typeof row?.[key] === "string" && row[key].trim())
+  )) throw new SyntaxError("schema");
+  return value;
+}
+
+async function callGeminiJson(prompt: string, kind: SeoOutput): Promise<{ ok: boolean; data?: any; error?: string }> {
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
     return { ok: false, error: "Chưa cấu hình GEMINI_API_KEY trong .env.local trên máy chủ." };
@@ -122,21 +157,30 @@ async function callGeminiJson(prompt: string): Promise<{ ok: boolean; data?: any
   ]));
 
   const errors: string[] = [];
-  for (const model of candidates) {
+  // At most one additional request across all models, after trying alternatives.
+  let retryModel = "";
+  for (let i = 0; i < candidates.length || (i === candidates.length && retryModel); i++) {
+    const retry = i === candidates.length;
+    const model = retry ? retryModel : candidates[i];
+    if (retry) {
+      if (!checkAndIncrementApiUsage("ai_llm").allowed) break;
+      await new Promise(resolve => setTimeout(resolve, 1200));
+    }
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 8192, responseMimeType: "application/json" },
+          contents: [{ role: "user", parts: [{ text: prompt + "\nChỉ trả JSON hợp lệ, không Markdown. Dùng dấu nháy đơn cho thuộc tính HTML, không xuống dòng trong chuỗi." }] }],
+          generationConfig: { maxOutputTokens: 8192, responseMimeType: "application/json", responseSchema: geminiSchema(kind) },
         }),
         signal: AbortSignal.timeout(50000),
       });
 
       const json = await res.json().catch(() => null);
       if (!res.ok) {
+        if (res.status === 503 && !retryModel) retryModel = model;
         const detail = String(json?.error?.message || res.statusText || "")
           .split(apiKey).join("[ẩn]").slice(0, 180);
         errors.push(`${model} (HTTP ${res.status}): ${detail}`);
@@ -152,11 +196,12 @@ async function callGeminiJson(prompt: string): Promise<{ ok: boolean; data?: any
         errors.push(`${model}: ${candidate?.finishReason || json?.promptFeedback?.blockReason || "phản hồi trống"}`);
         continue;
       }
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new SyntaxError();
+      const parsed = parseGeminiOutput(raw, kind);
       return { ok: true, data: parsed };
     } catch (err) {
-      const reason = err instanceof SyntaxError ? "JSON không hợp lệ"
+      if (err instanceof SyntaxError) retryModel = model;
+      const reason = err instanceof SyntaxError
+        ? (err.message === "schema" ? "thiếu trường dữ liệu " + kind : "JSON không hợp lệ (" + kind + ")")
         : err instanceof Error && err.name === "TimeoutError" ? "quá thời gian chờ" : "lỗi kết nối";
       errors.push(`${model}: ${reason}`);
     }
@@ -218,14 +263,14 @@ async function callOpenAiJson(prompt: string): Promise<{ ok: boolean; data?: any
 
 // ─── Unified AI caller (auto-fallback) ───────────────────────────────────────
 
-async function callAiJson(prompt: string): Promise<{ ok: boolean; data?: any; error?: string; usedProvider?: string }> {
+async function callAiJson(prompt: string, kind: SeoOutput): Promise<{ ok: boolean; data?: any; error?: string; usedProvider?: string }> {
   const provider = getAiProvider();
 
   if (provider === "openai") {
     const res = await callOpenAiJson(prompt);
     if (res.ok) return { ...res, usedProvider: "openai" };
     if (isGeminiConfigured()) {
-      const res2 = await callGeminiJson(prompt);
+      const res2 = await callGeminiJson(prompt, kind);
       if (res2.ok) return { ...res2, usedProvider: "gemini (fallback)" };
       return { ok: false, error: `OpenAI: ${res.error} | Gemini: ${res2.error}` };
     }
@@ -233,7 +278,7 @@ async function callAiJson(prompt: string): Promise<{ ok: boolean; data?: any; er
   }
 
   if (provider === "gemini") {
-    const res = await callGeminiJson(prompt);
+    const res = await callGeminiJson(prompt, kind);
     if (res.ok) return { ...res, usedProvider: "gemini" };
     if (isOpenAiConfigured()) {
       const res2 = await callOpenAiJson(prompt);
@@ -244,7 +289,7 @@ async function callAiJson(prompt: string): Promise<{ ok: boolean; data?: any; er
 
   // Auto mode: thử Gemini trước (miễn phí/nhanh), fallback sang OpenAI nếu Gemini lỗi
   if (isGeminiConfigured()) {
-    const res = await callGeminiJson(prompt);
+    const res = await callGeminiJson(prompt, kind);
     if (res.ok) return { ...res, usedProvider: "gemini" };
     if (isOpenAiConfigured()) {
       const res2 = await callOpenAiJson(prompt);
@@ -322,7 +367,7 @@ Trả về JSON đúng schema:
   "rationale": "string (1 câu ngắn giải thích lý do tăng CTR)"
 }`;
 
-  const res = await callAiJson(prompt);
+  const res = await callAiJson(prompt, "meta");
   if (!res.ok || !res.data?.title || !res.data?.description) {
     return { success: false, error: res.error || "AI không trả về dữ liệu hợp lệ." };
   }
@@ -409,7 +454,7 @@ Trả về JSON đúng schema:
   "content": "string (HTML đầy đủ của bài viết)"
 }`;
 
-  let res = await callAiJson(prompt);
+  let res = await callAiJson(prompt, "article");
   if (!res.ok || !res.data?.title || !res.data?.content) {
     return { success: false, error: res.error || "AI không trả về bản nháp bài viết hợp lệ." };
   }
@@ -427,7 +472,7 @@ Trả về JSON đúng schema:
 LƯU Ý SỬA LỖI BẢN NHÁP TRƯỚC (BẮT BUỘC KHẮC PHỤC):
 Bản nháp trước bị từ chối vì: ${qa.violations.join(" ")}
 Hãy viết lại hoàn toàn tự nhiên như nhân viên tư vấn người thật, KHÔNG chứa bất kỳ cụm từ bị từ chối nào ở trên.`;
-    const retryRes = await callAiJson(rewritePrompt);
+    const retryRes = await callAiJson(rewritePrompt, "article");
     if (retryRes.ok && retryRes.data?.title && retryRes.data?.content) {
       res = retryRes;
       qa = runQaSafetyCheck({
@@ -536,7 +581,7 @@ Trả về JSON đúng schema:
   ]
 }`;
 
-  const res = await callAiJson(prompt);
+  const res = await callAiJson(prompt, "keywords");
   const list = Array.isArray(res.data?.suggestions) ? res.data.suggestions : [];
   if (!res.ok || list.length === 0) {
     return { success: false, error: res.error || "AI không trả về danh sách từ khóa hợp lệ." };
