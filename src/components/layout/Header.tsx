@@ -101,9 +101,16 @@ export default function Header() {
   const chatLink = showZalo && (
     <a href={siteConfig.contact.zaloUrl} target="_blank" rel="noopener noreferrer"
       aria-label="Chat với tư vấn viên qua Zalo"
-      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0060df] text-[13px] font-extrabold text-white transition-colors hover:bg-blue-800 sm:px-3 lg:min-h-9 lg:bg-transparent lg:px-1 lg:text-blue-700 lg:hover:bg-blue-50">
-      <MessageCircle aria-hidden="true" className="hidden size-4 sm:block" />
-      <span><span className="hidden sm:inline">Chat </span>Zalo</span>
+      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl text-[13px] font-extrabold text-[#075dcc] transition-colors hover:bg-blue-50 sm:px-3 lg:min-h-9 lg:px-1 lg:text-blue-700">
+      <span aria-hidden="true" className="relative grid h-9 w-11 place-items-center lg:hidden">
+        <svg viewBox="0 0 44 36" className="absolute inset-0 size-full" fill="#eff6ff">
+          <path d="M22 2C10 2 2 8 2 17c0 5 2.6 9 7 11.5L7 34l8-3.2c2.2.6 4.5.9 7 .9 12 0 20-6 20-14.7S34 2 22 2Z"
+            stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+        <span className="relative -top-px tracking-tight">Zalo</span>
+      </span>
+      <MessageCircle aria-hidden="true" className="hidden size-4 lg:block" />
+      <span className="hidden lg:inline">Chat Zalo</span>
     </a>
   );
 
