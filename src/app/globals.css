@@ -7,8 +7,8 @@
   
   /* Shared GoFPT colors. RGB channels keep Tailwind opacity modifiers available. */
   --fpt-orange: 208 68 0; /* #D04400 */
-  --fpt-orange-hover: 184 58 0;
-  --fpt-orange-light: 255 244 234;
+  --fpt-orange-hover: 185 56 0;
+  --fpt-orange-light: 255 245 237;
   --fpt-orange-border: 254 215 170;
   --fpt-orange-dark: 154 52 18;
   --fpt-orange-action: var(--fpt-orange);
@@ -258,4 +258,12 @@ body:has(#mobile-site-menu[open]) {
 @keyframes lead-sheet-enter {
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+  body:has(main input:focus, main textarea:focus) .mobile-site-bar { display: none; }
+  main input, dialog input { scroll-margin-block: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.scroll-smooth { scroll-behavior: auto; }
 }

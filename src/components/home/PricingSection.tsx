@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { PlanFinder } from "@/components/pricing/PlanTools";
+import { audience, download, trackUx } from "@/lib/planUx";
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, Gauge, Info, Router } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Info, Router } from "lucide-react";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
 
@@ -31,18 +34,23 @@ export default function PricingSection({
   const { openLeadModal } = useLeadModal();
   const [activeTab, setActiveTab] = useState<PricingFilter>(initialTab);
 
+  const [expanded, setExpanded] = useState(false);
+  const [need, setNeed] = useState({ title: "", ids: [] as string[] });
   const allPackages = [...siteConfig.packages.internet, ...siteConfig.packages.combo];
   const filteredPackages = allPackages.filter((pkg) => {
+    if (need.title) return need.ids.includes(pkg.id);
     if (activeTab === "all") return true;
     if (activeTab === "highspeed") {
       const speed = pkg.speed.toLowerCase();
-      const name = pkg.name.toLowerCase();
-      return speed.includes("1 gbps") || speed.includes("1000") ||
-        pkg.id.includes("game") || name.includes("meta") || name.includes("sky");
+      return /\b(1\s*gbps|1000\s*mbps)\b/.test(speed);
     }
     return pkg.category === activeTab;
   });
 
+  const recommended = ["net-sky", "combo-giga", "combo-sky"];
+  const rank = (id: string) => recommended.includes(id) ? recommended.indexOf(id) : recommended.length;
+  if (!need.title && activeTab === "all") filteredPackages.sort((a,b) => rank(a.id) - rank(b.id));
+  const collapsible = filteredPackages.length > 3 && activeTab === "all" && !need.title;
   return (
     <section id="bang-gia" className={`scroll-mt-20 bg-slate-50 pb-9 sm:pb-14 lg:scroll-mt-28 ${compact ? "pt-1" : "pt-9 sm:pt-14"}`}>
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
@@ -52,15 +60,19 @@ export default function PricingSection({
           </h2>
           {!compact && <p className="mt-2 text-sm leading-relaxed text-slate-600">{subtitle}</p>}
 
+          <PlanFinder value={need.title} change={(title, ids) => {
+            setNeed({ title, ids });
+            setActiveTab("all");
+          }} />
           <div role="group" aria-label="Lọc gói cước" className="mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 sm:mt-6 sm:inline-grid sm:grid-cols-4">
             {FILTERS.map(({ id, label }) => {
-              const isActive = id === activeTab;
+              const isActive = !need.title && id === activeTab;
               return (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={isActive}
-                  onClick={() => setActiveTab(id)}
+                  onClick={() => { setActiveTab(id); setExpanded(false); setNeed({ title: "", ids: [] }); }}
                   className={`min-h-11 rounded-xl px-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${isActive
                     ? "fpt-primary-action"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
@@ -78,18 +90,18 @@ export default function PricingSection({
           </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-            {filteredPackages.map((pkg) => {
+            {filteredPackages.map((pkg, position) => {
               const [startingPrice, ...otherPrices] = pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/);
               const hasPriceRange = otherPrices.length > 0;
               const isCombo = pkg.category === "combo";
 
-              const coreFeatures = pkg.features.slice(0, 2);
-              const remainingFeatures = pkg.features.slice(2);
+              const coreFeatures = pkg.features.filter(text => !/download|upload|tải xuống|tải lên|\d+\s*[GM]bps/i.test(text)).slice(0, 2);
+              const remainingFeatures = pkg.features.filter(text => !coreFeatures.includes(text));
 
               return (
                 <article
                   key={pkg.id}
-                  className={`flex min-w-0 flex-col rounded-[22px] border bg-white shadow-sm ${pkg.highlight ? "border-fpt-border" : "border-slate-200"}`}
+                  className={`${collapsible && position >= 3 && !expanded ? "hidden" : "flex"} min-w-0 flex-col rounded-[22px] border bg-white shadow-sm ${pkg.highlight ? "border-fpt-border" : "border-slate-200"}`}
                 >
                   <div className={`rounded-t-[21px] border-b border-slate-200/80 px-4 py-4 sm:px-5 ${isCombo ? "bg-fpt-light" : "bg-slate-50"}`}>
                     <div className="flex items-start justify-between gap-2">
@@ -97,7 +109,7 @@ export default function PricingSection({
                         <img src={isCombo ? "/images/products/fpt-play-box-remote.webp" : "/images/products/modem-fpt-wifi6-real.png"}
                           alt="" loading="lazy" width={56} height={56} className="size-14 shrink-0 object-contain mix-blend-multiply" />
                         <div className="min-w-0">
-                          <p className="text-[11px] font-semibold text-slate-600">{isCombo ? "Internet + FPT Play" : "Internet Wi-Fi 6"}</p>
+                          <p className="text-xs font-medium text-slate-600">{audience[pkg.id] || (isCombo ? "Internet + FPT Play" : "Internet Wi-Fi 6")}</p>
                           <h3 className="break-words text-xl font-bold leading-tight tracking-tight text-slate-950">{pkg.name}</h3>
                         </div>
                       </div>
@@ -108,7 +120,7 @@ export default function PricingSection({
 
                     <div className="mt-4 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1">
                       {hasPriceRange && <span className="text-sm font-medium text-slate-600">Từ</span>}
-                      <span className="min-w-0 break-words text-[clamp(1.65rem,7vw,2.25rem)] font-bold leading-none tracking-tight tabular-nums text-slate-950">
+                      <span className="min-w-0 break-words text-[28px] sm:text-[34px] font-bold leading-none tracking-tight tabular-nums text-slate-950">
                         {startingPrice}
                       </span>
                       <span className="whitespace-nowrap text-xs font-medium text-slate-600">{pkg.billingCycle}</span>
@@ -120,11 +132,10 @@ export default function PricingSection({
                   </div>
 
                   <div className="flex flex-1 flex-col gap-3.5 p-4 sm:p-5">
-                    <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs">
-                      <Gauge aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
-                      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span className="text-slate-600">Tốc độ</span>
-                        <span className="min-w-0 break-words font-bold text-slate-900">{pkg.speed}</span>
+                    <div className="flex items-center justify-evenly rounded-xl bg-slate-50 p-2 text-center text-xs text-slate-600">
+                      <div>Tải xuống tối đa<strong className="block text-base text-slate-950">{download(pkg)}</strong></div>
+                      <div className="border-l border-slate-200 pl-4">{pkg.uploadSpeed ? "Tải lên tối đa" : "Truyền hình"}
+                        <strong className="block text-base text-slate-950">{pkg.uploadSpeed || (isCombo ? "FPT Play" : "Không kèm")}</strong>
                       </div>
                     </div>
 
@@ -141,7 +152,7 @@ export default function PricingSection({
 
                     <button
                       type="button"
-                      onClick={() => openLeadModal(pkg.name)}
+                      onClick={() => { trackUx("plan_select", "pricing", pkg.id); openLeadModal(pkg.name); }}
                       className="fpt-primary-action mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors"
                     >
                       <span>Chọn gói {pkg.name}</span>
@@ -182,6 +193,11 @@ export default function PricingSection({
           </div>
         )}
 
+        {collapsible && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+          className="mx-auto mt-4 flex min-h-11 items-center gap-2 rounded-xl border border-orange-200 bg-white px-5 text-sm font-bold text-fpt-dark">
+          {expanded ? "Thu gọn" : "Xem thêm " + (filteredPackages.length - 3) + " gói"} <ChevronDown className={expanded ? "size-4 rotate-180" : "size-4"} />
+        </button>}
+        {!compact && <Link href="/bang-gia#so-sanh-nhanh" className="mx-auto mt-2 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-fpt-dark underline underline-offset-4">So sánh hai gói cước</Link>}
         <p className="mx-auto mt-5 flex max-w-3xl items-start gap-2 text-xs leading-relaxed text-slate-600 sm:mt-7">
           <Info aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
           <span>Giá và chính sách trang bị thiết bị áp dụng theo gói cước, hình thức trả trước và khu vực lắp đặt.</span>

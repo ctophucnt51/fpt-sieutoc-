@@ -11,7 +11,6 @@ import Wifi6Explainer from "@/components/home/Wifi6Explainer";
 import SportsEplSection from "@/components/home/SportsEplSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
-import BottomCtaSection from "@/components/home/BottomCtaSection";
 import RevealSection from "@/components/ui/RevealSection";
 
 export const revalidate = 60;
@@ -28,7 +27,7 @@ export default function HomePage() {
           </>
         }
         showPriorityCards={true}
-        defaultPackage="Combo GIGA"
+        defaultPackage="SKY"
         formHeadline="NHẬN TƯ VẤN MIỄN PHÍ"
       />
 
@@ -59,14 +58,9 @@ export default function HomePage() {
         <FaqSection />
       </RevealSection>
 
-      {/* 7. Bottom Lead Form CTA */}
-      <RevealSection className="cv-auto">
-        <BottomCtaSection
-          defaultPackage="Combo GIGA"
-          title="Đăng Ký Combo Ngoại Hạng Anh • Nhận Modem Wi-Fi 6 & Camera 0đ"
-          description="Điền thông tin bên dưới hoặc gọi hotline để chuyên viên FPT kiểm tra hạ tầng và kích hoạt ưu đãi trong 15 phút."
-        />
-      </RevealSection>
+      <div className="flex justify-center bg-white px-4 pb-8">
+        <a href="#lead-form" className="fpt-primary-action flex min-h-12 items-center rounded-xl px-6 font-bold">Kiểm tra khu vực lắp đặt</a>
+      </div>
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useId } from "react";
+import { trackUx } from "@/lib/planUx";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useSiteConfig } from "@/context/ConfigContext";
@@ -18,6 +19,7 @@ export interface CoverageCheckFormProps {
   /** When true (e.g. opened from a package card), locks the package display without a dropdown */
   lockPackage?: boolean;
   allowPackageChange?: boolean;
+  onPlanChange?: (id: string) => void;
   /** Layout variant: "split" (2 columns with modem on desktop) or "compact" (single column for Hero/Modal) */
   layout?: "split" | "compact";
   /** Preview mode: simulates submission without calling /api/leads or firing tracking pixels */
@@ -118,6 +120,7 @@ export default function CoverageCheckForm({
   defaultPackage,
   lockPackage = false,
   allowPackageChange = true,
+  onPlanChange,
   layout = "split",
   previewMode = false,
   simulateError = false,
@@ -135,6 +138,7 @@ export default function CoverageCheckForm({
   const phoneInputId = `${uid}-phone`;
   const fullNameInputId = `${uid}-fullname`;
 
+  const started = useRef(false);
   const addressRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const fullNameRef = useRef<HTMLInputElement>(null);
@@ -153,6 +157,9 @@ export default function CoverageCheckForm({
   const [chosenPkgKey, setChosenPkgKey] = useState<string>(() =>
     resolveInitialPackageKey(effectivePkgInput, allPackages, lockPackage)
   );
+  const addressParts = address.split(",");
+  const areaQuery = addressParts.pop()?.trim() || "";
+  const prefix = addressParts.length ? addressParts.join(",") + ", " : "";
   const [phone, setPhone] = useState("");
   const [fullName, setFullName] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -204,7 +211,9 @@ export default function CoverageCheckForm({
     }
     setAddressError(null);
     setSubmitError(null);
+    if (!previewMode) trackUx("form_step_two", formLocation);
     setStep(2);
+    requestAnimationFrame(() => phoneRef.current?.focus());
   };
 
   const handleSubmitStep2 = async (e: React.FormEvent) => {
@@ -352,6 +361,7 @@ export default function CoverageCheckForm({
       }
 
       markPhoneSubmitted(cleanedPhone);
+      if (internalSuccess) trackUx("form_confirmed", formLocation);
       fbTracker.lead(eventId, packageDisplayLabel);
       googleTracker.formConversion(packageDisplayLabel, leadId);
 
@@ -372,6 +382,11 @@ export default function CoverageCheckForm({
       }
 
       if (onSuccess) onSuccess();
+      setAddress("");
+      setFullName("");
+      setPhone("");
+      setStep(1);
+      started.current = false;
       router.push(`/cam-on?code=${leadId}`);
     } catch (err: unknown) {
       const message =
@@ -439,7 +454,7 @@ export default function CoverageCheckForm({
         ) : (
           <>
             <div aria-live="polite" className={onClose ? "pr-12" : ""}>
-              <p className="text-xs font-bold text-fpt-dark">Bước {step}/2</p>
+              <p className="text-xs font-bold text-fpt-dark">Bước {step}/2 · {step === 1 ? "Địa chỉ" : "Liên hệ"}</p>
               <h2 className="mt-1 text-xl font-bold leading-tight tracking-tight text-fpt-navy sm:text-2xl">
                 {step === 1 ? "Kiểm tra khu vực lắp đặt" : "Thông tin liên hệ"}
               </h2>
@@ -468,11 +483,16 @@ export default function CoverageCheckForm({
                     ref={addressRef}
                     id={addressInputId}
                     name="address"
+                    list={addressInputId + "-areas"}
                     type="text"
                     autoComplete="street-address"
                     required
                     value={address}
                     onChange={(e) => {
+                      if (!started.current && !previewMode) {
+                        started.current = true;
+                        trackUx("form_start", formLocation);
+                      }
                       setAddress(e.target.value);
                       if (addressError) setAddressError(null);
                     }}
@@ -481,6 +501,11 @@ export default function CoverageCheckForm({
                     aria-describedby={addressError ? `${addressInputId}-error` : undefined}
                     className={fieldClass(Boolean(addressError))}
                   />
+                  <datalist id={addressInputId + "-areas"}>
+                    {areaQuery.length >= 2 && siteConfig.popularAreas?.map(area => (
+                      <option key={area.code} value={prefix + area.name.split(" - ").reverse().join(", ")} />
+                    ))}
+                  </datalist>
                   {addressError && (
                     <p id={`${addressInputId}-error`} role="alert" className="mt-1.5 text-xs font-medium text-red-800">{addressError}</p>
                   )}
@@ -496,7 +521,13 @@ export default function CoverageCheckForm({
                   <label className="block text-sm font-semibold text-fpt-navy">
                     Gói quan tâm
                     <select className="mt-1.5 block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 font-normal"
-                      value={chosenPkgKey} onChange={event => setChosenPkgKey(event.target.value)}>
+                      value={chosenPkgKey} onChange={event => {
+                        const key = event.target.value;
+                        setChosenPkgKey(key);
+                        onPlanChange?.(key);
+                        setEditingPackage(false);
+                        if (!previewMode) trackUx("plan_select", formLocation, key);
+                      }}>
                       {lockPackage ? (
                         <>
                           {!matchedPackage && <option value={chosenPkgKey}>{packageDisplayLabel}</option>}
@@ -512,7 +543,7 @@ export default function CoverageCheckForm({
                 )}
 
                 <button type="submit" className={primaryButtonClass}>
-                  Tiếp tục <ArrowRight aria-hidden="true" className="size-4" />
+                  Tiếp tục đăng ký <ArrowRight aria-hidden="true" className="size-4" />
                 </button>
               </form>
             ) : (
@@ -596,14 +627,14 @@ export default function CoverageCheckForm({
                 </div>
 
                 <p className="text-xs leading-relaxed text-slate-600">
-                  Khi gửi yêu cầu, bạn đồng ý với{" "}
+                  Đại lý sẽ gọi xác nhận gói và chi phí trước khi lắp đặt. Khi gửi yêu cầu, bạn đồng ý với{" "}
                   <Link href="/chinh-sach-bao-mat" className="font-semibold text-fpt-dark underline">Chính sách bảo mật</Link>
                   {" và "}
                   <Link href="/dieu-khoan" className="font-semibold text-fpt-dark underline">Điều khoản dịch vụ</Link>.
                 </p>
                 <button type="submit" disabled={isSubmitting} className={primaryButtonClass}>
                   {isSubmitting && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}
-                  {isSubmitting ? "Đang gửi…" : "Gửi yêu cầu kiểm tra"}
+                  {isSubmitting ? "Đang gửi…" : "Nhận tư vấn lắp đặt"}
                 </button>
               </form>
             )}

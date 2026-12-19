@@ -53,12 +53,12 @@ export default function TinTucPage({
         </div>
 
         {/* Category Filter Pills - White Glassmorphism */}
-        <div className="flex flex-wrap items-center gap-2 mb-6 sm:mb-8">
+        <div className="grid grid-cols-6 items-center gap-1.5 mb-6 sm:flex sm:gap-2 sm:mb-8">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               href={cat.id === "all" ? "/tin-tuc" : `/tin-tuc?category=${cat.id}`}
-              className={`inline-flex min-h-11 items-center px-3 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+              className={`col-span-2 inline-flex min-h-11 items-center justify-center px-1 rounded-xl text-xs font-bold whitespace-nowrap transition-colors [&:nth-child(n+4)]:col-span-3 sm:px-3 ${
                 currentCategory === cat.id
                   ? "bg-fpt-action text-white shadow-[0_2px_10px_rgba(194,65,12,0.3)]"
                   : "bg-white text-[#2F364A] border border-[#E4E8ED] hover:border-orange-200 hover:text-fpt-dark shadow-[0_0_8px_-2px_rgba(243,112,33,0.06)]"
@@ -73,28 +73,20 @@ export default function TinTucPage({
         {currentCategory === "all" && featuredArticle && (
           <div className="mb-10 rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs hover:border-slate-300 transition-all group">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-7 overflow-hidden relative aspect-video lg:aspect-auto lg:min-h-[300px] bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
+              <div className="lg:col-span-7 overflow-hidden relative aspect-video self-center bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
                 <img
                   src={featuredArticle.thumbnail}
                   alt={featuredArticle.title}
-                  className={`w-full h-full transition-transform duration-300 ${
-                    featuredArticle.thumbnail?.includes("/products/") ||
-                    featuredArticle.thumbnail?.includes("vvip") ||
-                    featuredArticle.thumbnail?.includes("vong-12")
-                      ? "object-contain p-3 group-hover:scale-105"
-                      : "object-cover object-center group-hover:scale-102"
-                  }`}
+                  className="h-full w-full object-contain"
                 />
-                <span className="absolute top-4 left-4 px-2.5 py-1 rounded-md bg-slate-900/90 text-white font-semibold text-[10px] uppercase shadow-xs">
-                  Bài Viết Nổi Bật
-                </span>
+
               </div>
 
               <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-xs text-slate-600">
                     <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium text-[10px]">
-                      {featuredArticle.categoryName}
+                      Nổi bật · {featuredArticle.categoryName}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1 text-slate-600">
@@ -133,7 +125,7 @@ export default function TinTucPage({
 
         {/* Article Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredArticles.map((article) => (
+          {filteredArticles.filter(item => currentCategory !== "all" || item.id !== featuredArticle?.id).map((article) => (
             <div
               key={article.id}
               className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all overflow-hidden flex flex-col justify-between group"
@@ -143,20 +135,13 @@ export default function TinTucPage({
                   <img
                     src={article.thumbnail}
                     alt={article.title}
-                    className={`w-full h-full transition-transform duration-300 ${
-                      article.thumbnail?.includes("/products/") ||
-                      article.thumbnail?.includes("vvip") ||
-                      article.thumbnail?.includes("vong-12")
-                        ? "object-contain p-2.5 group-hover:scale-105"
-                        : "object-cover object-center group-hover:scale-102"
-                    }`}
+                    className="h-full w-full object-contain"
                   />
-                  <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-white/95 backdrop-blur-xs text-slate-700 font-medium text-[10px] shadow-2xs">
-                    {article.categoryName}
-                  </span>
+
                 </div>
 
                 <div className="p-5 space-y-2">
+                  <span className="text-xs font-semibold text-fpt-dark">{article.categoryName}</span>
                   <div className="flex items-center gap-3 text-[11px] text-slate-600">
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3 h-3" />

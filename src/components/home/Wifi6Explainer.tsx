@@ -25,17 +25,18 @@ export default function Wifi6Explainer() {
                 <span>Chuẩn Wi-Fi 6 (802.11ax) Thế Hệ Mới</span>
               </span>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-snug">
-                Tại Sao Nên Chọn <span className="text-fpt-dark">Wi-Fi 6 Của FPT</span> Thay Vì Wi-Fi Cũ?
+                Wi-Fi 6 khác gì <span className="text-fpt-dark">Wi-Fi 5?</span>
               </h2>
-              <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                Tất cả gói cước Internet FPT hiện nay đều được trang bị modem Wi-Fi 6 băng tần kép hiện đại. Giải quyết triệt để tình trạng nghẽn mạng, giật lag khi cả gia đình cùng giải trí 4K hoặc làm việc online.
+              <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+                Wi-Fi 6 giúp nhiều thiết bị cùng kết nối khi cả nhà học online, họp video hay xem phim. Tốc độ thực tế còn tùy thiết bị và vị trí đặt modem.
               </p>
             </div>
 
             {/* Comparison Table with White Glassmorphism - Zero Horizontal Scroll */}
             <div className="rounded-2xl bg-white border border-[#E4E8ED] shadow-[0_0_8px_-2px_rgba(243,112,33,0.08)] overflow-hidden">
               {/* Mobile Card Grid (No horizontal scroll, 100% responsive) */}
-              <div className="sm:hidden divide-y divide-slate-100 text-xs">
+              <details className="sm:hidden divide-y divide-slate-100 text-xs">
+                <summary className="cursor-pointer p-4 text-sm font-semibold text-fpt-dark">So sánh thông số Wi-Fi 5 và Wi-Fi 6</summary>
                 <div className="p-3 space-y-1.5">
                   <span className="font-bold text-slate-900 block">Tốc độ tối đa</span>
                   <div className="grid grid-cols-2 gap-2 text-[11px]">
@@ -91,7 +92,7 @@ export default function Wifi6Explainer() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </details>
 
               {/* Desktop / Tablet Table View (Hidden on mobile) */}
               <div className="hidden sm:block text-xs sm:text-sm">
@@ -131,8 +132,8 @@ export default function Wifi6Explainer() {
 
           {/* Right Column: 4 Key Pillars + Product Showcase */}
           <div className="lg:col-span-6 space-y-3.5 min-w-0 max-w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-              <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-100 hover:border-orange-200 hover:shadow-[0_12px_32px_rgba(243,112,33,0.12)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3.5">
+              <div className="p-3 sm:p-5 rounded-2xl bg-white border border-slate-100 hover:border-orange-200 hover:shadow-[0_12px_32px_rgba(243,112,33,0.12)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
                 <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-100/80 p-1 flex items-center justify-center mb-3 shadow-2xs">
                   <img
                     src="/images/icons/svg/toc-do.svg"
@@ -144,13 +145,13 @@ export default function Wifi6Explainer() {
                     className="w-[26px] h-[26px] object-contain shrink-0"
                   />
                 </div>
-                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Tốc Độ Siêu Tốc 1 Gbps</h3>
+                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Tốc độ tới 1 Gbps</h3>
                 <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                  Tải phim 4K trong vài giây, xem livestream sắc nét, không còn xoay tròn chờ đợi.
+                  Phù hợp để xem phim 4K và tải tệp lớn với gói hỗ trợ 1 Gbps.
                 </p>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-100 hover:border-emerald-200 hover:shadow-[0_12px_32px_rgba(16,185,129,0.12)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
+              <div className="p-3 sm:p-5 rounded-2xl bg-white border border-slate-100 hover:border-emerald-200 hover:shadow-[0_12px_32px_rgba(16,185,129,0.12)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100/80 p-1 flex items-center justify-center mb-3 shadow-2xs">
                   <img
                     src="/images/icons/svg/gaming.svg"
@@ -162,13 +163,13 @@ export default function Wifi6Explainer() {
                     className="w-[26px] h-[26px] object-contain shrink-0"
                   />
                 </div>
-                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Độ Trễ Thấp (Low Ping)</h3>
+                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Độ trễ thấp</h3>
                 <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                  Công nghệ OFDMA &amp; MU-MIMO truyền dữ liệu đa luồng, chơi game online cực êm.
+                  OFDMA giúp giảm thời gian chờ khi nhiều thiết bị truy cập.
                 </p>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-100 hover:border-blue-200 hover:shadow-[0_12px_32px_rgba(2,132,199,0.12)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
+              <div className="p-3 sm:p-5 rounded-2xl bg-white border border-slate-100 hover:border-blue-200 hover:shadow-[0_12px_32px_rgba(2,132,199,0.12)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
                 <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100/80 p-1 flex items-center justify-center mb-3 shadow-2xs">
                   <img
                     src="/images/icons/svg/wifi-mesh.svg"
@@ -180,13 +181,13 @@ export default function Wifi6Explainer() {
                     className="w-[26px] h-[26px] object-contain shrink-0"
                   />
                 </div>
-                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Công Nghệ Mesh Mở Rộng</h3>
+                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Mở rộng bằng Mesh</h3>
                 <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                  Phủ sóng toàn bộ nhà nhiều tầng, chung cư lớn chỉ với 1 tên Wi-Fi đồng nhất.
+                  Có thể thêm điểm Mesh cho các tầng và phòng xa modem.
                 </p>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-100 hover:border-purple-200 hover:shadow-[0_12px_32px_rgba(168,85,247,0.12)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
+              <div className="p-3 sm:p-5 rounded-2xl bg-white border border-slate-100 hover:border-purple-200 hover:shadow-[0_12px_32px_rgba(168,85,247,0.12)] shadow-[0_4px_20px_rgba(0,0,0,0.04)] transition-all">
                 <div className="w-8 h-8 rounded-xl bg-purple-50 border border-purple-100/80 p-0.5 flex items-center justify-center mb-2.5 shadow-2xs">
                   <img
                     src="/images/icons/svg/bao-hanh.svg"
@@ -198,16 +199,16 @@ export default function Wifi6Explainer() {
                     className="w-[26px] h-[26px] object-contain shrink-0"
                   />
                 </div>
-                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Bảo Hành Thiết Bị Chính Hãng</h3>
+                <h3 className="font-bold text-sm sm:text-base text-slate-900 mb-1">Bảo hành thiết bị</h3>
                 <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                  Trang bị miễn phí modem Wi-Fi 6 và đổi mới ngay khi phát sinh lỗi kỹ thuật.
+                  FPT Telecom áp dụng chính sách bảo hành theo hợp đồng.
                 </p>
               </div>
             </div>
 
             <article id="thiet-bi-fpt" className="scroll-mt-20 overflow-hidden rounded-[22px] border border-slate-200 bg-white lg:scroll-mt-28">
               <div className="grid min-w-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                <div className="grid min-h-36 place-items-center border-b border-fpt-border/50 bg-fpt-light px-4 py-3 sm:min-h-full sm:border-b-0 sm:border-r">
+                <div className="grid min-h-36 place-items-center border-b border-fpt-border/50 bg-white px-4 py-3 sm:min-h-full sm:border-b-0 sm:border-r">
                   <Image
                     src="/images/products/modem-fpt-wifi6-real.png"
                     alt="Modem Wi-Fi 6 FPT"

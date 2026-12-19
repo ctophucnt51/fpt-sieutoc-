@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import CoverageCheckForm from "./CoverageCheckForm";
 
 interface LeadModalProps {
@@ -10,12 +11,16 @@ interface LeadModalProps {
 }
 
 export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModalProps) {
+  const path = usePathname();
+  const [completed, setCompleted] = useState(0);
+  const [opened, setOpened] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (isOpen && !dialog.open) {
+      setOpened(true);
       dialog.showModal();
       dialog.querySelector<HTMLButtonElement>('[aria-label="Đóng cửa sổ"]')?.focus({ preventScroll: true });
     } else if (!isOpen && dialog.open) {
@@ -42,15 +47,15 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
       }}
       className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[22px] bg-transparent p-0 backdrop:bg-slate-950/55 sm:inset-0 sm:m-auto sm:w-[calc(100%_-_2rem)] sm:max-w-lg sm:rounded-[22px]"
     >
-      {isOpen && (
+      {(isOpen || opened) && (
         <div className="bg-white pb-[env(safe-area-inset-bottom)] sm:pb-0">
-          <CoverageCheckForm
+          <CoverageCheckForm key={path + ":" + completed}
             id="modal-lead-form"
             layout="compact"
             lockPackage={!isGeneralModal}
-            defaultPackage={isGeneralModal ? "Combo Ngoại Hạng Anh" : selectedPackage}
+            defaultPackage={isGeneralModal ? "Internet" : selectedPackage}
             formLocation="lead-modal-form"
-            onSuccess={onClose}
+            onSuccess={() => { setCompleted(value => value + 1); onClose(); }}
             onClose={onClose}
           />
         </div>

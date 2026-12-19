@@ -146,7 +146,6 @@ export default function Header() {
               {siteConfig.contact.hotlineDisplay}
             </a>
             <button type="button" onClick={() => {
-              if (pathname !== "/combo-4-trong-1") trackHotline("Header CTA Button");
               openConsultation("Desktop Header CTA");
             }} className="fpt-primary-action inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-sm font-bold transition-colors">
               Đăng ký ngay <ArrowRight aria-hidden="true" className="h-4 w-4" />

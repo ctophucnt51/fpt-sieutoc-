@@ -33,21 +33,21 @@ export default function ComboOffer() {
   return (
     <div className="min-h-screen bg-white text-slate-950">
       <div className="border-b border-orange-100 bg-gradient-to-b from-white to-orange-50/70">
-        <div className="mx-auto grid max-w-6xl items-center gap-5 px-4 py-5 sm:px-8 sm:py-10 lg:grid-cols-[1.32fr_1fr] lg:gap-12 lg:py-14">
+        <div className="mx-auto grid max-w-6xl items-center gap-3 px-4 py-3 sm:gap-5 sm:px-8 sm:py-10 lg:grid-cols-[1.32fr_1fr] lg:gap-12 lg:py-14">
           <section className="min-w-0">
             <div className="flex items-center gap-1.5 text-sm font-bold text-fpt-dark">
               <MapPin className="size-4" aria-hidden="true" /> Ưu đãi tại Tây Nam Bộ
             </div>
             <h1 className="mt-2 text-[clamp(1.6rem,8vw,3.3rem)] font-extrabold leading-tight tracking-tight lg:text-[44px] xl:text-[52px]">Combo FPT 4 trong 1</h1>
-            <p className="mb-4 mt-1 flex items-baseline gap-1.5 text-lg font-semibold sm:text-2xl">
+            <p className="mb-2 mt-1 sm:mb-4 flex items-baseline gap-1.5 text-lg font-semibold sm:text-2xl">
               Chỉ <strong className="text-[3.25rem] font-black leading-none tracking-tight text-fpt-orange sm:text-7xl">195K</strong>/tháng
             </p>
             <img src="/images/banners/xem-bong-da-tai-nha.webp" alt="Cả nhà cùng xem bóng đá trên TV" width={1200} height={480}
-              fetchPriority="high" className="block h-auto w-full rounded-2xl" />
-            <ul className="mt-4 grid grid-cols-2 gap-y-3 sm:mt-6 sm:grid-cols-4">
+              fetchPriority="high" className="mx-auto block h-auto w-full max-w-[min(100%,36svh)] rounded-2xl sm:max-w-none" />
+            <ul className="mt-2 grid grid-cols-2 gap-y-2 sm:mt-6 sm:grid-cols-4">
               {services.map(({ icon: Icon, title, detail }) => (
                 <li key={title} className="flex items-center gap-2 border-orange-200 pl-1 text-[13px] leading-4 even:border-l even:pl-4 sm:flex-col sm:gap-1 sm:border-l sm:px-1 sm:text-center sm:text-sm sm:leading-5 sm:first:border-0 sm:even:pl-1">
-                  <Icon aria-hidden="true" className="size-6 shrink-0 text-fpt-dark sm:mb-1.5 sm:size-7" strokeWidth={1.8} />
+                  <Icon aria-hidden="true" className="size-6 shrink-0 text-[#ff6600] sm:mb-1.5 sm:size-7" strokeWidth={1.8} />
                   <span><strong className="block">{title}</strong><span className="text-slate-700">{detail}</span></span>
                 </li>
               ))}

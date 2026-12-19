@@ -17,7 +17,9 @@ export function LeadModalProvider({ children }: { children: React.ReactNode }) {
   const [selectedPackage, setSelectedPackage] = useState<string | undefined>(undefined);
 
   const openLeadModal = (pkgName?: string) => {
-    const campaignForm = document.getElementById("dang-ky-combo-tnb");
+    const general = !pkgName || pkgName === "GENERAL" || /top bar|header|kiểm tra hạ tầng|yêu cầu tư vấn/i.test(pkgName);
+    const campaignForm = document.getElementById("dang-ky-combo-tnb") ||
+      (general && document.getElementById("lead-form"));
     if (campaignForm) {
       campaignForm.scrollIntoView({ block: "start" });
       return;
@@ -28,7 +30,7 @@ export function LeadModalProvider({ children }: { children: React.ReactNode }) {
 
   const closeLeadModal = () => {
     setIsOpen(false);
-    setSelectedPackage(undefined);
+
   };
 
   // Support global custom event so any button without hook access can trigger modal

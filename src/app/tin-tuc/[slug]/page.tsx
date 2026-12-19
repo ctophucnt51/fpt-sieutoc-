@@ -10,10 +10,6 @@ import {
   Clock,
   Eye,
   Phone,
-  ShieldCheck,
-  CheckCircle,
-  ArrowRight,
-  Share2,
 } from "lucide-react";
 
 export function generateStaticParams() {
@@ -59,15 +55,24 @@ export default function ArticleDetailPage({
 }: {
   params: { slug: string };
 }) {
-  const article = getArticleBySlug(params.slug, true); // increment views
+  const article = getArticleBySlug(params.slug, process.env.NEXT_PHASE !== "phase-production-build");
 
   if (!article || !article.published) {
     notFound();
   }
 
   const allArticles = getAllArticles(false);
+  const topic = (title: string) => /camera|giám sát/i.test(title) ? "camera" :
+    /ngoại hạng|bóng đá|truyền hình|fpt play|premier league/i.test(title) ? "tv" : "internet";
+  const subject = topic(article.title);
+  const suggestion = {
+    camera: ["/camera-fpt", "So sánh camera trong nhà và ngoài trời"],
+    tv: ["/combo-ngoai-hang-anh", "Xem gói Internet kèm FPT Play và Ngoại hạng Anh"],
+    internet: ["/lap-mang-fpt", "Xem gói Internet Wi-Fi 6 cho gia đình"],
+  }[subject];
   const relatedArticles = allArticles
-    .filter((a) => a.id !== article.id)
+    .filter((a) => a.id !== article.id && topic(a.title) === subject)
+    .sort((a,b) => Number(b.category === article.category) - Number(a.category === article.category))
     .slice(0, 3);
 
   const jsonLd = {
@@ -193,10 +198,10 @@ export default function ArticleDetailPage({
             <div className="mt-8 p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
                 <h4 className="font-bold text-slate-900 text-sm sm:text-base">
-                  Cần đăng ký lắp mạng FPT siêu tốc tại Cần Thơ?
+                  <Link href={suggestion[0]} className="text-fpt-dark underline">{suggestion[1]}</Link>
                 </h4>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  Gói Sky 1 Gbps chỉ 195K/tháng • Combo EPL 220K/tháng • Tặng Camera AI miễn phí
+                  Kiểm tra giá và ưu đãi theo địa chỉ lắp đặt.
                 </p>
               </div>
               <a
@@ -211,57 +216,6 @@ export default function ArticleDetailPage({
 
           {/* Sticky Sidebar (4 cols) */}
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
-            {/* Top Recommended Packages Widget - Clean & Minimal */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 sm:p-6 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-900 block border-b border-slate-100 pb-2">
-                2 Gói Cước Bán Chạy Nhất
-              </span>
-
-              {/* Card 1: Sky 195K */}
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-slate-900 text-sm">Gói SKY (Wi-Fi 6)</h4>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">
-                    1 Gbps
-                  </span>
-                </div>
-                <div className="text-xs text-slate-600">
-                  Chỉ <strong className="text-base font-bold text-slate-900">195.000đ</strong>/tháng
-                </div>
-                <p className="text-[11px] text-slate-600">
-                  Tặng kèm Camera FPT AI an ninh thông minh miễn phí
-                </p>
-                <Link
-                  href="/lap-mang-fpt"
-                  className="block w-full py-2 text-center rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800 transition-colors"
-                >
-                  Xem Gói Sky 195K
-                </Link>
-              </div>
-
-              {/* Card 2: Combo Giga EPL 220K */}
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-slate-900 text-sm">Combo GIGA (EPL)</h4>
-                  <span className="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">
-                    HOT
-                  </span>
-                </div>
-                <div className="text-xs text-slate-600">
-                  Chỉ <strong className="text-base font-bold text-red-600">220.000đ</strong>/tháng
-                </div>
-                <p className="text-[11px] text-slate-600">
-                  Bản quyền Ngoại hạng Anh • Xem Smart TV không cần Box
-                </p>
-                <Link
-                  href="/combo-ngoai-hang-anh"
-                  className="block w-full py-2 text-center rounded-xl bg-red-600 text-white font-semibold text-xs hover:bg-red-700 transition-colors"
-                >
-                  Xem Combo EPL 220K
-                </Link>
-              </div>
-            </div>
-
             {/* Embedded Lead Form in Sidebar */}
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5">
               <h3 className="font-black text-slate-900 text-sm mb-2 text-center">
@@ -273,7 +227,7 @@ export default function ArticleDetailPage({
               <CoverageCheckForm
                 id="news-lead-form"
                 layout="compact"
-                defaultPackage="SKY"
+                defaultPackage={subject === "camera" ? "Combo Camera" : subject === "tv" ? "Combo GIGA" : "SKY"}
                 formLocation="news-sidebar-form"
               />
             </div>
