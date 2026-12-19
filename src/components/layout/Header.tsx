@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
 import StickyMobileBar from "@/components/layout/StickyMobileBar";
-import { googleTracker } from "@/components/tracking/GoogleAds";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import {
   ArrowRight, Camera, ChevronRight, CircleHelp, Flame, ListChecks,
@@ -96,6 +95,18 @@ export default function Header() {
     fbTracker.contact("hotline", `Header Call - ${source}`);
   }
 
+  const showZalo = Boolean(siteConfig.contact.zaloUrl) &&
+    pathname !== "/tao-qr" && pathname !== "/combo-4-trong-1";
+
+  const chatLink = showZalo && (
+    <a href={siteConfig.contact.zaloUrl} target="_blank" rel="noopener noreferrer"
+      aria-label="Chat với tư vấn viên qua Zalo"
+      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0060df] text-[13px] font-extrabold text-white transition-colors hover:bg-blue-800 sm:px-3 lg:min-h-9 lg:bg-transparent lg:px-1 lg:text-blue-700 lg:hover:bg-blue-50">
+      <MessageCircle aria-hidden="true" className="hidden size-4 sm:block" />
+      <span><span className="hidden sm:inline">Chat </span>Zalo</span>
+    </a>
+  );
+
   function openConsultation(packageName: string) {
     fbTracker.contact("form", "Header Promo - Click");
     openLeadModal(packageName);
@@ -112,10 +123,13 @@ export default function Header() {
               {pathname === "/combo-4-trong-1" ? "Combo FPT 4 trong 1 chỉ 195K/tháng tại Tây Nam Bộ" : siteConfig.promo?.topBarAnnouncement || "Trang bị Modem Wi-Fi 6 • Ưu đãi tặng 1 Camera AI (Miễn phí lưu trữ) khi lắp Internet FPT"}
             </span>
           </div>
-          <button type="button" onClick={() => openConsultation("Top Bar Kiểm Tra Hạ Tầng")}
-            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md text-xs font-bold text-fpt-dark hover:underline">
+          <div className="flex shrink-0 items-center gap-4">
+            {chatLink}
+              <button type="button" onClick={() => openConsultation("Top Bar Kiểm Tra Hạ Tầng")}
+              className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-md text-xs font-bold text-fpt-dark hover:underline">
             Kiểm tra hạ tầng <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-          </button>
+            </button>
+          </div>
         </div>
       </div>
       <header className="sticky-header border-b border-slate-200 bg-white">
@@ -153,9 +167,10 @@ export default function Header() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
+            {chatLink}
             <a href={siteConfig.contact.hotlineTel} aria-label={`Gọi tư vấn ${siteConfig.contact.hotlineDisplay}`}
               onClick={() => trackHotline("Mobile Header")}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-fpt-light font-bold text-fpt-dark sm:px-4">
+              className={`${showZalo ? "hidden md:inline-flex" : "inline-flex"} min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-fpt-light font-bold text-fpt-dark sm:px-4`}>
               <Phone aria-hidden="true" className="size-5" />
               <span className="hidden sm:inline">{siteConfig.contact.hotlineDisplay}</span>
             </a>
@@ -228,7 +243,6 @@ export default function Header() {
             </a>
             <a href={siteConfig.contact.zaloUrl} target="_blank" rel="noopener noreferrer" onClick={() => {
               fbTracker.contact("zalo", "Mobile Drawer - Zalo");
-              googleTracker.callConversion("zalo", "Mobile Drawer - Zalo");
               closeMobileMenu();
             }} className="flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-50 px-2 text-xs font-bold text-blue-700 hover:bg-blue-100">
               <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0" /> Chat Zalo
