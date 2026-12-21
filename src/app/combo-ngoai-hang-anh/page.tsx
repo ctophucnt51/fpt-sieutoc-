@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import SportsEplSection from "@/components/home/SportsEplSection";
@@ -6,14 +7,9 @@ import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 
-export const metadata: Metadata = {
-  title: "Combo Internet FPT & Ngoại Hạng Anh",
-  description:
-    "Đăng ký Combo Internet Wi-Fi 6 và Truyền hình FPT Play gói V.VIP thể thao. Xem trực tiếp Bản quyền Ngoại hạng Anh, Cúp Châu Âu mượt mà trên Smart TV không cần Box.",
-  alternates: {
-    canonical: "/combo-ngoai-hang-anh",
-  },
-};
+export function generateMetadata(): Metadata {
+  return publicMetadata("/combo-ngoai-hang-anh");
+}
 
 export default function ComboNgoaiHangAnhPage() {
   return (

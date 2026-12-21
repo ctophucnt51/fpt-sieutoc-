@@ -1,16 +1,12 @@
+import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 
-export const metadata: Metadata = {
-  title: "Câu Hỏi Thường Gặp Lắp Mạng FPT",
-  description:
-    "Giải đáp toàn bộ thắc mắc về lắp đặt mạng FPT: Thủ tục nhà thuê, thời gian triển khai, chính sách bảo hành Modem Wi-Fi 6, xem Ngoại Hạng Anh trên Smart TV.",
-  alternates: {
-    canonical: "/hoi-dap",
-  },
-};
+export function generateMetadata(): Metadata {
+  return publicMetadata("/hoi-dap");
+}
 
 export default function HoiDapPage() {
   return (

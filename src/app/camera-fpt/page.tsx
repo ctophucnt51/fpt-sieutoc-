@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import CameraCatalogSection from "@/components/camera/CameraCatalogSection";
@@ -6,14 +7,9 @@ import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 
-export const metadata: Metadata = {
-  title: "FPT Camera AI IQ4S, Play 4 & Cloud 35K",
-  description:
-    "Giải pháp FPT Camera AI chính hãng: IQ 4S, Play 4, Bullet 5, Dome 5i. Gói Cloud 7 ngày từ 35K/tháng, ưu đãi tặng 1 Camera khi lắp Internet FPT.",
-  alternates: {
-    canonical: "/camera-fpt",
-  },
-};
+export function generateMetadata(): Metadata {
+  return publicMetadata("/camera-fpt");
+}
 
 export default function CameraFptPage() {
   return (

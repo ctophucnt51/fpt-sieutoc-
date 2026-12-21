@@ -82,7 +82,7 @@ export async function fetchGscAnalytics(params: {
   end.setDate(end.getDate() - 2);
   const start = new Date(end);
   const days = dateRange === "7d" ? 7 : dateRange === "90d" ? 90 : 28;
-  start.setDate(start.getDate() - days);
+  start.setDate(start.getDate() - days + 1);
 
   const startDate = formatDateYMD(start);
   const endDate = formatDateYMD(end);
@@ -215,8 +215,13 @@ export async function inspectGoogleIndex(
     body: JSON.stringify({ siteUrl: siteUrl.trim(), inspectionUrl, languageCode: "vi" }),
     signal: AbortSignal.timeout(8000),
   });
+  if (!response.ok) {
+    const hint = response.status === 403 ? "Kiểm tra quyền tài khoản dịch vụ và thuộc tính GSC."
+      : response.status === 429 ? "Đã chạm giới hạn truy vấn Google."
+      : response.status === 400 ? "Kiểm tra URL và thuộc tính GSC." : "Kiểm tra kết nối Google.";
+    throw new Error(`URL Inspection HTTP ${response.status}. ${hint}`);
+  }
   const data = await response.json();
-  if (!response.ok) throw new Error(`URL Inspection trả về HTTP ${response.status}.`);
 
   const status = data.inspectionResult?.indexStatusResult;
   if (!status) throw new Error("Search Console chưa trả về trạng thái lập chỉ mục.");

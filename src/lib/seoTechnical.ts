@@ -35,19 +35,43 @@ function updateInventory(updates: Map<string, Partial<SeoInventoryItem>>) {
 }
 
 export async function auditSeoRoutes(origin: string, items: SeoInventoryItem[]): Promise<PageAuditResult[]> {
+  const overrides = getSeoConfig().pageMetaOverrides;
+  const verified = new Set<string>();
+  const clean = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'")
+    .replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const matches = (r: PageAuditResult) => {
+    const meta = overrides[r.route];
+    return meta && clean(r.title) === clean(meta.title || "") &&
+      clean(r.description) === clean(meta.description || "");
+  };
   const results: PageAuditResult[] = [];
   for (let offset = 0; offset < items.length; offset += 2) {
     const batch = items.slice(offset, offset + 2);
-    results.push(...await Promise.all(batch.map(item =>
-      auditSingleRoute(origin, { route: item.route, name: item.title || item.route })
-    )));
+    results.push(...await Promise.all(batch.map(async item => {
+      const info = { route: item.route, name: item.title || item.route };
+      const first = await auditSingleRoute(origin, info);
+      if (first.status !== 200 || !overrides[item.route] || matches(first)) return first;
+      // ISR can serve the previous version while regenerating on first access.
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return auditSingleRoute(origin, info);
+    })));
   }
   const checkedAt = new Date().toISOString();
+  for (const result of results) {
+    if (!overrides[result.route] || result.status !== 200) continue;
+    if (matches(result)) {
+      verified.add(result.route);
+    } else {
+      result.issues.unshift("HTML chưa khớp tiêu đề hoặc mô tả SEO đã duyệt.");
+      result.score = Math.min(result.score, 79);
+    }
+  }
   updateInventory(new Map(results.map(result => [result.route, {
     score: result.score,
     hasCanonical: result.hasCanonical,
     googleAdsSafe: result.googleAdsSafe,
     lastAuditedAt: checkedAt,
+    verifiedMetaAt: verified.has(result.route) ? overrides[result.route].updatedAt : undefined,
     httpStatus: result.status,
     auditIssues: result.issues,
     internalLinks: result.internalLinks,
@@ -74,6 +98,9 @@ export async function auditSeoBatch(origin: string) {
   const changedAt = new Map(getAllArticles(false).map(article => [
     `/tin-tuc/${article.slug}`, Date.parse(article.updatedAt || article.createdAt),
   ]));
+  for (const meta of Object.values(getSeoConfig().pageMetaOverrides)) {
+    changedAt.set(meta.route, Date.parse(meta.updatedAt));
+  }
   const requiresAudit = (item: SeoInventoryItem) => !item.lastAuditedAt ||
     (changedAt.get(item.route) || 0) > Date.parse(item.lastAuditedAt);
   const inventory = getSeoInventory().sort((a, b) => {
@@ -96,10 +123,11 @@ export async function auditSeoBatch(origin: string) {
       targetUrl: result.route,
     });
   }
-  return { audited: results.length, unavailable: results.filter(result => !result.status || result.status >= 500).length };
+  const mismatches = results.filter(r => r.issues.some(i => i.startsWith("HTML chưa khớp"))).map(r => r.route);
+  return { mismatches, audited: results.length, unavailable: results.filter(result => !result.status || result.status >= 500).length };
 }
 
-export async function inspectSeoInventory(route?: string, limit = 8): Promise<number> {
+export async function inspectSeoInventory(route?: string, limit = 8, warnings?: string[]): Promise<number> {
   if (process.env.SEO_INDEXING_DISABLED === "1") {
     if (route) throw new Error("Kiểm tra Google đang tắt ở môi trường này.");
     return 0;
@@ -141,17 +169,24 @@ export async function inspectSeoInventory(route?: string, limit = 8): Promise<nu
 
   const token = await getGoogleAccessToken(gsc.serviceAccountEmail, gsc.privateKey);
   const updates = new Map<string, Partial<SeoInventoryItem>>();
-  let failure: unknown;
+  const failures: string[] = [];
   for (let offset = 0; offset < items.length; offset += 4) {
     const batch = items.slice(offset, offset + 4);
     const results = await Promise.allSettled(batch.map(item => inspectGoogleIndex(gsc.siteUrl, item.url, token)));
     results.forEach((result, index) => {
       if (result.status === "fulfilled") updates.set(batch[index].route, { googleIndex: result.value });
-      else failure = result.reason;
+      else {
+        const msg = result.reason instanceof Error ? result.reason.message : "";
+        failures.push(batch[index].route + ": " + (/^(URL Inspection|Search Console chưa)/.test(msg) ? msg : "Kết nối lỗi hoặc quá thời gian."));
+      }
     });
-    if (!updates.size && failure) break;
+    if (!updates.size && failures.some(f => /HTTP (401|403|429)/.test(f))) break;
   }
   if (updates.size) updateInventory(updates);
-  if (failure && !updates.size) throw failure;
+  if (failures.length) {
+    const note = "URL Inspection: " + failures.length + " lỗi. " + failures.slice(0, 2).join(" · ");
+    if (!updates.size) throw new Error(note);
+    warnings?.push(note);
+  }
   return updates.size;
 }

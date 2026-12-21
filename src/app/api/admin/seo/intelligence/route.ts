@@ -1,3 +1,4 @@
+import { validMeta } from "@/lib/seoPages";
 import { revalidatePath } from "next/cache";
 import { syncGoogleSitemap } from "@/lib/seoIndexing";
 import { NextRequest, NextResponse } from "next/server";
@@ -123,6 +124,9 @@ export async function POST(request: NextRequest) {
       const description = String(body.description || "").trim();
       const keywords = String(body.keywords || "").trim();
 
+      if (!validMeta(route, { route, title, description })) {
+        return NextResponse.json({ success: false, message: "Chọn trang SEO được hỗ trợ, tiêu đề 25–75 ký tự và mô tả 80–175 ký tự phù hợp chính sách." }, { status: 400 });
+      }
       const qa = runQaSafetyCheck({ title, description });
       const approvals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []);
       approvals.unshift({

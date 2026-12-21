@@ -27,6 +27,7 @@ export interface SeoInventoryItem {
   googleIndex?: { checkedAt: string; verdict: string; coverage: string; lastCrawlAt?: string; googleCanonical?: string };
   title?: string;
   description?: string;
+  verifiedMetaAt?: string;
   lastAuditedAt?: string;
   score?: number;
   googleAdsSafe?: boolean;
@@ -113,6 +114,8 @@ export interface SeoChangeRecord {
   appliedAt: string;
   rolledBack?: boolean;
   rolledBackAt?: string;
+  evidencePage?: string;
+  measuredDays?: number[];
   evaluatedForLearn?: boolean;
 }
 
@@ -229,7 +232,7 @@ function getDefaultKeywords(): SeoKeywordMapItem[] {
     {
       id: "kw-lap-mang-fpt-can-tho",
       keyword: "lắp mạng fpt cần thơ",
-      targetUrl: "/lap-mang-fpt",
+      targetUrl: "/fpt-can-tho",
       intent: "local",
       priority: "P0",
       currentPosition: null,

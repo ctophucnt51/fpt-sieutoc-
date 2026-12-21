@@ -1,17 +1,13 @@
+import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import PricingSection from "@/components/home/PricingSection";
 import PricingComparisonMatrix from "@/components/pricing/PricingComparisonMatrix";
 import Wifi6Explainer from "@/components/home/Wifi6Explainer";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 
-export const metadata: Metadata = {
-  title: "Bảng Giá Internet Wi-Fi 6 & Combo FPT",
-  description:
-    "Tổng hợp bảng giá cước lắp mạng FPT Telecom cập nhật mới nhất: Gói Giga 300Mbps, Sky 1Gbps, Meta đối xứng, Combo Ngoại Hạng Anh 220K/tháng. Đã bao gồm VAT.",
-  alternates: {
-    canonical: "/bang-gia",
-  },
-};
+export function generateMetadata(): Metadata {
+  return publicMetadata("/bang-gia");
+}
 
 export default function BangGiaPage() {
   return (

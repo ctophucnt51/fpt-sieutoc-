@@ -1,3 +1,7 @@
+import { revalidatePath } from "next/cache";
+import { relatedServices, serviceLinks, candidates, rankedPage, routeOf, suggestedRoute } from "./seoTargets";
+import { defaultCopy, validMeta } from "./seoPages";
+import { measureChanges } from "./seoMeasure";
 import { getDailySeoReportState } from "./seoDailyReport";
 import { getGoogleSitemapStatus, syncGoogleSitemap } from "./seoIndexing";
 import { auditSeoBatch, getSeoInventory, getSeoInventoryWithLinkIssues, inspectSeoInventory } from "./seoTechnical";
@@ -213,14 +217,12 @@ export function reconcileSeoTaskQueue(extraResolvedKeys?: Set<string>): number {
     }
   }
 
-  const coreRoutes = ["/lap-mang-fpt", "/combo-ngoai-hang-anh", "/bang-gia", "/camera-fpt"];
-  const approvedMetaKeywords = new Set<string>();
-  for (const app of approvals) {
-    if (app.status === "approved" && app.type === "meta_override") {
-      const kw = String(app.afterProposal?.keywords || "").trim().toLowerCase();
-      if (kw) approvedMetaKeywords.add(kw);
-    }
-  }
+  const coreRoutes = Object.keys(serviceLinks);
+  const verifiedKeywords = new Set(inventory.flatMap(page => {
+    const meta = seo.pageMetaOverrides[page.route];
+    return meta?.updatedAt && page.verifiedMetaAt === meta.updatedAt
+      ? [page.route + ":" + String(meta.keywords || "").toLowerCase()] : [];
+  }));
 
   const topQueryByName = new Map(
     (seo.gscCache?.topQueries || []).map((q) => [q.query.toLowerCase(), q])
@@ -322,7 +324,7 @@ export function reconcileSeoTaskQueue(extraResolvedKeys?: Set<string>): number {
       const gscRow = topQueryByName.get(kw);
       const ageMs = nowMs - new Date(t.createdAt).getTime();
       if (
-        approvedMetaKeywords.has(kw) ||
+        verifiedKeywords.has(t.targetUrl + ":" + kw) ||
         (gscRow && gscRow.position < 4) ||
         (!gscRow && ageMs > 24 * 60 * 60 * 1000) ||
         ageMs > STALE_QUICK_WIN_MS
@@ -654,28 +656,23 @@ export function runSeoMasterCycle(): {
     }
   }
 
-  // GSC Quick Wins (Top 4-15 or low CTR) -> Create Approval Proposal (cap at 2 per cycle)
-  if (seo.gscCache?.topQueries) {
+  // Use the same page-level evidence for the queue and for publication.
+  {
     let quickWinQueued = 0;
-    for (const q of seo.gscCache.topQueries.slice(0, 20)) {
+    for (const q of candidates(seo)) {
       if (quickWinQueued >= 2) break;
-      if (q.impressions >= 50 && q.position >= 4 && q.position <= 15) {
-        const currentPage = seo.gscCache.queryPages
-          ?.filter(row => row.query === q.query && inventory.some(item => item.url === row.page))
-          .sort((a, b) => b.impressions - a.impressions)[0];
-        const res = enqueueSeoTask({
-          targetUrl: currentPage ? new URL(currentPage.page).pathname : undefined,
-          dedupKey: `quick-win-${q.query.toLowerCase()}`,
-          title: `Tối ưu từ khóa Quick-Win "${q.query}" (đang Top ${q.position.toFixed(1)})`,
-          ownerAgent: "Onpage Optimization Agent",
-          priority: "P1",
-          evidence: `${q.impressions} impressions, ${q.clicks} clicks, CTR ${q.ctr.toFixed(1)}%${currentPage ? ` · Google hiển thị ${new URL(currentPage.page).pathname} (${currentPage.impressions} lượt)` : ""}`,
-          estimatedCost: "0đ",
-          acceptanceCriteria: "Cải thiện vị trí vào Top 1-3 hoặc CTR tăng >= 20%",
-        });
-        if (res.added) newTasksAdded++;
-        quickWinQueued++;
-      }
+      const res = enqueueSeoTask({
+        targetUrl: q.route,
+        dedupKey: `quick-win-${q.query.toLowerCase()}`,
+        title: `Tối ưu từ khóa Quick-Win "${q.query}" (đang Top ${q.position.toFixed(1)})`,
+        ownerAgent: "Onpage Optimization Agent",
+        priority: "P1",
+        evidence: `${q.impressions} impressions, ${q.clicks} clicks, CTR ${q.ctr.toFixed(1)}% · ${q.route}`,
+        estimatedCost: "0đ",
+        acceptanceCriteria: "Cải thiện vị trí vào Top 1-3 hoặc CTR tăng >= 20%",
+      });
+      if (res.added) newTasksAdded++;
+      quickWinQueued++;
     }
   }
 
@@ -814,7 +811,7 @@ export function runInternalLinkAuditAndFix(autoApply = false): {
   message: string;
 } {
   const articles = getAllArticles(true);
-  const coreRoutes = ["/lap-mang-fpt", "/combo-ngoai-hang-anh", "/bang-gia", "/camera-fpt"];
+  const coreRoutes = Object.keys(serviceLinks);
   let fixedCount = 0;
   let flaggedCount = 0;
   let articlesModified = false;
@@ -826,15 +823,9 @@ export function runInternalLinkAuditAndFix(autoApply = false): {
     if (presentLinks.length >= 2) continue;
 
     if (autoApply) {
-      const missing = coreRoutes.filter((r) => !presentLinks.includes(r)).slice(0, 2);
-      const linkLabels: Record<string, string> = {
-        "/lap-mang-fpt": "Đăng ký Lắp Mạng FPT Wi-Fi 6 tốc độ 1 Gbps",
-        "/combo-ngoai-hang-anh": "Gói Combo Internet + Ngoại Hạng Anh 220.000đ/tháng",
-        "/bang-gia": "Bảng giá cước Internet FPT mới nhất 2026",
-        "/camera-fpt": "Camera FPT AI an ninh lưu trữ Cloud",
-      };
+      const missing = relatedServices(art.title).filter(r => !presentLinks.includes(r)).slice(0, 2 - presentLinks.length);
       const linkItems = missing
-        .map((r) => `<li><a href="${r}" class="text-fpt-orange font-semibold hover:underline">${linkLabels[r] || r}</a></li>`)
+        .map((r) => `<li><a href="${r}" class="text-fpt-orange font-semibold hover:underline">${serviceLinks[r] || r}</a></li>`)
         .join("");
 
       const linkBlock = `\n<div class="not-prose my-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">\n  <p class="font-bold text-slate-900 mb-1.5">Xem thêm dịch vụ FPT Telecom liên quan:</p>\n  <ul class="list-disc pl-5 space-y-1">${linkItems}</ul>\n</div>\n`;
@@ -907,56 +898,6 @@ export async function notifySearchEnginesOnPublish(urls: string[]): Promise<{
 }
 
 /**
- * Learn Loop: Đánh giá hiệu quả các thay đổi đã áp dụng >= 7 ngày và lưu bài học vào lessons.json.
- */
-function runLearnLoop(): number {
-  const changes = readMemoryFile<SeoChangeRecord[]>("changes.json", []);
-  const perf = readMemoryFile<SeoPerformanceEntry[]>("performance.json", []);
-  const lessons = readMemoryFile<SeoLessonEntry[]>("lessons.json", []);
-  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-  let newLessons = 0;
-
-  const latestPerf = perf[0];
-  for (const chg of changes) {
-    if (chg.evaluatedForLearn || chg.rolledBack) continue;
-    if (Date.now() - new Date(chg.appliedAt).getTime() < sevenDaysMs) continue;
-
-    const appliedDate = chg.appliedAt.slice(0, 10);
-    const baselinePerf = perf.find((p) => p.date <= appliedDate) || perf[perf.length - 1];
-
-    let lessonText = "";
-    let evidenceText = "";
-
-    if (latestPerf && baselinePerf && latestPerf.date !== baselinePerf.date) {
-      const clickDelta = latestPerf.clicks - baselinePerf.clicks;
-      const impDelta = latestPerf.impressions - baselinePerf.impressions;
-      const trend = clickDelta > 0 ? "tăng trưởng tích cực" : clickDelta < 0 ? "chưa tăng clicks, cần tinh chỉnh tiêu đề/CTA" : "ổn định";
-      lessonText = `Thay đổi ${chg.changeType} tại ${chg.target} sau 7 ngày cho thấy ${trend} (${clickDelta >= 0 ? "+" : ""}${clickDelta} clicks, ${impDelta >= 0 ? "+" : ""}${impDelta} impressions).`;
-      evidenceText = `So sánh ${baselinePerf.date} → ${latestPerf.date}`;
-    } else {
-      lessonText = `Thay đổi ${chg.changeType} tại ${chg.target} đã chạy ổn định trên production sau 7 ngày không cần rollback.`;
-      evidenceText = `Applied at ${chg.appliedAt}`;
-    }
-
-    lessons.unshift({
-      id: `lesson_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-      category: chg.changeType === "article_draft" ? "Content SEO" : "Onpage CTR",
-      lesson: lessonText,
-      evidence: evidenceText,
-      createdAt: new Date().toISOString(),
-    });
-    chg.evaluatedForLearn = true;
-    newLessons++;
-  }
-
-  if (newLessons > 0) {
-    writeMemoryFile("changes.json", changes);
-    writeMemoryFile("lessons.json", lessons.slice(0, 50));
-  }
-  return newLessons;
-}
-
-/**
  * Full Autonomous SEO Master Cycle:
  * Collect (GSC/Serper/GA4/Technical/Keywords) -> Analyze -> Execute AI (Onpage + Content + Image) -> Auto-Approve & IndexNow -> Measure & Learn.
  */
@@ -1008,6 +949,9 @@ export async function runSeoMasterCycleAsync(options?: {
             privateKey: seo.gscSettings.privateKey,
             dateRange: "28d",
           });
+          if (gscData.topQueries.length && !gscData.queryPages?.length) {
+            sourceWarnings.push("GSC thiếu dữ liệu theo từ khóa và URL. Tạm dừng tự tối ưu tiêu đề.");
+          }
           seo.gscCache = gscData;
           saveSeoConfig(seo);
           gscSynced = true;
@@ -1053,24 +997,28 @@ export async function runSeoMasterCycleAsync(options?: {
     if (seo.gscCache?.topQueries && seo.gscCache.topQueries.length > 0) {
       const kwList = readMemoryFile<SeoKeywordMapItem[]>("keywords.json", []);
       let addedKw = 0;
+      let changed = false;
       for (const q of seo.gscCache.topQueries) {
-        if (addedKw >= 3) break;
         if (q.impressions < 30) continue;
-        const exists = kwList.some((k) => k.keyword.toLowerCase() === q.query.toLowerCase());
-        if (!exists) {
-          kwList.push({
-            id: `kw_gsc_${Date.now()}_${addedKw}`,
-            keyword: q.query,
-            targetUrl: q.query.includes("combo") || q.query.includes("ngoại hạng") ? "/combo-ngoai-hang-anh" : "/lap-mang-fpt",
-            intent: q.query.includes("giá") || q.query.includes("đăng ký") ? "transactional" : "local",
-            priority: q.impressions >= 100 ? "P0" : "P1",
-            currentPosition: Number(q.position.toFixed(1)),
-            lastCheckedAt: new Date().toISOString(),
-          });
-          addedKw++;
-        }
+        const row = rankedPage(seo.gscCache, q.query);
+        const targetUrl = row ? routeOf(row.page) : suggestedRoute(q.query);
+        if (!targetUrl) continue;
+        const existing = kwList.find(k => k.keyword.toLowerCase() === q.query.toLowerCase());
+        if (existing && !existing.id.startsWith("kw_gsc_")) continue;
+        if (!existing && addedKw >= 3) continue;
+        const entry: SeoKeywordMapItem = existing || {
+          id: `kw_gsc_${Date.now()}_${addedKw++}`, keyword: q.query,
+          targetUrl, currentPosition: null,
+          intent: /giá|đăng ký/.test(q.query) ? "transactional" : "local",
+          priority: q.impressions >= 100 ? "P0" : "P1",
+        };
+        if (row) entry.targetUrl = targetUrl;
+        entry.currentPosition = row?.position ?? q.position;
+        entry.lastCheckedAt = seo.gscCache.fetchedAt;
+        if (!existing) kwList.push(entry);
+        changed = true;
       }
-      if (addedKw > 0) {
+      if (changed) {
         writeMemoryFile("keywords.json", kwList);
       }
     }
@@ -1114,11 +1062,14 @@ export async function runSeoMasterCycleAsync(options?: {
 
     const audit = await auditSeoBatch(process.env.INTERNAL_ORIGIN || "https://gofpt.vn");
     technicalAuditedCount = audit.audited;
+    if (audit.mismatches.length) sourceWarnings.push("HTML chưa khớp SEO đã duyệt: " + audit.mismatches.join(", "));
     if (audit.unavailable) sourceWarnings.push(`Audit không tải được ${audit.unavailable} URL.`);
     try {
-      googleInspectedCount = await inspectSeoInventory();
-    } catch {
-      sourceWarnings.push("Search Console không trả về trạng thái lập chỉ mục.");
+      googleInspectedCount = await inspectSeoInventory(undefined, 8, sourceWarnings);
+    } catch (err) {
+      const reason = err instanceof Error && /^(URL Inspection|Đã đạt giới hạn|Search Console chưa)/.test(err.message)
+        ? err.message : "Kiểm tra kết nối, quyền truy cập và xác thực Search Console.";
+      sourceWarnings.push(reason);
     }
 
     // Keep the slower PageSpeed check on its existing daily interval.
@@ -1175,22 +1126,15 @@ export async function runSeoMasterCycleAsync(options?: {
   const maxArticles = Math.max(0, Math.min(2, autoPilot.maxArticlesPerCycle ?? 1));
   if (runAi && isAiConfigured()) {
     const approvals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []);
-    const keywordsMap = readMemoryFile<SeoKeywordMapItem[]>("keywords.json", []);
     const competitors = readMemoryFile<SeoCompetitorRecord[]>("competitors.json", []);
-    const lessons = readMemoryFile<SeoLessonEntry[]>("lessons.json", []).slice(0, 4).map((l) => l.lesson);
+    const measured = readMemoryFile<SeoLessonEntry[]>("lessons.json", []).filter(l => l.id.startsWith("gsc_"));
+    const lessons = measured.slice(0, 4).map(l => l.lesson);
 
     // 3a. Onpage Optimization Agent: Up to 2 Quick-Win Meta proposals mapped to real routes
-    const quickWins = (seoAfterSync.gscCache?.topQueries || []).filter(
-      (q) => q.impressions >= 30 && q.position >= 4 && q.position <= 15
-    );
     let metaProposalsCreated = 0;
-    for (const targetQuery of quickWins) {
+    for (const targetQuery of candidates(seoAfterSync)) {
       if (metaProposalsCreated >= 2) break;
-      const mappedKw = keywordsMap.find(
-        (k) => k.keyword.toLowerCase() === targetQuery.query.toLowerCase()
-      );
-      const targetRoute = mappedKw?.targetUrl || "/lap-mang-fpt";
-
+      const targetRoute = targetQuery.route;
       const alreadyPending = approvals.some(
         (a) => a.status === "pending" && a.type === "meta_override" && a.target === targetRoute
       );
@@ -1203,18 +1147,21 @@ export async function runSeoMasterCycleAsync(options?: {
       const competitorTitles = (comp?.topDomains || []).map((d) => d.title).slice(0, 3);
 
       const currentMeta = seoAfterSync.pageMetaOverrides[targetRoute];
+      const copy = validMeta(targetRoute, currentMeta) ? currentMeta : defaultCopy(targetRoute);
       const aiMeta = await generateMetaOptimizationProposal({
         route: targetRoute,
         query: targetQuery.query,
         position: targetQuery.position,
         impressions: targetQuery.impressions,
         ctr: targetQuery.ctr,
-        currentTitle: currentMeta?.title || "Lắp Mạng FPT Cần Thơ Wi-Fi 6 Siêu Tốc",
-        currentDesc: currentMeta?.description || "Đăng ký lắp mạng FPT Wi-Fi 6 từ 195.000đ/tháng, lắp đặt trong 24h.",
+        currentTitle: copy.title,
+        currentDesc: copy.description,
         competitorTitles,
-        lessons,
+        lessons: measured.filter(l => l.lesson.startsWith(targetRoute + " · ")).slice(0, 3).map(l => l.lesson),
       });
-      if (aiMeta.success && aiMeta.title && aiMeta.description) {
+      if (aiMeta.success && aiMeta.title && aiMeta.description &&
+          validMeta(targetRoute, { route: targetRoute, title: aiMeta.title, description: aiMeta.description }) &&
+          (copy.title !== aiMeta.title || copy.description !== aiMeta.description)) {
         approvals.unshift({
           id: `app_ai_meta_${Date.now()}_${metaProposalsCreated}`,
           type: "meta_override",
@@ -1226,6 +1173,7 @@ export async function runSeoMasterCycleAsync(options?: {
             title: aiMeta.title,
             description: aiMeta.description,
             keywords: targetQuery.query,
+            evidencePage: targetQuery.page,
           },
           qaPassed: true,
           status: "pending",
@@ -1406,6 +1354,11 @@ export async function runSeoMasterCycleAsync(options?: {
         (item.type === "meta_override" && autoPilot.autoApproveMeta) ||
         (item.type === "article_draft" && autoPilot.autoApproveArticles);
       if (!shouldApprove) continue;
+      if (item.type === "meta_override") {
+        const evidence = candidates(getSeoConfig()).find(row => row.route === item.target &&
+          row.page === item.afterProposal?.evidencePage && row.query === item.afterProposal?.keywords);
+        if (!evidence || Date.now() - Date.parse(item.createdAt) > 2 * 86400000) continue;
+      }
 
       const res = decideSeoApproval(item.id, "approve", "SEO Master Auto-Pilot");
       if (!res.success && item.type === "article_draft") contentErrorNote = res.message;
@@ -1454,7 +1407,14 @@ export async function runSeoMasterCycleAsync(options?: {
   const ilRes = runInternalLinkAuditAndFix(!options?.monitorOnly && Boolean(autoPilot.enabled));
 
   // 5. MEASURE & LEARN LOOP
-  const newLessonsCount = runLearnLoop();
+  let newLessonsCount = 0;
+  if (collectLive && !options?.monitorOnly) {
+    try {
+      newLessonsCount = await measureChanges(sourceWarnings);
+    } catch {
+      sourceWarnings.push("Chưa đo được hiệu quả SEO. Kiểm tra dữ liệu thay đổi và Search Console.");
+    }
+  }
 
   // 6. FINAL TASK QUEUE RECONCILIATION (ensure tasks completed in Steps 3-4b don't stay pending)
   reconcileSeoTaskQueue();
@@ -1545,6 +1505,9 @@ export function decideSeoApproval(
   let updatedRoute: string | undefined;
   if (item.type === "meta_override") {
     const proposal = item.afterProposal || {};
+    if (!validMeta(item.target, { ...proposal, route: item.target })) {
+      return { success: false, message: "URL hoặc nội dung SEO không hợp lệ. Kiểm tra tiêu đề, mô tả và chính sách." };
+    }
     const qa = runQaSafetyCheck({
       title: proposal.title,
       description: proposal.description,
@@ -1572,6 +1535,7 @@ export function decideSeoApproval(
       updatedAt: new Date().toISOString(),
     };
     saveSeoConfig(seo);
+    refreshPage(item.target);
     updatedRoute = item.target;
 
     const changes = readMemoryFile<SeoChangeRecord[]>("changes.json", []);
@@ -1582,6 +1546,7 @@ export function decideSeoApproval(
       changeType: "meta_override",
       beforeSnapshot,
       afterSnapshot: seo.pageMetaOverrides[item.target],
+      evidencePage: proposal.evidencePage,
       appliedBy,
       appliedAt: new Date().toISOString(),
     });
@@ -1685,12 +1650,16 @@ export function rollbackSeoChange(changeId: string): { success: boolean; message
 
   if (chg.changeType === "meta_override") {
     const seo = getSeoConfig();
+    if (seo.pageMetaOverrides[chg.target]?.updatedAt !== chg.afterSnapshot?.updatedAt) {
+      return { success: false, message: "Trang đã có thay đổi khác. Hãy kiểm tra bản SEO mới nhất trước khi hoàn tác." };
+    }
     if (chg.beforeSnapshot) {
       seo.pageMetaOverrides[chg.target] = chg.beforeSnapshot;
     } else {
       delete seo.pageMetaOverrides[chg.target];
     }
     saveSeoConfig(seo);
+    refreshPage(chg.target);
   } else if (chg.changeType === "article_draft") {
     const slug = chg.afterSnapshot?.slug || chg.target.replace(/^\/tin-tuc\//, "");
     const articles = getAllArticles(true);
@@ -1722,4 +1691,9 @@ export async function dispatchTelegramSeoSummary(warnings: string[] = []): Promi
     ],
     actionItems: pendingTasks.map((t) => `[${t.priority}] ${t.title}`),
   });
+}
+
+// Scheduler runs outside the Next request context. Layout ISR (60s) is the fallback.
+function refreshPage(route: string) {
+  try { revalidatePath(route); } catch { /* background scheduler */ }
 }

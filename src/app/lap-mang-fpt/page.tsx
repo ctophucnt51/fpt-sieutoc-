@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import PricingSection from "@/components/home/PricingSection";
@@ -6,14 +7,9 @@ import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 
-export const metadata: Metadata = {
-  title: "Lắp Mạng Internet FPT Cáp Quang Wi-Fi 6",
-  description:
-    "Đăng ký Internet cáp quang FPT Wi-Fi 6 tốc độ 300 Mbps đến 1 Gbps, từ 195.000đ/tháng. Trang bị Modem Wi-Fi 6 theo gói, khảo sát và lắp đặt trong 24 giờ.",
-  alternates: {
-    canonical: "/lap-mang-fpt",
-  },
-};
+export function generateMetadata(): Metadata {
+  return publicMetadata("/lap-mang-fpt");
+}
 
 export default function LapMangFptPage() {
   return (

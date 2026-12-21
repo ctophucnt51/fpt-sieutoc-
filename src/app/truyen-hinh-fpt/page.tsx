@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import PricingSection from "@/components/home/PricingSection";
@@ -6,14 +7,9 @@ import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 import { Tv, Sparkles, Film } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Combo Internet & Truyền Hình FPT Play",
-  description:
-    "Đăng ký Combo Internet & Truyền hình FPT Play. Xem gần 200 kênh trong nước, quốc tế, phim 4K và Ngoại Hạng Anh trên Smart TV không cần Box.",
-  alternates: {
-    canonical: "/truyen-hinh-fpt",
-  },
-};
+export function generateMetadata(): Metadata {
+  return publicMetadata("/truyen-hinh-fpt");
+}
 
 export default function TruyenHinhFptPage() {
   return (

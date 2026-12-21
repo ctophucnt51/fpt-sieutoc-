@@ -1,25 +1,13 @@
+import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllArticles } from "@/lib/articleStorage";
 import { siteConfig } from "@/config/siteConfig";
 import { Clock, Eye, Calendar, ArrowRight, BookOpen, Phone } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Tin Tức & Khuyến mãi Lắp Mạng FPT",
-  description:
-    "Tổng hợp tin tức, bảng giá lắp mạng FPT Cần Thơ, combo Internet Wi-Fi 6 và truyền hình FPT Play mới nhất, ưu đãi Modem Wi-Fi 6 và Camera AI.",
-  keywords: [
-    "Lắp mạng FPT Cần Thơ",
-    "FPT Cần Thơ",
-    "Lắp internet FPT Cần Thơ",
-    "Cáp quang FPT Cần Thơ",
-    "Gói cước FPT Cần Thơ",
-    "FPT Telecom Cần Thơ",
-  ],
-  alternates: {
-    canonical: "/tin-tuc",
-  },
-};
+export function generateMetadata(): Metadata {
+  return publicMetadata("/tin-tuc");
+}
 
 export default function TinTucPage({
   searchParams,

@@ -129,7 +129,7 @@ const defaultSeoConfig: SeoConfigData = {
     {
       id: "kw-1",
       keyword: "lắp mạng fpt cần thơ",
-      targetUrl: "/lap-mang-fpt",
+      targetUrl: "/fpt-can-tho",
       lastPosition: null,
       previousPosition: null,
       clicks: 0,
