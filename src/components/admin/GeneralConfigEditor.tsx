@@ -74,7 +74,7 @@ export default function GeneralConfigEditor({
         const parsed = JSON.parse(content);
         if (parsed.brand && parsed.contact) {
           setFormData(parsed);
-          showToast("Đã nạp dữ liệu từ file! Hãy bấm 'LƯU CẤU HÌNH HỆ THỐNG' bên dưới để áp dụng.", "success");
+          showToast("Đã nạp dữ liệu từ file! Hãy bấm 'Lưu cấu hình' bên dưới để áp dụng.", "success");
         } else {
           showToast("File không đúng định dạng cấu hình FPT.", "error");
         }
@@ -114,6 +114,26 @@ export default function GeneralConfigEditor({
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <select aria-label="Đến mục cài đặt" value="" onChange={event => {
+          const section = document.getElementById("settings-" + event.target.value);
+          section?.focus({ preventScroll: true });
+          section?.scrollIntoView({ block: "start" });
+        }} className="min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm">
+          <option disabled value="">Đến mục cài đặt…</option>
+          <option value="promo">Khuyến mãi</option>
+          <option value="contact">Hotline và Zalo</option>
+          <option value="brand">Thương hiệu</option>
+          <option value="meta">Meta Pixel</option>
+          <option value="ads">Google Ads</option>
+          <option value="legal">Pháp lý</option>
+          <option value="backup">Sao lưu và phục hồi</option>
+        </select>
+        <button type="submit" form="admin-settings" disabled={isSaving}
+          className="fpt-primary-action flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-bold">
+          <Save className="size-4" />{isSaving ? "Đang lưu…" : "Lưu cấu hình"}
+        </button>
+      </div>
       {/* 0. KHỐI ĐỒNG BỘ MÃ NGUỒN GITHUB 1-CLICK */}
       {onSyncGithub && (
         <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white shadow-md border border-slate-700/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -123,18 +143,18 @@ export default function GeneralConfigEditor({
                 <GitBranch className="w-4 h-4" />
               </span>
               <h3 className="font-extrabold text-base tracking-tight text-white">
-                Đồng Bộ Mã Nguồn Website (1-Click Sync)
+                Đồng bộ website
               </h3>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30">
-                GitHub: main
+                main
               </span>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-              Khi bạn yêu cầu cập nhật giao diện hoặc tính năng, chỉ cần bấm nút bên cạnh để hệ thống tự động kéo bản mới nhất từ GitHub và khởi động lại ứng dụng trong 3 giây (không cần mở cPanel hay Terminal).
+              Tải bản mới từ GitHub và khởi động lại website.
             </p>
             <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold bg-emerald-950/60 border border-emerald-500/30 px-3 py-1.5 rounded-xl w-fit">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span>An toàn tuyệt đối: Dữ liệu đơn Lead, Cài đặt Hotline &amp; Bảng giá được bảo vệ độc lập, không bị ghi đè.</span>
+              <span>Dữ liệu khách hàng, hotline và bảng giá được lưu riêng.</span>
             </div>
             {commitInfo && (
               <div className="text-[11px] font-mono text-slate-400 bg-slate-950/60 px-3 py-1.5 rounded-xl border border-slate-700/50 inline-block">
@@ -143,8 +163,10 @@ export default function GeneralConfigEditor({
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <div className="flex flex-col-reverse items-stretch gap-1 shrink-0">
             {onRollbackCommit && (
+              <details className="text-xs text-slate-400">
+                <summary className="cursor-pointer py-3">Khôi phục phiên bản</summary>
               <button
                 type="button"
                 onClick={() => onRollbackCommit("HEAD~1")}
@@ -157,8 +179,9 @@ export default function GeneralConfigEditor({
                 title="Phục hồi mã nguồn về phiên bản ngay trước đó (giữ nguyên dữ liệu Lead & Cài đặt)"
               >
                 <RotateCcw className={`w-4 h-4 shrink-0 ${isRollingBack ? "animate-spin" : ""}`} />
-                <span>{isRollingBack ? "Đang phục hồi..." : "Quay Về Bản Trước"}</span>
+                <span>{isRollingBack ? "Đang phục hồi..." : "Quay về bản trước"}</span>
               </button>
+              </details>
             )}
 
             <button
@@ -172,33 +195,30 @@ export default function GeneralConfigEditor({
               }`}
             >
               <RefreshCw className={`w-4 h-4 shrink-0 ${isSyncing ? "animate-spin" : ""}`} />
-              <span>{isSyncing ? "Đang đồng bộ..." : "Đồng Bộ Code Mới Ngay"}</span>
+              <span>{isSyncing ? "Đang đồng bộ..." : "Đồng bộ GitHub"}</span>
             </button>
           </div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form id="admin-settings" onSubmit={handleSubmit} className="space-y-6">
       {/* 0. SLOGAN HOT & THÔNG BÁO KHUYẾN MÃI NHANH */}
-      <div className="bg-gradient-to-br from-orange-50/50 via-white to-amber-50/30 rounded-3xl p-6 sm:p-7 border-2 border-orange-200/80 shadow-sm space-y-5">
+      <div id="settings-promo" tabIndex={-1} className="bg-gradient-to-br from-orange-50/50 via-white to-amber-50/30 rounded-3xl p-6 sm:p-7 border-2 border-orange-200/80 shadow-sm space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-orange-100">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-orange-100 text-fpt-orange flex items-center justify-center">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-orange-100 text-fpt-orange flex items-center justify-center">
               <Sparkles className="w-4 h-4 fill-current" />
             </div>
             <div>
-              <h3 className="font-extrabold text-base text-slate-900">Slogan Hot &amp; Khuyến Mãi Đầu Trang</h3>
-              <p className="text-xs text-slate-500">Thay đổi câu khẩu hiệu chạy chữ, ưu đãi sốc hiển thị tức thì trên cả Desktop &amp; Mobile</p>
+              <h3 className="font-extrabold text-base text-slate-900">Thông báo và khuyến mãi</h3>
+              <p className="text-xs text-slate-500">Nội dung hiển thị ở đầu trang trên máy tính và điện thoại.</p>
             </div>
           </div>
-          <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-fpt-orange text-white uppercase tracking-wider shadow-2xs">
-            Cài Đặt Nhanh
-          </span>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
               <Tag className="w-3.5 h-3.5 text-fpt-orange" />
               <span>Nội Dung Slogan / Khuyến Mãi Hot (Thanh Thông Báo Trên Cùng)</span>
             </label>
@@ -225,7 +245,7 @@ export default function GeneralConfigEditor({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 Nhãn Badge Khuyến Mãi
               </label>
               <input
@@ -246,7 +266,7 @@ export default function GeneralConfigEditor({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+              <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
                 <Gift className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Nội Dung Banner Quà Tặng (Dưới Tiêu Đề Trang Chủ)</span>
               </label>
@@ -269,7 +289,7 @@ export default function GeneralConfigEditor({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Ghi Chú Hỗ Trợ Gấp Dưới Nút Form Đăng Ký
             </label>
             <input
@@ -291,15 +311,15 @@ export default function GeneralConfigEditor({
         </div>
       </div>
       {/* 1. Hotline & Zalo Contact */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
+      <div id="settings-contact" tabIndex={-1} className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
           <Phone className="w-5 h-5 text-fpt-orange" />
-          <h3 className="font-bold text-base text-slate-900">Hotline Bán Hàng &amp; Kênh Chat Tư Vấn</h3>
+          <h3 className="font-bold text-base text-slate-900">Hotline và kênh tư vấn</h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Số Điện Thoại Hotline Hiển Thị <span className="text-red-500">*</span>
             </label>
             <input
@@ -318,7 +338,7 @@ export default function GeneralConfigEditor({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Số Điện Thoại Quay Số (Raw) <span className="text-red-500">*</span>
             </label>
             <input
@@ -341,7 +361,7 @@ export default function GeneralConfigEditor({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Đường Dẫn Chat Zalo <span className="text-red-500">*</span>
             </label>
             <input
@@ -360,7 +380,7 @@ export default function GeneralConfigEditor({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Đường Dẫn Facebook Messenger
             </label>
             <input
@@ -380,7 +400,7 @@ export default function GeneralConfigEditor({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Thời Gian Làm Việc Hỗ Trợ
             </label>
             <input
@@ -397,7 +417,7 @@ export default function GeneralConfigEditor({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Cam Kết Triển Khai
             </label>
             <input
@@ -416,15 +436,15 @@ export default function GeneralConfigEditor({
       </div>
 
       {/* 2. Brand & Domain */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
+      <div id="settings-brand" tabIndex={-1} className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
           <Globe className="w-5 h-5 text-blue-600" />
-          <h3 className="font-bold text-base text-slate-900">Thông Tin Website &amp; Thương Hiệu</h3>
+          <h3 className="font-bold text-base text-slate-900">Thông tin thương hiệu</h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Tên Website
             </label>
             <input
@@ -441,7 +461,7 @@ export default function GeneralConfigEditor({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Tên Ngắn Gọn
             </label>
             <input
@@ -459,7 +479,7 @@ export default function GeneralConfigEditor({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
             Slogan / Tagline
           </label>
           <input
@@ -476,7 +496,7 @@ export default function GeneralConfigEditor({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
             Mô Tả SEO Meta Description
           </label>
           <textarea
@@ -494,15 +514,15 @@ export default function GeneralConfigEditor({
       </div>
 
       {/* 3. Facebook Ads Tracking */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
+      <div id="settings-meta" tabIndex={-1} className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
           <Activity className="w-5 h-5 text-indigo-600" />
-          <h3 className="font-bold text-base text-slate-900">Meta Pixel Tracking (Facebook Ads)</h3>
+          <h3 className="font-bold text-base text-slate-900">Meta Pixel</h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Meta Pixel ID
             </label>
             <input
@@ -542,11 +562,11 @@ export default function GeneralConfigEditor({
       </div>
 
       {/* 4. Google Ads Conversion Tracking (Hoàn tất form) */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
+      <div id="settings-ads" tabIndex={-1} className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
           <Activity className="w-5 h-5 text-blue-600" />
           <div>
-            <h3 className="font-bold text-base text-slate-900">Google Ads Conversion Tracking (Đo Lường Hoàn Tất Form)</h3>
+            <h3 className="font-bold text-base text-slate-900">Chuyển đổi Google Ads</h3>
             <p className="text-xs text-slate-500 mt-0.5">
               Tự động ghi nhận chuyển đổi (Conversion) khi khách hàng gửi form đăng ký thành công về tài khoản Google Ads
             </p>
@@ -555,7 +575,7 @@ export default function GeneralConfigEditor({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Google Tag / Conversion ID (Mã Google Ads)
             </label>
             <input
@@ -576,7 +596,7 @@ export default function GeneralConfigEditor({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
               Nhãn Chuyển Đổi Hoàn Tất Form (Conversion Label)
             </label>
             <input
@@ -622,14 +642,14 @@ export default function GeneralConfigEditor({
       </div>
 
       {/* 5. Legal & Disclaimer */}
-      <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-4">
+      <div id="settings-legal" tabIndex={-1} className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-4">
         <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
           <ShieldCheck className="w-5 h-5 text-emerald-600" />
-          <h3 className="font-bold text-base text-slate-900">Nghị Định 13 &amp; Tuyên Bố Pháp Lý</h3>
+          <h3 className="font-bold text-base text-slate-900">Thông tin pháp lý</h3>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-bold text-slate-700 mb-1.5">
             Tuyên Bố Miễn Trừ &amp; Minh Bạch Thương Hiệu
           </label>
           <textarea
@@ -647,7 +667,7 @@ export default function GeneralConfigEditor({
       </div>
 
       {/* Action Footer */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200">
+      <div id="settings-backup" tabIndex={-1} className="flex flex-col md:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200">
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           <input
             type="file"
@@ -693,7 +713,7 @@ export default function GeneralConfigEditor({
           className="w-full md:w-auto py-3 px-6 rounded-xl fpt-primary-action font-extrabold text-sm shadow-cta flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
         >
           <Save className="w-4 h-4" />
-          <span>{isSaving ? "Đang Lưu Cấu Hình..." : "LƯU CẤU HÌNH HỆ THỐNG"}</span>
+          <span>{isSaving ? "Đang lưu…" : "Lưu cấu hình"}</span>
         </button>
       </div>
     </form>

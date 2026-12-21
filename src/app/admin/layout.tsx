@@ -1,3 +1,4 @@
+import "./admin.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <div className="admin-console">{children}</div>;
 }

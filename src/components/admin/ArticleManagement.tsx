@@ -260,9 +260,14 @@ export default function ArticleManagement({
     <div className="space-y-6">
       {/* Top Banner & Quick Stats */}
       <div className="flex items-center justify-between gap-2 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
-        <p className="whitespace-nowrap text-sm font-semibold text-slate-700">
-          {articles.length} bài viết
-        </p>
+        <div>
+          <p aria-live="polite" className="text-sm font-semibold text-slate-900">
+            {filteredArticles.length === articles.length ? articles.length : `${filteredArticles.length} / ${articles.length}`} bài viết
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {filteredArticles.filter(a => a.published).length} đã đăng · {filteredArticles.filter(a => !a.published).length} bản nháp
+          </p>
+        </div>
 
         <button
           onClick={handleOpenCreate}
@@ -294,11 +299,11 @@ export default function ArticleManagement({
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-xs text-slate-800 bg-white outline-none focus:border-fpt-orange"
           >
-            <option value="all">Tất cả chuyên mục</option>
+            <option value="all">Chuyên mục</option>
             <option value="khuyen-mai">Khuyến Mãi</option>
-            <option value="huong-dan">Hướng Dẫn Kỹ Thuật</option>
+            <option value="huong-dan">Hướng dẫn</option>
             <option value="tin-tuc">Tin Tức FPT</option>
-            <option value="goi-cuoc">Tư Vấn Gói Cước</option>
+            <option value="goi-cuoc">Gói cước</option>
           </select>
         </div>
 
@@ -309,7 +314,7 @@ export default function ArticleManagement({
             onChange={(e) => setSelectedStatus(e.target.value as any)}
             className="w-full px-3 py-2.5 rounded-2xl border border-slate-200 text-xs text-slate-800 bg-white outline-none focus:border-fpt-orange"
           >
-            <option value="all">Tất cả trạng thái</option>
+            <option value="all">Trạng thái</option>
             <option value="published">Đã xuất bản</option>
             <option value="draft">Bản nháp</option>
           </select>
@@ -654,9 +659,9 @@ export default function ArticleManagement({
                         className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-800 focus:border-fpt-orange outline-none bg-white"
                       >
                         <option value="khuyen-mai">Khuyến Mãi</option>
-                        <option value="huong-dan">Hướng Dẫn Kỹ Thuật</option>
+                        <option value="huong-dan">Hướng dẫn</option>
                         <option value="tin-tuc">Tin Tức FPT</option>
-                        <option value="goi-cuoc">Tư Vấn Gói Cước</option>
+                        <option value="goi-cuoc">Gói cước</option>
                       </select>
                     </div>
 

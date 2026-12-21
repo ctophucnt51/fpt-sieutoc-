@@ -365,20 +365,20 @@ export default function GoogleAdsManagement({
                 Đo lường chuyển đổi
               </h3>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                GTM-N4VB2HJ6 Đã Nhúng
+                GTM-N4VB2HJ6
               </span>
               {isConfigured ? (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                  Đang Bật ({trackingForm.googleAdsId})
+                  Đang bật ({trackingForm.googleAdsId})
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                  Chưa Bật Conversion ID
+                  Chưa bật Conversion ID
                 </span>
               )}
             </div>
             <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-              Tự động đo lường chuyển đổi khi khách gửi Form, bấm gọi Hotline hoặc Chat Zalo, đồng thời lưu mã <strong>GCLID</strong> và <strong>UTM Campaign</strong> để tối ưu quảng cáo.
+              Theo dõi đơn đăng ký, mã GCLID và chiến dịch quảng cáo.
             </p>
           </div>
         </div>
@@ -409,7 +409,7 @@ export default function GoogleAdsManagement({
         <div className="min-w-0 p-3 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs">
           <div className="mb-2 flex items-center justify-between gap-1">
             <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">
-              Lead từ Ads
+              Khách từ Ads
             </span>
             <div className="size-6 shrink-0 rounded-lg sm:size-8 bg-blue-50 text-blue-600 flex items-center justify-center">
               <Target className="w-4 h-4" />
@@ -419,7 +419,7 @@ export default function GoogleAdsManagement({
             {googleLeads.length}
           </div>
           <p className="text-[11px] text-slate-500 mt-1">
-            Có <strong>{gclidLeads.length}</strong> đơn gắn mã GCLID thực tế
+            <strong>{gclidLeads.length}</strong> đơn có GCLID
           </p>
         </div>
 
@@ -476,7 +476,7 @@ export default function GoogleAdsManagement({
       </div>
 
       {/* 3. Sub-navigation Tabs */}
-      <div className="flex w-fit max-w-full gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white p-1">
+      <div role="group" aria-label="Công cụ Google Ads" className="flex w-fit max-w-full gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white p-1">
         {[
           { id: "analytics", label: `Phân tích (${googleLeads.length})` },
           { id: "logs", label: `Nhật ký (${events.length})` },

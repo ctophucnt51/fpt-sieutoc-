@@ -168,6 +168,16 @@ export default function LeadManagement({
     showToast(`Đã xuất ${filtered.length} dòng dữ liệu ra file CSV!`, "success");
   };
 
+  const statusOptions = [
+    { id: "all", label: "Tất cả", count: leads.length },
+    { id: "new", label: "Mới", count: leads.filter((l) => l.status === "new").length, color: "text-red-600" },
+    { id: "contacted", label: "Đang gọi", count: leads.filter((l) => l.status === "contacted").length, color: "text-amber-600" },
+    { id: "surveyed", label: "Khảo sát", count: leads.filter((l) => l.status === "surveyed").length, color: "text-blue-600" },
+    { id: "completed", label: "Đã chốt", count: leads.filter((l) => l.status === "completed").length, color: "text-emerald-600" },
+    { id: "cskh", label: "CSKH", count: leads.filter((l) => l.status === "cskh").length, color: "text-purple-600" },
+    { id: "cancelled", label: "Đã hủy", count: leads.filter((l) => l.status === "cancelled").length, color: "text-slate-500" },
+  ];
+
   return (
     <div className="space-y-5">
       {/* Search & Actions Bar */}
@@ -196,17 +206,21 @@ export default function LeadManagement({
 
           {/* Action buttons */}
           <div className="flex items-center gap-2 shrink-0">
+            <select value={statusFilter} aria-label="Lọc theo trạng thái" onChange={e => setStatusFilter(e.target.value)}
+              className="min-h-11 flex-1 rounded-xl border px-2 sm:hidden">
+              {statusOptions.map(item => <option key={item.id} value={item.id}>{item.label} ({item.count})</option>)}
+            </select>
             <button
               onClick={handleExportCsv}
               className="min-h-10 whitespace-nowrap px-3 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-xs flex items-center gap-1.5 transition-colors border border-emerald-200 cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
-              <span>Xuất Excel ({filtered.length})</span>
+              <span><span className="hidden sm:inline">Xuất </span>CSV ({filtered.length})</span>
             </button>
             <button
               onClick={onRefresh}
-              className="py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Làm mới"
+              className="min-h-11 py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              aria-label="Làm mới khách hàng" title="Làm mới"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Làm mới</span>
@@ -214,29 +228,21 @@ export default function LeadManagement({
           </div>
         </div>
 
-        {/* Status filters scroll within the toolbar on narrow screens. */}
-        <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-1 text-xs">
-          {[
-            { id: "all", label: "Tất Cả", count: leads.length },
-            { id: "new", label: "Mới Nhận", count: leads.filter((l) => l.status === "new").length, color: "text-red-600" },
-            { id: "contacted", label: "Đang Gọi", count: leads.filter((l) => l.status === "contacted").length, color: "text-amber-600" },
-            { id: "surveyed", label: "Đã Khảo Sát", count: leads.filter((l) => l.status === "surveyed").length, color: "text-blue-600" },
-            { id: "completed", label: "Đã Chốt HĐ", count: leads.filter((l) => l.status === "completed").length, color: "text-emerald-600" },
-            { id: "cskh", label: "CSKH", count: leads.filter((l) => l.status === "cskh").length, color: "text-purple-600" },
-            { id: "cancelled", label: "Đã Hủy", count: leads.filter((l) => l.status === "cancelled").length, color: "text-slate-500" },
-          ].map((item) => (
+        {/* Status buttons for wide screens; the select above shares the same filter. */}
+        <div className="hidden gap-1.5 text-xs sm:flex sm:flex-wrap">
+          {statusOptions.map((item) => (
             <button
               key={item.id}
               onClick={() => setStatusFilter(item.id)}
               aria-pressed={statusFilter === item.id}
-              className={`shrink-0 px-3 py-2 rounded-full font-bold whitespace-nowrap transition-all cursor-pointer ${
+              className={`min-h-10 px-1 py-2 rounded-lg sm:px-3 font-bold whitespace-nowrap transition-all cursor-pointer ${
                 statusFilter === item.id
                   ? "bg-slate-900 text-white shadow-xs"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
               <span className={statusFilter === item.id ? "text-white" : item.color}>{item.label}</span>
-              <span className="ml-1.5 opacity-80 text-[10px] bg-white/20 px-1.5 py-0.2 rounded-full">
+              <span className="ml-1 opacity-90 text-[10px] bg-white/10 px-1 py-0.2 rounded-full">
                 {item.count}
               </span>
             </button>
@@ -276,7 +282,7 @@ export default function LeadManagement({
                     value={lead.status}
                     onChange={(e) => handleStatusChange(lead.id, e.target.value as LeadRecord["status"])}
                     aria-label={`Trạng thái khách hàng ${lead.fullName}`}
-                    className={`min-h-10 w-[105px] shrink-0 text-xs font-bold rounded-xl px-2 py-1.5 outline-none border transition-colors cursor-pointer ${
+                    className={`min-h-10 w-[135px] shrink-0 text-xs font-bold rounded-xl px-2 py-1.5 outline-none border transition-colors cursor-pointer ${
                       lead.status === "completed"
                         ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                         : lead.status === "contacted"
@@ -287,7 +293,7 @@ export default function LeadManagement({
                         ? "bg-purple-50 text-purple-800 border-purple-300"
                         : lead.status === "cancelled"
                         ? "bg-slate-100 text-slate-600 border-slate-300"
-                        : "bg-red-50 text-red-700 border-red-300 font-extrabold animate-pulse"
+                        : "bg-red-50 text-red-700 border-red-300 font-extrabold"
                     }`}
                   >
                     <option value="new">Mới nhận</option>
@@ -451,7 +457,7 @@ export default function LeadManagement({
 
                       {/* Package & Note */}
                       <td className="py-3.5 px-4 max-w-xs">
-                        <div className="font-bold text-slate-900 text-xs truncate">
+                        <div className="font-bold text-slate-900 text-xs break-words">
                           {lead.packageInterested}
                         </div>
                         {lead.note && (
@@ -492,7 +498,7 @@ export default function LeadManagement({
                               ? "bg-purple-50 text-purple-800 border-purple-200"
                               : lead.status === "cancelled"
                               ? "bg-slate-50 text-slate-600 border-slate-200"
-                              : "bg-red-50 text-red-700 border-red-300 animate-pulse"
+                              : "bg-red-50 text-red-700 border-red-300"
                           }`}
                         >
                           <option value="new">Mới nhận</option>

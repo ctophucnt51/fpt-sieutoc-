@@ -1,5 +1,5 @@
 .workspace {
-  color: #334155;
+  color: var(--ink);
 }
 
 .workspace :is(input:not([type="checkbox"]):not([type="radio"]), select) {
@@ -12,24 +12,24 @@
 
 .metric {
   min-width: 0;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--panel);
   padding: 0.875rem;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
 }
 
 .empty {
   padding: 1.25rem;
-  border: 1px dashed #cbd5e1;
+  border: 1px dashed var(--line);
   border-radius: 1rem;
-  background: #f8fafc;
-  color: #475569;
+  background: var(--inset);
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
 .table thead {
-  background: #f8fafc;
+  background: var(--inset);
 }
 
 .table :is(th, td) {
@@ -37,7 +37,7 @@
 }
 
 .table tbody tr:hover {
-  background: #f8fafc;
+  background: var(--inset);
 }
 
 @media (max-width: 767px) {
@@ -68,10 +68,10 @@
   .table tbody tr {
     display: grid;
     min-width: 0;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--line);
     border-radius: 0.75rem;
     padding: 0.75rem;
-    background: #fff;
+    background: var(--panel);
   }
 
   .table tbody td {
@@ -85,14 +85,14 @@
   }
 
   .table tbody td + td {
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--line);
   }
 
   .table tbody td[data-label]::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 0.25rem;
-    color: #475569;
+    color: var(--muted);
     font-size: 0.6875rem;
     font-weight: 600;
   }

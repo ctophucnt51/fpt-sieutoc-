@@ -159,7 +159,7 @@ export default function PricingConfigEditor({
             key={pkg.id || idx}
             className={`min-w-0 rounded-2xl p-3 sm:p-5 bg-white border transition-all duration-200 relative ${
               pkg.highlight
-                ? "border-2 border-fpt-orange shadow-md"
+                ? "border border-orange-300 shadow-sm"
                 : "border-slate-200/90 shadow-2xs"
             }`}
           >
@@ -173,7 +173,7 @@ export default function PricingConfigEditor({
                   className="w-4 h-4 text-fpt-orange rounded border-slate-300 focus:ring-fpt-orange cursor-pointer"
                 />
                 <span className="flex items-center gap-1">
-                  <span>Gói Nổi Bật (Highlight)</span>
+                  <span>Gói nổi bật</span>
                   {pkg.highlight && <Sparkles className="w-3 h-3 text-amber-500 fill-current" />}
                 </span>
               </label>
@@ -190,10 +190,10 @@ export default function PricingConfigEditor({
 
             {/* Input Grid */}
             <div className="space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-[2fr_3fr] gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Tên Gói Cước
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Tên gói
                   </label>
                   <input
                     type="text"
@@ -204,8 +204,8 @@ export default function PricingConfigEditor({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Tốc Độ / Băng Thông
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Tốc độ
                   </label>
                   <input
                     type="text"
@@ -218,8 +218,8 @@ export default function PricingConfigEditor({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Giá Hiển Thị Trên Web
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Giá hiển thị
                   </label>
                   <input
                     type="text"
@@ -231,8 +231,8 @@ export default function PricingConfigEditor({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Giá Số (VNĐ)
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Giá số (VNĐ)
                   </label>
                   <input
                     type="number"
@@ -244,7 +244,7 @@ export default function PricingConfigEditor({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
                   Huy Hiệu (Badge)
                 </label>
                 <input
@@ -257,7 +257,7 @@ export default function PricingConfigEditor({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
                   Phù Hợp Cho Đối Tượng
                 </label>
                 <input

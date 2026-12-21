@@ -354,12 +354,6 @@ export default function AdminPage() {
     }
   };
 
-  // Switch to Leads tab from Dashboard shortcut
-  const handleNavigateToLeads = (filter = "all") => {
-    setLeadsStatusFilter(filter);
-    setActiveTab("leads");
-  };
-
   // Loading Screen
   if (isAuthenticated === null) {
     return (
@@ -377,7 +371,9 @@ export default function AdminPage() {
     return <AdminLogin onLoginSuccess={() => setIsAuthenticated(true)} />;
   }
 
-  const selectTab = (tab: AdminTab) => {
+  const newLeads = leads.filter(lead => lead.status === "new").length;
+  const selectTab = (tab: AdminTab, filter = "all") => {
+    if (tab === "leads") setLeadsStatusFilter(filter);
     setActiveTab(tab);
     setSidebarOpen(false);
     if (tab !== activeTab) window.scrollTo(0, 0);
@@ -393,40 +389,37 @@ export default function AdminPage() {
     }[];
   }[] = [
     {
-      label: "Kinh doanh & Khách hàng",
+      label: "Kinh doanh",
       items: [
         {
           id: "overview",
-          icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
-          badge: "LIVE",
-          badgeColor: "bg-emerald-100 text-emerald-700",
+          icon: <LayoutDashboard className="size-[18px] shrink-0" />,
+
         },
         {
           id: "leads",
-          icon: <Users className="w-4 h-4 shrink-0" />,
-          badge: leads.length,
-          badgeColor: "bg-fpt-orange text-white",
+          icon: <Users className="size-[18px] shrink-0" />,
+          badge: newLeads ? `${newLeads} mới` : leads.length,
+          badgeColor: newLeads ? "bg-orange-100 text-orange-800" : "bg-slate-800 text-slate-300",
         },
       ],
     },
     {
-      label: "Nội dung & Tăng trưởng",
+      label: "Nội dung & tiếp thị",
       items: [
         {
           id: "articles",
-          icon: <FileText className="w-4 h-4 shrink-0" />,
+          icon: <FileText className="size-[18px] shrink-0" />,
           badge: articles.length,
           badgeColor: "bg-slate-800 text-white",
         },
         {
           id: "seo",
-          icon: <TrendingUp className="w-4 h-4 shrink-0" />,
-          badge: "GSC",
-          badgeColor: "bg-emerald-100 text-emerald-700",
+          icon: <TrendingUp className="size-[18px] shrink-0" />,
         },
         {
           id: "google-ads",
-          icon: <Target className="w-4 h-4 shrink-0" />,
+          icon: <Target className="size-[18px] shrink-0" />,
           badge: config?.tracking.enableGoogleAds ? "ON" : "OFF",
           badgeColor: config?.tracking.enableGoogleAds
             ? "bg-blue-100 text-blue-700"
@@ -435,26 +428,26 @@ export default function AdminPage() {
       ],
     },
     {
-      label: "Cấu hình Hệ thống",
+      label: "Hệ thống",
       items: [
         {
           id: "pricing",
-          icon: <DollarSign className="w-4 h-4 shrink-0" />,
+          icon: <DollarSign className="size-[18px] shrink-0" />,
         },
         {
           id: "config",
-          icon: <Settings className="w-4 h-4 shrink-0" />,
+          icon: <Settings className="size-[18px] shrink-0" />,
         },
       ],
     },
   ];
 
   const renderSidebarContent = (mobile = false) => (
-    <div className="flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain">
-      <div className="flex h-[72px] shrink-0 items-center justify-between gap-2 border-b border-slate-700/60 px-4">
+    <div className="admin-sidebar flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain">
+      <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-slate-700/60 px-4">
         <Link href="/admin" className="flex min-w-0 items-center gap-3 rounded-xl" aria-label="Admin Center">
           <span className="grid h-9 w-[68px] shrink-0 place-items-center">
-            <img src="/images/logo-ftel-dark-bg.svg" alt="" width={109} height={36} className="h-auto w-[54px]" />
+            <img src="/images/logo-ftel-dark-bg.svg" alt="" width={109} height={36} className="h-auto w-[66px]" />
           </span>
           <span className="flex min-w-0 flex-col gap-1">
             <span className="whitespace-nowrap text-[15px] font-semibold leading-none tracking-tight text-slate-50">
@@ -480,7 +473,7 @@ export default function AdminPage() {
       <nav aria-label="Điều hướng quản trị" className="flex-1 space-y-5 px-3 py-5">
         {navGroups.map((group) => (
           <div key={group.label}>
-            <p className="px-3 mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
               {group.label}
             </p>
             <div className="space-y-1">
@@ -492,14 +485,14 @@ export default function AdminPage() {
                     type="button"
                     onClick={() => selectTab(item.id)}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-[13px] font-semibold transition-colors ${
+                    className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-sm font-semibold transition-colors ${
                       isActive
-                        ? "fpt-primary-action"
+                        ? "admin-active"
                         : "text-slate-300 hover:bg-slate-800 hover:text-white"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={isActive ? "text-white" : "text-slate-400"}>
+                      <span className={isActive ? "text-orange-300" : "text-slate-400"}>
                         {item.icon}
                       </span>
                       <span className="truncate">{TAB_LABELS[item.id]}</span>
@@ -534,10 +527,10 @@ export default function AdminPage() {
           type="button"
           onClick={handleSyncGithub}
           disabled={isSyncing}
-          className="w-full min-h-10 whitespace-nowrap px-3 rounded-lg bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-200 text-slate-700 hover:text-[#C44D06] text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+          className="w-full min-h-10 whitespace-nowrap px-3 rounded-lg admin-sync text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin text-fpt-orange" : ""}`} />
-          <span>{isSyncing ? "Đang đồng bộ..." : "Đồng Bộ GitHub"}</span>
+          <span>{isSyncing ? "Đang đồng bộ..." : "Đồng bộ GitHub"}</span>
         </button>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
@@ -547,12 +540,12 @@ export default function AdminPage() {
             className="min-h-10 whitespace-nowrap px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-            <span>Xem Web</span>
+            <span>Xem web</span>
           </Link>
           <button
             type="button"
             onClick={handleLogout}
-            className="min-h-10 whitespace-nowrap px-2.5 rounded-lg bg-slate-200/70 hover:bg-red-50 hover:text-red-600 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-10 whitespace-nowrap px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Thoát</span>
@@ -563,7 +556,7 @@ export default function AdminPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] text-slate-900 flex font-sans">
+    <div className="min-h-screen admin-shell flex font-sans">
       {/* Toast Notification */}
       {toast && (
         <div className="fixed inset-x-3 top-3 sm:left-auto sm:right-5 sm:max-w-md z-[100] animate-in slide-in-from-top duration-200">
@@ -585,7 +578,7 @@ export default function AdminPage() {
         </div>
       )}
 
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-slate-900 text-white lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col admin-sidebar text-white lg:flex">
         {renderSidebarContent()}
       </aside>
 
@@ -600,14 +593,14 @@ export default function AdminPage() {
         onClick={(event) => {
           if (event.target === event.currentTarget) setSidebarOpen(false);
         }}
-        className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(18rem,90vw)] max-w-none bg-slate-900 p-0 text-white backdrop:bg-slate-950/60 lg:hidden"
+        className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-[min(18rem,90vw)] max-w-none bg-slate-900 border-0 p-0 text-white backdrop:bg-slate-950/60 lg:hidden"
       >
         {sidebarOpen && renderSidebarContent(true)}
       </dialog>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-2 px-3 sm:px-6 lg:h-[72px] lg:px-8">
+        <header className="admin-header sticky top-0 z-30">
+          <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-2 px-3 sm:px-6 lg:h-16 lg:px-6">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 ref={menuButton}
@@ -620,27 +613,41 @@ export default function AdminPage() {
               >
                 <Menu className="size-5" />
               </button>
-              <span className="hidden whitespace-nowrap text-sm text-slate-500 sm:inline">Quản trị</span>
+              <span className="hidden whitespace-nowrap text-sm text-slate-500 sm:inline">GoFPT.vn</span>
               <ChevronRight aria-hidden="true" className="hidden size-4 shrink-0 text-slate-400 sm:block" />
               <h1 className="truncate text-base font-bold tracking-tight text-slate-900 lg:text-xl">
                 {TAB_LABELS[activeTab]}
               </h1>
             </div>
-            <button
-              type="button"
-              onClick={fetchData}
-              disabled={isLoadingData}
-              className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 sm:w-auto sm:px-3"
-              aria-label="Làm mới dữ liệu"
-              title="Làm mới dữ liệu"
-            >
-              <RefreshCw className={`size-4 ${isLoadingData ? "animate-spin text-orange-700" : ""}`} />
-              <span className="hidden whitespace-nowrap sm:inline">Làm mới</span>
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              {activeTab !== "leads" && newLeads > 0 && (
+                <button type="button" aria-label={`${newLeads} khách mới`} onClick={() => selectTab("leads", "new")}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-orange-50 px-3 text-xs font-semibold text-orange-700">
+                  <Users className="size-4" /> <span>{newLeads} <span className="hidden sm:inline">khách </span>mới</span>
+                </button>
+              )}
+              <Link href="/" target="_blank" rel="noopener" aria-label="Xem website"
+                className="hidden h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:inline-flex">
+                <ExternalLink className="size-4" /><span className="hidden sm:inline">Xem website</span>
+              </Link>
+              {activeTab !== "overview" && activeTab !== "leads" && activeTab !== "seo" && (
+                <button
+                  type="button"
+                  onClick={fetchData}
+                  disabled={isLoadingData}
+                  className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 sm:w-auto sm:px-3"
+                  aria-label="Làm mới dữ liệu"
+                  title="Làm mới dữ liệu"
+                >
+                  <RefreshCw className={`size-4 ${isLoadingData ? "animate-spin text-orange-700" : ""}`} />
+                  <span className="hidden whitespace-nowrap sm:inline">Làm mới</span>
+                </button>
+              )}
+            </div>
           </div>
         </header>
 
-        <main id="admin-content" className="mx-auto w-full min-w-0 max-w-screen-2xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <div id="admin-content" data-section={activeTab} className="mx-auto w-full min-w-0 max-w-screen-2xl px-3 py-4 sm:px-6 sm:py-6 lg:px-6">
         {isLoadingData && !config && (
           <div className="py-20 text-center space-y-3">
             <Loader2 className="w-8 h-8 animate-spin mx-auto text-fpt-orange" />
@@ -716,7 +723,7 @@ export default function AdminPage() {
             showToast={showToast}
           />
         )}
-        </main>
+        </div>
       </div>
     </div>
   );

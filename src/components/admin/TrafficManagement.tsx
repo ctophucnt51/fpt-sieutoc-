@@ -285,15 +285,14 @@ export default function TrafficManagement({
 
   return (
     <div className="space-y-4" aria-busy={isLoading}>
-      <section className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
+      <section className="admin-traffic-tools">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-black text-slate-950 sm:text-lg">
-              <BarChart3 aria-hidden="true" className="size-5 text-fpt-dark" /> Theo dõi lưu lượng
-            </h2>
-            <p className="mt-1 text-xs text-slate-600" aria-live="polite">
+
+            <p className="flex min-h-10 items-center gap-2 text-xs text-slate-600" aria-live="polite">
+              <span className={`size-2 shrink-0 rounded-full ${fetchError ? "bg-red-500" : updatedAt ? "bg-emerald-500" : "bg-slate-400"}`} />
               {fetchError ? "Cập nhật thất bại. Số liệu trên màn hình có thể chưa mới."
-                : updatedAt ? `Cập nhật lúc ${new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(updatedAt)} · Giờ Việt Nam`
+                : updatedAt ? `Cập nhật ${new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(updatedAt)} · GMT+7`
                 : isLoading ? "Đang tải dữ liệu…" : "Chưa tải dữ liệu"}
             </p>
           </div>
@@ -301,15 +300,15 @@ export default function TrafficManagement({
             <RefreshCw aria-hidden="true" className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} /> Làm mới
           </button>
         </div>
-        <div className="mt-4 grid gap-3 lg:flex lg:items-center lg:justify-between">
-          <div role="group" aria-label="Khu vực Lưu lượng" className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 lg:inline-grid">
+        <div className="mt-2 grid gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between">
+          <div role="group" aria-label="Khu vực Lưu lượng" className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
             {([
               ["overview", "Tổng quan", BarChart3],
               ["visits", "Nhật ký", List],
-              ["review", "Rà soát Ads", ShieldAlert],
+              ["review", "Rà soát", ShieldAlert],
             ] as const).map(([id, label, Icon]) => (
               <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)}
-                className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1.5 text-xs font-bold whitespace-nowrap sm:px-3 ${section === id ? "fpt-primary-action" : "text-slate-700 hover:bg-white"}`}>
+                className={`flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-bold whitespace-nowrap sm:px-3 ${section === id ? "fpt-primary-action" : "text-slate-700 hover:bg-white"}`}>
                 <Icon aria-hidden="true" className="hidden size-4 shrink-0 sm:block" />
                 <span>{label}</span>
                 {id === "review" && pendingCount > 0 && <span className="hidden rounded bg-white/20 px-1 font-black tabular-nums min-[420px]:inline-flex">{pendingCount}</span>}
@@ -317,7 +316,7 @@ export default function TrafficManagement({
             ))}
           </div>
           {section !== "review" && (
-            <div role="group" aria-label="Khoảng thời gian" className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 p-1 lg:inline-grid">
+            <div role="group" aria-label="Khoảng thời gian" className="grid grid-cols-3 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
               {([[1, "Hôm nay"], [7, "7 ngày"], [30, "30 ngày"]] as const).map(([days, label]) => (
                 <button key={days} type="button" aria-pressed={rangeDays === days}
                   onClick={() => { setRangeDays(days); setVisitLimit(25); }}

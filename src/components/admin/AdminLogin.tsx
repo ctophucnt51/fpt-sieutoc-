@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Lock, Loader2, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
+import { Loader2, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { setAdminToken } from "@/lib/clientAdminAuth";
 
 interface AdminLoginProps {
@@ -49,18 +49,18 @@ export default function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-900 flex items-center justify-center p-4 sm:p-6 font-sans">
+    <div className="admin-login min-h-dvh flex items-center justify-center p-4 sm:p-6 font-sans">
       <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200">
         {/* Brand & Title */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-200 text-fpt-orange flex items-center justify-center mx-auto mb-3">
-            <Lock className="w-6 h-6" />
+          <div className="h-12 flex items-center justify-center mx-auto mb-3">
+            <img src="/images/logo-ftel-dark-bg.svg" alt="FPT Telecom" width={122} height={40} />
           </div>
           <h2 className="text-xl font-bold text-[#20283D] tracking-tight">
-            Quản trị GoFPT
+            Admin Center
           </h2>
           <p className="text-xs text-[#657384] mt-1">
-            Nhập mã PIN để truy cập bảng điều khiển
+            Nhập mã PIN để quản trị GoFPT.vn
           </p>
         </div>
 

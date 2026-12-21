@@ -419,10 +419,10 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
   return (
     <section aria-label="Trung tâm SEO" className={`min-w-0 space-y-4 sm:space-y-5 ${styles.workspace}`}>
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4 px-4 py-5 sm:px-6 sm:py-6">
+        <div className="hidden items-center justify-between gap-3 px-5 py-4 sm:flex sm:flex-wrap">
           <div className="min-w-0">
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Trung tâm SEO</h2>
-            <p className="mt-1 text-sm text-slate-600">Theo dõi thứ hạng, kiểm tra trang và xử lý công việc SEO của gofpt.vn.</p>
+            <h2 className="text-lg font-bold tracking-tight text-slate-950">Trung tâm SEO</h2>
+            <p className="mt-1 text-sm text-slate-600">Theo dõi thứ hạng, lập chỉ mục và các việc cần xử lý.</p>
           </div>
           <ul aria-label="Trạng thái nguồn dữ liệu" className="flex flex-wrap gap-2 text-xs font-semibold">
             {[
@@ -436,7 +436,7 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
             ))}
           </ul>
         </div>
-        <nav aria-label="Khu vực SEO" className="grid grid-cols-2 gap-1.5 border-t border-slate-100 bg-slate-50/70 p-2 sm:grid-cols-4 sm:p-3">
+        <nav aria-label="Khu vực SEO" className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-50/70 p-2 sm:grid-cols-4">
           {sections.map(({ id, title, icon: Icon }) => (
             <button
               key={id}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { getAdminHeaders } from "@/lib/clientAdminAuth";
-import type { SeoInventoryItem } from "@/lib/seoMemory";
+import type { SeoInventoryItem, SeoTaskItem } from "@/lib/seoMemory";
 import type { LucideIcon } from "lucide-react";
 import styles from "./SeoWorkspace.module.css";
 import {
@@ -87,6 +87,8 @@ const MODULE_GROUPS: {
 
 export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCenterProps) {
   const [activeModule, setActiveModule] = useState<SubModule>("overview");
+  const [doneTasks, setDoneTasks] = useState(false);
+  const [showAllRuns, setShowAllRuns] = useState(false);
   const [googleFilter, setGoogleFilter] = useState("all");
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -172,7 +174,11 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
     );
   }
 
-  const pendingTasksCount = (data.tasks || []).filter((t: any) => t.status === "pending").length;
+  const tasks: SeoTaskItem[] = data.tasks || [];
+  const openTasks = tasks.filter(t => t.status !== "completed")
+    .sort((a, b) => a.priority.localeCompare(b.priority));
+  const pendingTasksCount = openTasks.length;
+  const visibleTasks = doneTasks ? tasks.filter(t => t.status === "completed") : openTasks;
   const pendingApprovalsCount = (data.approvals || []).filter((a: any) => a.status === "pending").length;
 
   const activeSection = MODULE_GROUPS.flatMap(({ modules }) => modules).find(({ id }) => id === activeModule);
@@ -218,21 +224,35 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
             ))}
           </select>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-5">
-          <h3 className="text-lg font-bold text-slate-950">{activeSection?.label}</h3>
-          <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-3 sm:px-5">
+          <h3 className="hidden text-lg font-bold text-slate-950 xl:block">{activeSection?.label}</h3>
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
             <button type="button" disabled={runningCycle} onClick={() => callAction({ action: "run_orchestrator" })} className="fpt-primary-action flex min-h-10 items-center gap-2 rounded-lg px-3 text-xs font-bold disabled:opacity-60">
               <RefreshCw aria-hidden="true" className={`size-4 shrink-0 ${runningCycle ? "animate-spin" : ""}`} />
-              Chạy chu trình SEO
+              Chạy chu trình
             </button>
             <button type="button" disabled={runningCycle} onClick={() => callAction({ action: "send_telegram_report" })} className="flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">
-              <Send aria-hidden="true" className="size-4 shrink-0" /> Gửi báo cáo Telegram
+              <Send aria-hidden="true" className="size-4 shrink-0" /> Gửi Telegram
             </button>
           </div>
         </div>
         <div className="min-w-0 p-3 text-xs sm:p-5">
         {activeModule === "overview" && (
           <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              {([
+                ["inventory", "Trang theo dõi", data.inventory.length, "text-slate-900"],
+                ["keywords", "Từ khóa", data.keywords.length, "text-blue-700"],
+                ["conversions", "Tự nhiên / tổng", `${data.conversions.organicLeads} / ${data.conversions.totalLeads}`, "text-emerald-700"],
+                ["tasks", "Cần xử lý", pendingTasksCount, pendingTasksCount ? "text-amber-700" : "text-slate-900"],
+              ] as const).map(([id, label, value, color]) => (
+                <button type="button" key={id} onClick={() => { setDoneTasks(false); setActiveModule(id); }}
+                  className="flex min-w-0 flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left hover:bg-slate-100">
+                  <span className="font-semibold text-slate-600">{label}</span>
+                  <span className={`text-xl font-bold ${color}`}>{value}</span>
+                </button>
+              ))}
+            </div>
             {data.seoRunLog && (
               <section className="space-y-2 rounded-xl border border-slate-200 p-3" aria-label="Nhật ký tự động hóa">
                 <h3 className="text-sm font-bold text-slate-900">Nhật ký tự động hóa</h3>
@@ -254,12 +274,13 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                     <p className="font-semibold text-amber-800">Đã quá 36 giờ kể từ lần thành công gần nhất. Kiểm tra lịch chạy.</p>
                   )}
                 <ul className="divide-y divide-slate-100">
-                  {data.seoRunLog.entries.map((entry: {
+                  {data.seoRunLog.entries.slice(0, showAllRuns ? undefined : 3).map((entry: {
                     startedAt: string; finishedAt: string; source: string; status: string;
                     summary: string; audited: number; inspected: number;
                   }) => (
                     <li key={entry.startedAt} className="space-y-1 py-2 text-slate-700">
                       <p className="font-semibold text-slate-900">
+                        <span className={`mr-2 inline-block size-2 rounded-full ${entry.status === "success" ? "bg-emerald-500" : entry.status === "warning" ? "bg-amber-400" : "bg-red-500"}`} />
                         {seoDate(entry.finishedAt)} · {entry.source === "manual" ? "Thủ công" : entry.source === "cron" ? "Cron" : "Lịch Node"}
                         {" · "}{entry.status === "success" ? "Hoàn tất" : entry.status === "warning" ? "Có cảnh báo" : "Thất bại"}
                       </p>
@@ -268,29 +289,14 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                     </li>
                   ))}
                 </ul>
+                {data.seoRunLog.entries.length > 3 && (
+                  <button type="button" className="min-h-10 font-semibold text-fpt-dark"
+                    aria-expanded={showAllRuns} onClick={() => setShowAllRuns(!showAllRuns)}>
+                    {showAllRuns ? "Thu gọn" : `Xem đủ ${data.seoRunLog.entries.length} lần chạy`}
+                  </button>
+                )}
               </section>
             )}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500 font-semibold">Trang theo dõi</div>
-                <div className="break-words text-xl font-extrabold tabular-nums text-slate-900 mt-1">{data.inventory.length}</div>
-              </div>
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500 font-semibold">Từ khóa</div>
-                <div className="break-words text-xl font-extrabold tabular-nums text-fpt-orange mt-1">{data.keywords.length}</div>
-              </div>
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500 font-semibold">Lead tự nhiên / Tổng</div>
-                <div className="break-words text-xl font-extrabold tabular-nums text-emerald-700 mt-1">
-                  {data.conversions.organicLeads} / {data.conversions.totalLeads}
-                </div>
-              </div>
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] text-slate-500 font-semibold">Việc đang chờ</div>
-                <div className="break-words text-xl font-extrabold tabular-nums text-red-600 mt-1">{pendingTasksCount}</div>
-              </div>
-            </div>
-
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="font-bold text-slate-900">Trạng thái kết nối</div>
               <div className="flex flex-wrap gap-2">
@@ -842,26 +848,37 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
 
         {activeModule === "tasks" && (
           <div className="space-y-2.5">
-            {data.tasks.length === 0 ? (
-              <p className="text-slate-500">Chưa có nhiệm vụ nào. Bấm &ldquo;Chạy Chu Trình Master Agent&rdquo; ở trên.</p>
+            <div role="group" aria-label="Lọc công việc" className="grid grid-cols-2 gap-1 rounded-xl bg-slate-50 p-1">
+              <button type="button" aria-pressed={!doneTasks} onClick={() => setDoneTasks(false)}
+                className="min-h-11 rounded-lg font-bold">Cần xử lý ({pendingTasksCount})</button>
+              <button type="button" aria-pressed={doneTasks} onClick={() => setDoneTasks(true)}
+                className="min-h-11 rounded-lg font-bold">Đã xong ({tasks.length - pendingTasksCount})</button>
+            </div>
+            {visibleTasks.length === 0 ? (
+              <p className="p-4 text-center text-slate-500">{doneTasks ? "Chưa có việc hoàn tất." : "Không còn việc cần xử lý."}</p>
             ) : (
-              data.tasks.map((t: any) => (
+              visibleTasks.map(t => (
                 <div key={t.id} className="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded bg-orange-100 text-fpt-orange font-black text-[10px]">{t.priority}</span>
+                      <span className={`rounded px-2 py-1 font-bold ${t.priority === "P0" ? "bg-red-100 text-red-700" : t.priority === "P1" ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"}`}>
+                        {t.priority}
+                      </span>
+                      {!doneTasks && t.status !== "pending" && (
+                        <span className="text-slate-600">{{ in_progress: "Đang làm", awaiting_approval: "Chờ duyệt", failed: "Lỗi", rejected_by_qa: "Cần sửa", completed: "Đã xong" }[t.status]}</span>
+                      )}
                       <span className="font-bold text-slate-900">{t.title}</span>
                       <span className="text-[10.5px] font-semibold text-slate-500">({t.ownerAgent})</span>
                     </div>
-                    <div className="text-[11px] text-slate-600">Bằng chứng: {t.evidence} • Chi phí: {t.estimatedCost}</div>
-                    <div className="text-[11px] text-emerald-700">Tiêu chí: {t.acceptanceCriteria}</div>
+                    <div className="text-xs text-slate-600">Bằng chứng: {t.evidence} • Chi phí: {t.estimatedCost}</div>
+                    <div className="text-xs text-emerald-700">Tiêu chí: {t.acceptanceCriteria}</div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {t.status !== "completed" ? (
                       <button
                         type="button"
                         onClick={() => callAction({ action: "update_task_status", id: t.id, status: "completed" })}
-                        className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px] cursor-pointer"
+                        className="min-h-10 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1 font-bold text-emerald-700"
                       >
                         Hoàn tất
                       </button>
