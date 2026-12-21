@@ -45,7 +45,7 @@ export default function DieuKhoanPage() {
           <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-amber-900 text-xs sm:text-sm flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
-              <strong>Tuyên bố quan trọng về tư cách pháp nhân:</strong> Website này hoạt động như một kênh đại lý bán hàng và hỗ trợ tư vấn trực tuyến độc lập cho các dịch vụ do FPT Telecom cung cấp. Chúng tôi không tự nhận là trang thông tin điện tử chính thức duy nhất của Tập đoàn FPT hay Công ty Cổ phần Viễn thông FPT.
+              <strong>Vai trò của GoFPT.vn.</strong> GoFPT.vn là kênh đại lý độc lập chuyên tư vấn gói cước và tiếp nhận đăng ký lắp mới dịch vụ FPT Telecom. Đây không phải là website chính thức của Tập đoàn FPT hay Công ty Cổ phần Viễn thông FPT.
             </div>
           </div>
 
