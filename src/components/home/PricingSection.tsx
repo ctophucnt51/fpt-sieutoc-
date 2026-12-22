@@ -127,6 +127,11 @@ export default function PricingSection({
                         {hasPriceRange ? <><span className="font-semibold text-[#0F172A]">{pkg.priceDisplay}</span> tùy khu vực · </> : null}
                         Đã gồm VAT
                       </p>
+                      {showCamera && (
+                        <p className="mt-2 inline-flex items-center rounded-[4px] border border-[#B9D6EF] bg-[#EEF6FF] px-2 py-0.5 text-[11.5px] font-bold text-[#063865]">
+                          Tặng 1 Camera FPT AI
+                        </p>
+                      )}
                     </div>
 
                     <div
@@ -177,7 +182,7 @@ export default function PricingSection({
 
                     <button
                       type="button"
-                      onClick={() => { trackUx("plan_select", "pricing", pkg.id); openLeadModal(pkg.name); }}
+                      onClick={() => { trackUx("plan_select", "pricing", pkg.id); openLeadModal(pkg.id); }}
                       className={`mt-auto flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[6px] px-3 py-2 text-sm font-semibold text-white transition-colors ${isCombo ? "bg-[#0068B5] hover:bg-[#005495] active:bg-[#00447A]" : "bg-[#D04400] hover:bg-[#B93800] active:bg-[#9A2D00]"}`}
                     >
                       <span>Chọn gói {pkg.name}</span>

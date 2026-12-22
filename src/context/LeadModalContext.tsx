@@ -17,13 +17,8 @@ export function LeadModalProvider({ children }: { children: React.ReactNode }) {
   const [selectedPackage, setSelectedPackage] = useState<string | undefined>(undefined);
 
   const openLeadModal = (pkgName?: string) => {
-    const general = !pkgName || pkgName === "GENERAL" || /top bar|header|kiểm tra hạ tầng|yêu cầu tư vấn/i.test(pkgName);
-    const campaignForm = document.getElementById("dang-ky-combo-tnb") ||
-      (general && document.getElementById("lead-form"));
-    if (campaignForm) {
-      campaignForm.scrollIntoView({ block: "start" });
-      return;
-    }
+    // Always open the single LeadModal dialog immediately on every page.
+    // Never hijack registration CTAs with scrollIntoView(#lead-form).
     setSelectedPackage(pkgName);
     setIsOpen(true);
   };

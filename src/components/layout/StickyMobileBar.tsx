@@ -6,18 +6,18 @@ import { useLeadModal } from "@/context/LeadModalContext";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { fbTracker } from "@/components/tracking/MetaPixel";
 import { googleTracker } from "@/components/tracking/GoogleAds";
-import { ClipboardPenLine, Home, Menu, PhoneCall, Tag } from "lucide-react";
+import { ClipboardPenLine, Home, PhoneCall, Tag } from "lucide-react";
 
 const baseItemClass =
-  "relative flex min-h-[48px] min-w-[44px] select-none flex-col items-center justify-center gap-1 rounded-[6px] px-0.5 text-[10.5px] font-semibold leading-none tracking-[-0.01em] text-[#334155] transition-colors hover:bg-[#F7F8FA] active:bg-[#EEF2F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005CB8] focus-visible:ring-inset aria-[current=page]:bg-[#EEF6FF] aria-[current=page]:font-bold aria-[current=page]:text-[#063865] min-[360px]:text-[11.5px] min-[360px]:tracking-normal";
-const iconClass = "h-5 w-5 shrink-0 stroke-[1.9]";
+  "relative flex min-h-[48px] min-w-[44px] select-none flex-col items-center justify-center gap-1 rounded-[6px] px-0.5 text-[10.5px] font-semibold leading-none tracking-[-0.01em] text-[#10213A] transition-colors hover:bg-[#F7F8FA] active:bg-[#EEF2F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005CB8] focus-visible:ring-inset aria-[current=page]:bg-[#F0F5FA] aria-[current=page]:font-bold aria-[current=page]:text-[#10213A] min-[360px]:text-[11px] min-[360px]:tracking-normal";
+const iconClass = "h-5 w-5 shrink-0 stroke-[1.9] text-[#10213A]";
 
 interface StickyMobileBarProps {
-  menuOpen: boolean;
-  onOpenMenu: (trigger: HTMLButtonElement) => void;
+  menuOpen?: boolean;
+  onOpenMenu?: (trigger: HTMLButtonElement) => void;
 }
 
-export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBarProps) {
+export default function StickyMobileBar(_props: StickyMobileBarProps) {
   const pathname = usePathname();
   const siteConfig = useSiteConfig();
   const { openLeadModal } = useLeadModal();
@@ -26,10 +26,7 @@ export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBa
 
   const isHome = pathname === "/";
   const isPricing = pathname === "/bang-gia" || pathname?.startsWith("/bang-gia/");
-  const showZalo =
-    Boolean(siteConfig.contact.zaloUrl) &&
-    pathname !== "/tao-qr" &&
-    pathname !== "/combo-4-trong-1";
+  const zaloUrl = siteConfig.contact.zaloUrl || "https://zalo.me/0878800400";
 
   const handleOpenRegister = () => {
     fbTracker.contact("form", "Mobile Bottom Bar - Dang Ky");
@@ -48,9 +45,9 @@ export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBa
   return (
     <nav
       aria-label="Thanh điều hướng di động"
-      className="mobile-site-bar fixed inset-x-0 bottom-0 z-40 border-t border-[#D6DFE8] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(6,56,101,0.06)] md:hidden"
+      className="mobile-site-bar fixed inset-x-0 bottom-0 z-40 border-t border-[#D6DFE8] bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <div className="grid min-h-[calc(var(--mobile-navigation-height)-1px)] grid-cols-5 items-stretch gap-0.5 px-1 py-1">
+      <div className="grid h-[var(--mobile-navigation-height)] grid-cols-5 items-stretch gap-1 px-1.5 py-1.5">
         {/* 1. Trang chủ */}
         <Link
           href="/"
@@ -60,7 +57,7 @@ export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBa
           {isHome && (
             <span
               aria-hidden="true"
-              className="absolute inset-x-2.5 top-0 h-[2px] rounded-b bg-[#063865]"
+              className="absolute inset-x-3 -top-1.5 h-[2px] bg-[#10213A]"
             />
           )}
           <Home aria-hidden="true" className={iconClass} />
@@ -76,23 +73,21 @@ export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBa
           {isPricing && (
             <span
               aria-hidden="true"
-              className="absolute inset-x-2.5 top-0 h-[2px] rounded-b bg-[#063865]"
+              className="absolute inset-x-3 -top-1.5 h-[2px] bg-[#10213A]"
             />
           )}
           <Tag aria-hidden="true" className={iconClass} />
           <span className="whitespace-nowrap">Bảng giá</span>
         </Link>
 
-        {/* 3. Đăng ký (Center CTA — Concept A #D04400) */}
+        {/* 3. Đăng ký (Center solid #D04400 CTA, white icon & text, 6px radius — Concept A) */}
         <button
           type="button"
           data-mobile-cta="true"
           onClick={handleOpenRegister}
-          className="group relative flex min-h-[48px] min-w-[44px] select-none flex-col items-center justify-center gap-1 rounded-[6px] px-0.5 text-[10.5px] font-bold leading-none tracking-[-0.01em] text-[#9A2D00] transition-colors hover:bg-[#FFF5ED] active:bg-[#FFECE0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005CB8] focus-visible:ring-inset min-[360px]:text-[11.5px] min-[360px]:tracking-normal"
+          className="flex min-h-[48px] min-w-[44px] select-none flex-col items-center justify-center gap-1 rounded-[6px] bg-[#D04400] px-1 text-[10.5px] font-bold leading-none tracking-[-0.01em] text-white transition-colors hover:bg-[#B93800] active:bg-[#9A2D00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005CB8] focus-visible:ring-offset-1 min-[360px]:text-[11px] min-[360px]:tracking-normal"
         >
-          <span className="grid h-7 w-12 place-items-center rounded-[6px] bg-[#D04400] text-white transition-colors group-hover:bg-[#B93800] group-active:bg-[#9A2D00]">
-            <ClipboardPenLine aria-hidden="true" className="h-4 w-4 stroke-[2.1]" />
-          </span>
+          <ClipboardPenLine aria-hidden="true" className="h-5 w-5 shrink-0 stroke-[2] text-white" />
           <span className="whitespace-nowrap">Đăng ký</span>
         </button>
 
@@ -103,42 +98,28 @@ export default function StickyMobileBar({ menuOpen, onOpenMenu }: StickyMobileBa
           aria-label={`Gọi ngay ${siteConfig.contact.hotlineDisplay}`}
           className={baseItemClass}
         >
-          <PhoneCall aria-hidden="true" className={`${iconClass} text-[#063865]`} />
+          <PhoneCall aria-hidden="true" className={iconClass} />
           <span className="whitespace-nowrap">Gọi ngay</span>
         </a>
 
-        {/* 5. Zalo (fallback Menu only on pages where Zalo is intentionally hidden) */}
-        {showZalo ? (
-          <a
-            href={siteConfig.contact.zaloUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleZaloClick}
-            aria-label="Chat với tư vấn viên qua Zalo"
-            className={baseItemClass}
-          >
-            <img
-              src="/images/icons/zalo.svg"
-              alt=""
-              width={20}
-              height={20}
-              className="h-5 w-5 shrink-0"
-            />
-            <span className="whitespace-nowrap">Zalo</span>
-          </a>
-        ) : (
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-controls="mobile-site-menu"
-            aria-expanded={menuOpen}
-            onClick={(event) => onOpenMenu(event.currentTarget)}
-            className={baseItemClass}
-          >
-            <Menu aria-hidden="true" className={iconClass} />
-            <span className="whitespace-nowrap">Menu</span>
-          </button>
-        )}
+        {/* 5. Zalo (real Zalo logo) */}
+        <a
+          href={zaloUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={handleZaloClick}
+          aria-label="Chat với tư vấn viên qua Zalo"
+          className={baseItemClass}
+        >
+          <img
+            src="/images/icons/zalo.svg"
+            alt=""
+            width={22}
+            height={22}
+            className="h-[22px] w-[22px] shrink-0 object-contain"
+          />
+          <span className="whitespace-nowrap">Zalo</span>
+        </a>
       </div>
     </nav>
   );

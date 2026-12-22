@@ -33,7 +33,7 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
   const isGeneralModal =
     !selectedPackage ||
     selectedPackage === "GENERAL" ||
-    /top bar|header|kiểm tra hạ tầng|yêu cầu tư vấn/i.test(selectedPackage);
+    /top bar|header|hero|kiểm tra hạ tầng|yêu cầu tư vấn/i.test(selectedPackage);
 
   return (
     <dialog

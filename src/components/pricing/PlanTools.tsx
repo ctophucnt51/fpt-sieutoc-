@@ -9,7 +9,7 @@ const needs = [
   { title: "Gia đình", icon: House, ids: ["net-sky", "combo-sky"], reason: "Chọn SKY cho học tập và làm việc. Combo SKY có thêm truyền hình." },
   { title: "Bóng đá", icon: Trophy, ids: ["combo-giga", "combo-sky"], reason: "Cả hai có Ngoại hạng Anh. Chọn Combo SKY khi nhiều người dùng mạng cùng lúc." },
   { title: "Chơi game", icon: Gamepad2, ids: ["net-fgame", "net-meta"], reason: "F-GAME ưu tiên chơi game. META phù hợp khi bạn còn phát trực tiếp." },
-  { title: "Camera", icon: Cctv, ids: ["net-sky", "combo-giga"], reason: "Ưu đãi camera và lưu trữ tùy địa chỉ. Chọn Combo nếu cần thêm truyền hình." },
+  { title: "Camera", icon: Cctv, ids: ["combo-giga", "combo-sky", "combo-meta"], reason: "Cả 3 gói Combo đều tặng 1 Camera FPT AI kèm Modem Wi-Fi 6." },
   { title: "Làm việc", icon: Laptop, ids: ["net-sky", "net-meta"], reason: "SKY phù hợp họp trực tuyến. META có tốc độ tải lên cao cho tệp lớn." },
   { title: "Kinh doanh", icon: Store, ids: ["net-meta", "combo-meta"], reason: "Ưu tiên đường truyền đối xứng. Hãy xác nhận số thiết bị và điều kiện sử dụng tại cơ sở." },
 ];
@@ -44,6 +44,7 @@ export function PlanComparison({ plans, choose }: { plans: PackageItem[]; choose
     ["Tải xuống tối đa", download],
     ["Tải lên tối đa", (p: PackageItem) => p.uploadSpeed || "Liên hệ xác nhận"],
     ["Truyền hình", (p: PackageItem) => p.category === "combo" ? "FPT Play + Ngoại hạng Anh" : "Không kèm"],
+    ["Ưu đãi Camera", (p: PackageItem) => [...(p.features || []), ...(p.equipment || [])].some(t => /camera/i.test(t)) ? "Tặng 1 Camera FPT AI" : "Không kèm"],
     ["Thiết bị", (p: PackageItem) => p.equipment.join(", ") || "Theo khu vực"],
   ] as const;
   return <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">

@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useSiteConfig } from "@/context/ConfigContext";
+import { useLeadModal } from "@/context/LeadModalContext";
 import { useState, useEffect } from "react";
 import { trackUx, download } from "@/lib/planUx";
 import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
@@ -122,6 +123,11 @@ function FeaturedPlans({
                     {pkg.priceDisplay}
                   </strong>
                 </p>
+                {showCamera && (
+                  <p className="mt-2 inline-flex items-center gap-1 rounded-[4px] border border-[#B9D6EF] bg-[#EEF6FF] px-2 py-0.5 text-[11.5px] font-bold text-[#063865]">
+                    <span>Tặng 1 Camera FPT AI</span>
+                  </p>
+                )}
               </div>
 
               {/* Approved A+B+C Hybrid Device Frame: 100px mobile / 140px desktop, real images, Camera ONLY on Combo GIGA, ZERO Box */}
@@ -190,6 +196,7 @@ export default function HeroSection({
   showPriorityCards = false,
 }: HeroSectionProps) {
   const { packages } = useSiteConfig();
+  const { openLeadModal } = useLeadModal();
   const skyPkg = packages.internet.find((p) => p.id === "net-sky");
   const heroPriceText = skyPkg?.priceDisplay || "195.000đ";
   const path = usePathname();
@@ -208,7 +215,7 @@ export default function HeroSection({
   function choose(id: string) {
     setSelected(id);
     trackUx("plan_select", "hero", id);
-    document.getElementById("lead-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    openLeadModal(id);
   }
 
   const camera = path === "/camera-fpt";
@@ -295,13 +302,15 @@ export default function HeroSection({
               </p>
 
               <div className="mt-3 flex flex-wrap items-center gap-2.5 md:mt-7 md:gap-3">
-                <a
-                  href="#lead-form"
+                <button
+                  type="button"
+                  data-hero-cta="true"
+                  onClick={() => openLeadModal("Hero CTA")}
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[#D04400] px-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#B93800] active:bg-[#9A2D00] md:min-h-[52px] md:flex-none md:gap-2 md:px-6 md:text-[15px]"
                 >
                   <span>Đăng ký lắp đặt</span>
                   <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
-                </a>
+                </button>
                 <a
                   href="#bang-gia"
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#B9D6EF] bg-transparent px-3 text-[14px] font-semibold text-white transition-colors hover:bg-white hover:text-[#063865] md:min-h-[52px] md:flex-none md:gap-2 md:px-6 md:text-[15px]"

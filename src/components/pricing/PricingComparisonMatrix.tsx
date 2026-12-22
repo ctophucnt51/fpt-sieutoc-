@@ -28,7 +28,7 @@ export default function PricingComparisonMatrix() {
             </p>
           </div>
 
-          <PlanComparison plans={allPackages} choose={pkg => openLeadModal(pkg.name)} />
+          <PlanComparison plans={allPackages} choose={pkg => openLeadModal(pkg.id)} />
         </div>
       </section>
 
