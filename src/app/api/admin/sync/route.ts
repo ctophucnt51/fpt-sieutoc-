@@ -3,9 +3,10 @@ import { revalidatePath } from "next/cache";
 import { prepareLeadSync } from "@/lib/leadStorage";
 import { reconcileMissingOutbox } from "@/lib/notificationOutbox";
 import { getDynamicConfig } from "@/lib/configStorage";
-import { withWriter } from "@/lib/fileTransaction";
+import { withWriter, writeAtomic } from "@/lib/fileTransaction";
 import { verifyAdminAuth } from "@/lib/adminAuth";
 import crypto from "crypto";
+import os from "os";
 import { exec, execFile } from "child_process";
 import { promisify } from "util";
 import fs from "fs";
@@ -13,6 +14,131 @@ import path from "path";
 
 const execPromise = promisify(exec);
 const execFilePromise = promisify(execFile);
+
+const MAX_KEPT_BACKUPS = 3;
+
+function isPidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "EPERM") return true;
+    if (code === "ESRCH") return false;
+    return true;
+  }
+}
+
+/**
+ * Acquire an async-safe owner-verified lock to prevent double-clicking "Đồng Bộ GitHub"
+ * from running two concurrent git resets. Never steals a live owner's lock by age.
+ */
+function acquireSyncLock(lockFile: string): string | null {
+  fs.mkdirSync(path.dirname(lockFile), { recursive: true });
+  const token = crypto.randomUUID();
+  const owner = JSON.stringify({
+    pid: process.pid,
+    hostname: os.hostname(),
+    token,
+    createdAt: Date.now(),
+  });
+  const tmp = `${lockFile}.${token}.tmp`;
+
+  const tryLink = (): boolean => {
+    const fd = fs.openSync(tmp, "wx", 0o600);
+    try {
+      try {
+        fs.writeFileSync(fd, owner);
+        fs.fsyncSync(fd);
+      } finally {
+        fs.closeSync(fd);
+      }
+      fs.linkSync(tmp, lockFile);
+      return true;
+    } finally {
+      try {
+        fs.unlinkSync(tmp);
+      } catch {}
+    }
+  };
+
+  try {
+    tryLink();
+    return token;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+    try {
+      const existing = JSON.parse(fs.readFileSync(lockFile, "utf8"));
+      if (
+        existing?.hostname === os.hostname() &&
+        typeof existing?.pid === "number" &&
+        !isPidAlive(existing.pid)
+      ) {
+        fs.unlinkSync(lockFile);
+        tryLink();
+        return token;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+}
+
+function releaseSyncLock(lockFile: string, token: string): void {
+  try {
+    const existing = JSON.parse(fs.readFileSync(lockFile, "utf8"));
+    if (existing?.token === token) {
+      fs.unlinkSync(lockFile);
+    }
+  } catch {}
+}
+
+function getBackupBaseDir(rootDir: string): string {
+  const outsideDir = path.join(os.homedir(), "gofpt-backups");
+  try {
+    fs.mkdirSync(outsideDir, { recursive: true, mode: 0o700 });
+    return outsideDir;
+  } catch {
+    const fallback = path.join(rootDir, "tmp", "sync-backups");
+    fs.mkdirSync(fallback, { recursive: true, mode: 0o700 });
+    return fallback;
+  }
+}
+
+function pruneOldBackups(baseDir: string, keep = MAX_KEPT_BACKUPS): void {
+  try {
+    const dirs = fs
+      .readdirSync(baseDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && d.name.startsWith("sync_"))
+      .map((d) => d.name)
+      .sort()
+      .reverse();
+    for (const old of dirs.slice(keep)) {
+      try {
+        fs.rmSync(path.join(baseDir, old), { recursive: true, force: true });
+      } catch {}
+    }
+  } catch {}
+}
+
+function mergeArticleLists(target: any[], incoming: any[]): { merged: any[]; added: number } {
+  const merged = [...target];
+  let added = 0;
+  for (const item of incoming) {
+    if (!item || typeof item !== "object") continue;
+    const exists = merged.some(
+      (a: any) =>
+        (item.id && a.id === item.id) || (item.slug && a.slug === item.slug)
+    );
+    if (!exists) {
+      merged.unshift(item);
+      added++;
+    }
+  }
+  return { merged, added };
+}
 
 // Helper chạy lệnh git tối ưu: tắt tự động gc nền, giới hạn 1 thread để không làm phình process table
 async function runGit(args: string[], cwd: string): Promise<{ stdout: string; stderr: string }> {
@@ -34,34 +160,17 @@ async function runGit(args: string[], cwd: string): Promise<{ stdout: string; st
   });
 }
 
-// Hàm dọn dẹp các tiến trình git treo hoặc tiến trình con mồ côi để giải phóng Process trên cPanel
+// Chỉ dọn zombie / tiến trình git mồ côi (ppid === 1), KHÔNG dùng pkill -9 -f thô bạo
 async function cleanupStaleProcesses(): Promise<{ killedCount: number; message: string }> {
   let killed = 0;
   const currentPid = process.pid;
 
-  // 1. Quét và diệt các tiến trình git hoặc git-remote bị treo từ các lần trước
-  const staleGitPatterns = [
-    "git fetch",
-    "git-remote",
-    "git index-pack",
-    "git unpack-objects",
-    "git gc",
-    "git prune",
-  ];
-  for (const pattern of staleGitPatterns) {
-    try {
-      await execPromise(`pkill -9 -f "${pattern}" 2>/dev/null || true`);
-    } catch {}
-  }
-
-  // 2. Thu gom rác bộ nhớ Node.js nếu V8 expose gc
   if (typeof (global as any).gc === "function") {
     try {
       (global as any).gc();
     } catch {}
   }
 
-  // 3. Quét các tiến trình mồ côi (orphan / defunct / zombie) thuộc quyền người dùng
   try {
     const { stdout } = await execPromise("ps -eo pid,ppid,stat,comm 2>/dev/null || true");
     const lines = stdout.trim().split("\n");
@@ -73,9 +182,12 @@ async function cleanupStaleProcesses(): Promise<{ killedCount: number; message: 
         const stat = parts[2];
         const comm = parts[3];
 
-        // Nếu tiến trình là Zombie (Z) hoặc tiến trình git/sh mồ côi (ppid === 1) không phải process hiện tại
+        // Chỉ xử lý tiến trình git mồ côi (ppid === 1) hoặc zombie, tuyệt đối tránh PID hiện tại/cha
         if (pid && pid !== currentPid && pid !== process.ppid) {
-          if (stat.includes("Z") || (ppid === 1 && (comm.includes("git") || comm.includes("sh")))) {
+          const isOrphanGit =
+            ppid === 1 &&
+            (comm === "git" || comm.startsWith("git-remote") || comm === "git-index-pack");
+          if (stat.includes("Z") || isOrphanGit) {
             try {
               process.kill(pid, "SIGKILL");
               killed++;
@@ -88,32 +200,39 @@ async function cleanupStaleProcesses(): Promise<{ killedCount: number; message: 
 
   return {
     killedCount: killed,
-    message: "Đã dọn dẹp tiến trình treo thành công.",
+    message: "Đã dọn dẹp tiến trình git mồ côi thành công.",
   };
 }
 
-// Tự động giữ rule RewriteRule chống lỗi 403 LiteSpeed/Passenger trên / và /*/
+// Tự động bảo vệ rule RewriteRule chống lỗi 403 LiteSpeed/Passenger ở CẢ public_html/.htaccess lẫn APP_DIR/.htaccess
 function ensurePassengerRootHtaccess(rootDir: string): boolean {
-  try {
-    const htaccessPath = path.join(rootDir, ".htaccess");
-    if (!fs.existsSync(htaccessPath)) return false;
-    const content = fs.readFileSync(htaccessPath, "utf8");
-    if (!content.includes("CLOUDLINUX PASSENGER CONFIGURATION")) return false;
-    if (content.includes("__passenger_dispatch__")) return false;
+  const candidates = [
+    path.join(os.homedir(), "public_html", ".htaccess"),
+    path.join(rootDir, ".htaccess"),
+  ];
+  let patchedAny = false;
 
-    const snippet = [
-      "",
-      "# Fix LiteSpeed/Passenger 403 on root and trailing-slash URIs behind proxy",
-      "RewriteEngine On",
-      "RewriteRule ^(|.*/)$ /__passenger_dispatch__ [L]",
-      "",
-    ].join("\n");
-    fs.writeFileSync(htaccessPath, content.trimEnd() + "\n" + snippet, "utf8");
-    return true;
-  } catch (err) {
-    console.error("Không thể cập nhật .htaccess chống 403:", err);
-    return false;
+  for (const htaccessPath of candidates) {
+    try {
+      if (!fs.existsSync(htaccessPath)) continue;
+      const content = fs.readFileSync(htaccessPath, "utf8");
+      if (!content.includes("CLOUDLINUX PASSENGER CONFIGURATION")) continue;
+      if (content.includes("__passenger_dispatch__")) continue;
+
+      const snippet = [
+        "",
+        "# Fix LiteSpeed/Passenger 403 on root and trailing-slash URIs behind proxy",
+        "RewriteEngine On",
+        "RewriteRule ^(|.*/)$ /__passenger_dispatch__ [L]",
+        "",
+      ].join("\n");
+      writeAtomic(htaccessPath, content.trimEnd() + "\n" + snippet);
+      patchedAny = true;
+    } catch (err) {
+      console.error("Không thể cập nhật .htaccess chống 403:", htaccessPath, err);
+    }
   }
+  return patchedAny;
 }
 
 // GET: Lấy thông tin phiên bản commit hiện tại
@@ -169,7 +288,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST: Thực hiện đồng bộ kéo code mới nhất từ GitHub VÀ tự động giải phóng tiến trình
+// POST: Đồng bộ kéo code mới nhất từ GitHub an toàn (khóa chống bấm đúp, giữ backup ngoài web root, merge articles nguyên tử, restart sau cùng)
 export async function POST(request: NextRequest) {
   if (!verifyAdminAuth(request)) {
     return NextResponse.json(
@@ -178,7 +297,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Kiểm tra hành động yêu cầu (cleanup | rollback | sync mặc định)
   let action: "sync" | "rollback" | "cleanup" = "sync";
   let targetCommit = "";
   try {
@@ -208,20 +326,30 @@ export async function POST(request: NextRequest) {
   } catch {}
 
   const rootDir = process.cwd();
+  const lockFile = path.join(rootDir, "tmp", "sync.owner.lock");
+  const lockToken = acquireSyncLock(lockFile);
+  if (!lockToken) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Đang có tiến trình đồng bộ khác đang chạy. Vui lòng đợi hoàn tất rồi thử lại.",
+      },
+      { status: 409 }
+    );
+  }
+
   const persistentDataDir = path.join(rootDir, "data");
   const seedDataDir = path.join(rootDir, "src", "data");
-  const backupDir = path.join(rootDir, "tmp", `sync_backup_${Date.now()}`);
+  const backupBaseDir = getBackupBaseDir(rootDir);
+  const backupDir = path.join(backupBaseDir, `sync_${Date.now()}`);
 
   try {
-    // BƯỚC 1: Dọn dẹp tiến trình treo & rác trước khi bắt đầu để hạ mức Processes
+    // BƯỚC 1: Dọn tiến trình git mồ côi an toàn trước khi chạy
     await cleanupStaleProcesses();
 
-    // BƯỚC 2: Sao lưu an toàn toàn bộ dữ liệu đang chạy trước khi kéo Git
-    if (!fs.existsSync(backupDir)) {
-      fs.mkdirSync(backupDir, { recursive: true });
-    }
+    // BƯỚC 2: Sao lưu đầy đủ & nhất quán toàn bộ data/ + src/data/articles.json RA NGOÀI web root
+    fs.mkdirSync(backupDir, { recursive: true, mode: 0o700 });
 
-    // Flush durable inbox & reconcile any pending outbox entries before taking a consistent full snapshot.
     const syncedLeads = prepareLeadSync();
     const defaultChannel = getDynamicConfig().telegram?.notifyLeadsDirectly ? "telegram" : "worker";
     reconcileMissingOutbox(syncedLeads, defaultChannel);
@@ -257,10 +385,8 @@ export async function POST(request: NextRequest) {
       }
     };
 
-    // Snapshot ALL runtime files under data/ consistently while holding the primary leads writer lock.
     await withWriter(path.join(persistentDataDir, "leads.json"), () => {
       copyDirFiltered(persistentDataDir, snapshotDataDir);
-      // Mirror top-level key files directly in backupDir for backward-compatible restore loop
       for (const file of ["siteConfig.json", "leads.json", "articles.json", "seoConfig.json", "traffic-stats.json"]) {
         const snap = path.join(snapshotDataDir, file);
         if (fs.existsSync(snap)) {
@@ -268,6 +394,14 @@ export async function POST(request: NextRequest) {
         }
       }
     });
+
+    // Bảo vệ thêm src/data/articles.json sống trên server (trước khi git reset --hard có thể ghi đè!)
+    const seedArticlesPath = path.join(seedDataDir, "articles.json");
+    const preSyncSeedArticlesBackup = path.join(backupDir, "src-articles-pre-sync.json");
+    if (fs.existsSync(seedArticlesPath)) {
+      fs.copyFileSync(seedArticlesPath, preSyncSeedArticlesBackup);
+    }
+
     fs.writeFileSync(path.join(backupDir, "BACKUP_SHA256SUMS"), checksumLines.join("\n") + "\n", { mode: 0o600 });
 
     const persistentSeoMemoryDir = path.join(persistentDataDir, "seo-memory");
@@ -276,7 +410,7 @@ export async function POST(request: NextRequest) {
       fs.cpSync(persistentSeoMemoryDir, backupSeoMemoryDir, { recursive: true });
     }
 
-    // BƯỚC 3: Chạy Git reset (đồng bộ mới nhất hoặc rollback về phiên bản trước)
+    // BƯỚC 3: Kéo Git (không chạm thư mục data/)
     let stdout = "";
     let stderr = "";
     try {
@@ -296,38 +430,21 @@ export async function POST(request: NextRequest) {
       stdout += resetRes.stdout;
       stderr += resetRes.stderr;
     } catch (gitErr: any) {
-      // Nếu lỗi do hosting cPanel bị kịch trần 100 tiến trình (EAGAIN / fork retry)
       const isProcessLimit =
         gitErr?.message?.includes("Resource temporarily unavailable") ||
         gitErr?.message?.includes("fork: retry") ||
         gitErr?.message?.includes("EAGAIN");
 
       if (isProcessLimit) {
-        // Cố gắng giải phóng cưỡng chế một lần nữa
         await cleanupStaleProcesses();
         throw new Error(
-          "Hosting cPanel của bạn đang bị đầy tiến trình (Processes đạt 99/100). Hệ thống đã tự động dọn dẹp các tiến trình treo. Vui lòng thử bấm Đồng Bộ lại hoặc bấm 'Giải Phóng Processes' trên thanh công cụ!"
+          "Hosting cPanel của bạn đang bị đầy tiến trình (Processes đạt trần). Đã dọn tiến trình mồ côi, vui lòng thử bấm Đồng Bộ lại."
         );
       }
       throw gitErr;
     }
 
-    // BƯỚC 4: Giải phóng tiến trình phụ & bảo vệ .htaccess chống lỗi 403 ngay sau khi Git hoàn thành
-    await cleanupStaleProcesses();
-    ensurePassengerRootHtaccess(rootDir);
-
-    // Tạo file restart.txt bằng fs nội bộ của Node.js (không fork thêm tiến trình shell)
-    try {
-      const tmpDir = path.join(rootDir, "tmp");
-      if (!fs.existsSync(tmpDir)) {
-        fs.mkdirSync(tmpDir, { recursive: true });
-      }
-      fs.writeFileSync(path.join(tmpDir, "restart.txt"), Date.now().toString());
-    } catch (touchErr) {
-      console.error("Không thể ghi file restart.txt:", touchErr);
-    }
-
-    // Không ghi đè dữ liệu phát sinh trong lúc Git chạy.
+    // BƯỚC 4: Bảo toàn dữ liệu sống & hợp nhất bài viết NGUYÊN TỬ (chưa restart cho tới khi xong!)
     if (!fs.existsSync(persistentDataDir)) {
       fs.mkdirSync(persistentDataDir, { recursive: true });
     }
@@ -335,41 +452,14 @@ export async function POST(request: NextRequest) {
     for (const file of backedUpFiles) {
       const backupPath = path.join(backupDir, file);
       const persistentPath = path.join(persistentDataDir, file);
-      const seedPath = path.join(seedDataDir, file);
 
       if (file === "leads.json") {
-        // A missing live store is an incident. Do not silently seed stale data.
         if (!fs.existsSync(persistentPath)) throw new Error("Thiếu kho đăng ký sau đồng bộ.");
         continue;
       }
-      if (file !== "articles.json" && fs.existsSync(persistentPath)) continue;
-      if (fs.existsSync(backupPath)) {
+      if (file === "articles.json") continue;
+      if (!fs.existsSync(persistentPath) && fs.existsSync(backupPath)) {
         try {
-          // Xử lý riêng bài viết: Hợp nhất (Merge) bài viết từ code mới kéo về để không làm mất bài viết mới xuất bản
-          if (file === "articles.json") {
-            try {
-              const backupRaw = fs.readFileSync(fs.existsSync(persistentPath) ? persistentPath : backupPath, "utf8");
-              const backupArticles = JSON.parse(backupRaw);
-              if (!Array.isArray(backupArticles)) throw new Error("Invalid articles");
-              const merged = [...backupArticles];
-              if (fs.existsSync(seedPath)) {
-                const seedRaw = fs.readFileSync(seedPath, "utf8");
-                const seedArticles = JSON.parse(seedRaw);
-                if (Array.isArray(seedArticles)) {
-                  for (const sa of seedArticles) {
-                    if (!merged.some((a: any) => a.id === sa.id || a.slug === sa.slug)) {
-                      merged.unshift(sa);
-                    }
-                  }
-                }
-              }
-              if (merged.length !== backupArticles.length) fs.writeFileSync(persistentPath, JSON.stringify(merged, null, 2), "utf8");
-              continue;
-            } catch (mergeErr) {
-              throw mergeErr;
-            }
-          }
-
           fs.copyFileSync(backupPath, persistentPath, fs.constants.COPYFILE_EXCL);
         } catch (restoreErr) {
           console.error(`Lỗi khi khôi phục dữ liệu ${file}:`, restoreErr);
@@ -377,7 +467,39 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Khôi phục lại thư mục data/seo-memory
+    // Hợp nhất bài viết từ: data/articles.json hiện tại + bản backup data/articles.json + src/data/articles.json TRƯỚC sync + src/data/articles.json SAU sync
+    const liveArticlesPath = path.join(persistentDataDir, "articles.json");
+    let articlePool: any[] = [];
+    for (const candidate of [
+      liveArticlesPath,
+      path.join(backupDir, "articles.json"),
+      preSyncSeedArticlesBackup,
+      seedArticlesPath,
+    ]) {
+      if (!fs.existsSync(candidate)) continue;
+      try {
+        const parsed = JSON.parse(fs.readFileSync(candidate, "utf8"));
+        if (Array.isArray(parsed)) {
+          articlePool = mergeArticleLists(articlePool, parsed).merged;
+        }
+      } catch (e) {
+        console.warn("Bỏ qua file articles không hợp lệ khi hợp nhất:", candidate);
+      }
+    }
+    if (articlePool.length > 0) {
+      let existingLen = -1;
+      if (fs.existsSync(liveArticlesPath)) {
+        try {
+          const cur = JSON.parse(fs.readFileSync(liveArticlesPath, "utf8"));
+          if (Array.isArray(cur)) existingLen = cur.length;
+        } catch {}
+      }
+      if (existingLen !== articlePool.length) {
+        writeAtomic(liveArticlesPath, JSON.stringify(articlePool, null, 2));
+      }
+    }
+
+    // Khôi phục thư mục data/seo-memory nếu thiếu
     if (!fs.existsSync(persistentSeoMemoryDir) && fs.existsSync(backupSeoMemoryDir)) {
       try {
         fs.cpSync(backupSeoMemoryDir, persistentSeoMemoryDir, { recursive: true });
@@ -386,14 +508,22 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Dọn dẹp thư mục tạm
-    try {
-      fs.rmSync(backupDir, { recursive: true, force: true });
-    } catch {}
+    // BƯỚC 5: Bảo vệ cả public_html/.htaccess lẫn APP_DIR/.htaccess chống lỗi 403
+    ensurePassengerRootHtaccess(rootDir);
+
+    // BƯỚC 6: Dọn tiến trình mồ côi & chỉ giữ 3 bản backup gần nhất (KHÔNG xóa backup vừa tạo!)
+    await cleanupStaleProcesses();
+    pruneOldBackups(backupBaseDir, MAX_KEPT_BACKUPS);
+
+    // BƯỚC 7: Chỉ restart Passenger SAU KHI dữ liệu, bài viết và .htaccess đều đã an toàn
+    const tmpDir = path.join(rootDir, "tmp");
+    if (!fs.existsSync(tmpDir)) {
+      fs.mkdirSync(tmpDir, { recursive: true });
+    }
+    fs.writeFileSync(path.join(tmpDir, "restart.txt"), Date.now().toString());
 
     revalidatePath("/", "layout");
 
-    // Lấy thông tin commit sau khi cập nhật
     let latestCommit = "";
     try {
       const { stdout: commitOut } = await runGit(
@@ -408,8 +538,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       message:
-        "Đồng bộ mã nguồn từ GitHub thành công! Đã tự động dọn dẹp & giải phóng bảng tiến trình trên máy chủ.",
+        "Đồng bộ mã nguồn từ GitHub thành công! Đã lưu bản backup an toàn ngoài web root và bảo toàn toàn bộ dữ liệu.",
       commit: latestCommit,
+      backupDir,
       output: stdout || stderr,
     });
   } catch (error: any) {
@@ -417,8 +548,11 @@ export async function POST(request: NextRequest) {
       {
         success: false,
         message: `Lỗi trong quá trình đồng bộ: ${error?.message || "Không xác định"}`,
+        backupDir,
       },
       { status: 500 }
     );
+  } finally {
+    releaseSyncLock(lockFile, lockToken);
   }
 }
