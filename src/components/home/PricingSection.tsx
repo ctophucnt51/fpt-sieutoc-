@@ -52,19 +52,19 @@ export default function PricingSection({
   if (!need.title && activeTab === "all") filteredPackages.sort((a,b) => rank(a.id) - rank(b.id));
   const collapsible = filteredPackages.length > 3 && activeTab === "all" && !need.title;
   return (
-    <section id="bang-gia" className={`scroll-mt-20 bg-slate-50 pb-9 sm:pb-14 lg:scroll-mt-28 ${compact ? "pt-1" : "pt-9 sm:pt-14"}`}>
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 max-w-3xl sm:mx-auto sm:mb-9 sm:text-center">
-          <h2 className={compact ? "sr-only" : "text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl"}>
+    <section id="bang-gia" className={`scroll-mt-20 border-b border-[#D6DFE8] bg-white pb-10 sm:pb-14 lg:scroll-mt-28 ${compact ? "pt-2" : "pt-10 sm:pt-12"}`}>
+      <div className="mx-auto max-w-[1200px] px-4 min-[1240px]:px-0">
+        <div className="mb-6 max-w-3xl sm:mx-auto sm:mb-8 sm:text-center">
+          <h2 className={compact ? "sr-only" : "text-[24px] font-extrabold leading-tight tracking-tight text-[#063865] sm:text-[32px]"}>
             {title}
           </h2>
-          {!compact && <p className="mt-2 text-sm leading-relaxed text-slate-600">{subtitle}</p>}
+          {!compact && <p className="mt-2 text-[14.5px] leading-relaxed text-[#475569]">{subtitle}</p>}
 
           <PlanFinder value={need.title} change={(title, ids) => {
             setNeed({ title, ids });
             setActiveTab("all");
           }} />
-          <div role="group" aria-label="Lọc gói cước" className="mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 sm:mt-6 sm:inline-grid sm:grid-cols-4">
+          <div role="group" aria-label="Lọc gói cước" className="mt-4 grid grid-cols-2 gap-1 rounded-[8px] border border-[#D6DFE8] bg-[#F7F8FA] p-1 sm:mt-6 sm:inline-grid sm:grid-cols-4">
             {FILTERS.map(({ id, label }) => {
               const isActive = !need.title && id === activeTab;
               return (
@@ -73,9 +73,9 @@ export default function PricingSection({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => { setActiveTab(id); setExpanded(false); setNeed({ title: "", ids: [] }); }}
-                  className={`min-h-11 rounded-xl px-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${isActive
-                    ? "fpt-primary-action"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
+                  className={`min-h-[44px] rounded-[6px] px-2 text-[13px] font-semibold transition-colors sm:px-4 sm:text-[14px] ${isActive
+                    ? "bg-[#063865] text-white"
+                    : "text-[#334155] hover:bg-white hover:text-[#063865]"}`}
                 >
                   {label}
                 </button>
@@ -85,7 +85,7 @@ export default function PricingSection({
         </div>
 
         {filteredPackages.length === 0 ? (
-          <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">
+          <p className="rounded-[8px] border border-[#D6DFE8] bg-white p-6 text-center text-sm text-[#475569]">
             Chưa có gói cước trong nhóm này.
           </p>
         ) : (
@@ -94,6 +94,7 @@ export default function PricingSection({
               const [startingPrice, ...otherPrices] = pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/);
               const hasPriceRange = otherPrices.length > 0;
               const isCombo = pkg.category === "combo";
+              const showCamera = [...(pkg.features || []), ...(pkg.equipment || [])].some((t) => /camera/i.test(t));
 
               const coreFeatures = pkg.features.filter(text => !/download|upload|tải xuống|tải lên|\d+\s*[GM]bps/i.test(text)).slice(0, 2);
               const remainingFeatures = pkg.features.filter(text => !coreFeatures.includes(text));
@@ -101,49 +102,73 @@ export default function PricingSection({
               return (
                 <article
                   key={pkg.id}
-                  className={`${collapsible && position >= 3 && !expanded ? "hidden" : "flex"} min-w-0 flex-col rounded-[22px] border bg-white shadow-sm ${pkg.highlight ? "border-fpt-border" : "border-slate-200"}`}
+                  className={`${collapsible && position >= 3 && !expanded ? "hidden" : "flex"} min-w-0 flex-col rounded-[4px] border border-[#D6DFE8] border-t-[4px] bg-white ${isCombo ? "border-t-[#0068B5]" : "border-t-[#D04400]"}`}
                 >
-                  <div className={`rounded-t-[21px] border-b border-slate-200/80 px-4 py-4 sm:px-5 ${isCombo ? "bg-fpt-light" : "bg-slate-50"}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <img src={isCombo ? "/images/products/fpt-play-box-remote.webp" : "/images/products/modem-fpt-wifi6-real.png"}
-                          alt="" loading="lazy" width={56} height={56} className="size-14 shrink-0 object-contain mix-blend-multiply" />
-                        <div className="min-w-0">
-                          <p className="text-xs font-medium text-slate-600">{audience[pkg.id] || (isCombo ? "Internet + FPT Play" : "Internet Wi-Fi 6")}</p>
-                          <h3 className="break-words text-xl font-bold leading-tight tracking-tight text-slate-950">{pkg.name}</h3>
-                        </div>
+                  {/* Approved A+B+C Hybrid: Name/Price Left, Real Device Frame 100px mobile / 140px desktop Right, Camera ONLY on Combo GIGA, ZERO Box */}
+                  <div className="flex items-center justify-between gap-3 border-b border-[#D6DFE8] bg-[#F7F8FA] p-4 sm:p-5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="text-[12px] font-medium text-[#475569]">{audience[pkg.id] || (isCombo ? "Internet + FPT Play" : "Internet Wi-Fi 6")}</p>
+                        {pkg.highlight && (
+                          <span className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[11px] font-bold ${isCombo ? "border-[#B9D6EF] bg-[#EEF6FF] text-[#063865]" : "border-[#FFD4B8] bg-[#FFF5ED] text-[#9A2D00]"}`}>Nổi bật</span>
+                        )}
                       </div>
-                      {pkg.highlight && (
-                        <span className="shrink-0 rounded-full bg-[#FFEDD5] px-2 py-1 text-[10px] font-bold text-fpt-dark">Nổi bật</span>
-                      )}
+                      <h3 className="mt-0.5 break-words text-[20px] font-bold leading-tight tracking-tight text-[#0F172A]">{pkg.name}</h3>
+
+                      <p className="mt-3 text-[12px] font-medium text-[#475569]">
+                        {hasPriceRange ? "Cước tháng từ" : "Cước tháng"}
+                      </p>
+                      <p className="mt-0.5 leading-none">
+                        <strong className={`text-[28px] font-extrabold tracking-tight tabular-nums xl:text-[32px] ${isCombo ? "text-[#0068B5]" : "text-[#D04400]"}`}>
+                          {startingPrice}
+                        </strong>
+                      </p>
+                      <p className="mt-1.5 text-[12px] leading-snug text-[#475569]">
+                        {hasPriceRange ? <><span className="font-semibold text-[#0F172A]">{pkg.priceDisplay}</span> tùy khu vực · </> : null}
+                        Đã gồm VAT
+                      </p>
                     </div>
 
-                    <div className="mt-4 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1">
-                      {hasPriceRange && <span className="text-sm font-medium text-slate-600">Từ</span>}
-                      <span className="min-w-0 break-words text-[28px] sm:text-[34px] font-bold leading-none tracking-tight tabular-nums text-slate-950">
-                        {startingPrice}
-                      </span>
-                      <span className="whitespace-nowrap text-xs font-medium text-slate-600">{pkg.billingCycle}</span>
+                    <div
+                      aria-label={showCamera ? "Modem Wi-Fi 6 và Camera FPT AI" : "Modem Wi-Fi 6 FPT"}
+                      className="flex size-[100px] shrink-0 items-end justify-center gap-1 rounded-[6px] border border-[#E4E8ED] bg-white p-1.5 lg:size-[128px] xl:size-[140px] xl:p-2"
+                    >
+                      <img
+                        src="/images/products/plan-cards/locked.webp"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width={387}
+                        height={396}
+                        className={showCamera ? "h-[82%] w-[64%] object-contain object-bottom" : "h-full w-full object-contain"}
+                      />
+                      {showCamera && (
+                        <img
+                          src="/images/products/plan-cards/camera.webp"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          width={101}
+                          height={158}
+                          className="h-[68%] w-[32%] object-contain object-bottom"
+                        />
+                      )}
                     </div>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                      {hasPriceRange ? <><span className="font-semibold">{pkg.priceDisplay}{pkg.billingCycle}</span> tùy khu vực · </> : null}
-                      Đã gồm VAT
-                    </p>
                   </div>
 
                   <div className="flex flex-1 flex-col gap-3.5 p-4 sm:p-5">
-                    <div className="flex items-center justify-evenly rounded-xl bg-slate-50 p-2 text-center text-xs text-slate-600">
-                      <div>Tải xuống tối đa<strong className="block text-base text-slate-950">{download(pkg)}</strong></div>
-                      <div className="border-l border-slate-200 pl-4">{pkg.uploadSpeed ? "Tải lên tối đa" : "Truyền hình"}
-                        <strong className="block text-base text-slate-950">{pkg.uploadSpeed || (isCombo ? "FPT Play" : "Không kèm")}</strong>
+                    <div className="flex items-center justify-evenly rounded-[6px] border border-[#E4E8ED] bg-[#F7F8FA] p-2 text-center text-xs text-[#475569]">
+                      <div>Tải xuống tối đa<strong className="block text-base text-[#0F172A]">{download(pkg)}</strong></div>
+                      <div className="border-l border-[#D6DFE8] pl-4">{pkg.uploadSpeed ? "Tải lên tối đa" : "Truyền hình"}
+                        <strong className="block text-base text-[#0F172A]">{pkg.uploadSpeed || (isCombo ? "FPT Play" : "Không kèm")}</strong>
                       </div>
                     </div>
 
                     {coreFeatures.length > 0 && (
-                      <ul className="space-y-2 text-sm leading-snug text-slate-700">
+                      <ul className="space-y-2 text-sm leading-snug text-[#334155]">
                         {coreFeatures.map((feature, index) => (
                           <li key={index} className="flex items-start gap-2">
-                            <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+                            <Check aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${isCombo ? "text-[#0068B5]" : "text-[#D04400]"}`} />
                             <span className="min-w-0 break-words">{feature}</span>
                           </li>
                         ))}
@@ -153,21 +178,21 @@ export default function PricingSection({
                     <button
                       type="button"
                       onClick={() => { trackUx("plan_select", "pricing", pkg.id); openLeadModal(pkg.name); }}
-                      className="fpt-primary-action mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors"
+                      className={`mt-auto flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[6px] px-3 py-2 text-sm font-semibold text-white transition-colors ${isCombo ? "bg-[#0068B5] hover:bg-[#005495] active:bg-[#00447A]" : "bg-[#D04400] hover:bg-[#B93800] active:bg-[#9A2D00]"}`}
                     >
                       <span>Chọn gói {pkg.name}</span>
                       <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                     </button>
 
                     {(pkg.idealFor || remainingFeatures.length > 0 || pkg.equipment.length > 0) && (
-                      <details className="group -mt-1 border-t border-slate-100">
-                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-md py-2 text-xs font-semibold text-slate-700 hover:text-fpt-dark [&::-webkit-details-marker]:hidden">
+                      <details className="group -mt-1 border-t border-[#E4E8ED]">
+                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-[6px] py-2 text-xs font-semibold text-[#334155] hover:text-[#063865] [&::-webkit-details-marker]:hidden">
                           <span>Quyền lợi &amp; thiết bị</span>
                           <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180" />
                         </summary>
-                        <div className="space-y-2.5 pb-1 text-xs leading-relaxed text-slate-600">
+                        <div className="space-y-2.5 pb-1 text-xs leading-relaxed text-[#475569]">
                           {pkg.idealFor && (
-                            <p><strong className="text-slate-900">Phù hợp:</strong> {pkg.idealFor}</p>
+                            <p><strong className="text-[#0F172A]">Phù hợp:</strong> {pkg.idealFor}</p>
                           )}
                           {remainingFeatures.length > 0 && (
                             <ul className="list-disc space-y-1 pl-4">
@@ -175,10 +200,10 @@ export default function PricingSection({
                             </ul>
                           )}
                           {pkg.equipment.length > 0 && (
-                            <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-2.5">
-                              <Router aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-600" />
+                            <div className="flex items-start gap-2 rounded-[6px] border border-[#E4E8ED] bg-[#F7F8FA] p-2.5">
+                              <Router aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#475569]" />
                               <div className="min-w-0">
-                                <p className="font-semibold text-slate-900">Thiết bị kèm theo</p>
+                                <p className="font-semibold text-[#0F172A]">Thiết bị kèm theo</p>
                                 <ul>{pkg.equipment.map((item, index) => <li key={index}>{item}</li>)}</ul>
                               </div>
                             </div>
@@ -194,10 +219,10 @@ export default function PricingSection({
         )}
 
         {collapsible && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
-          className="mx-auto mt-4 flex min-h-11 items-center gap-2 rounded-xl border border-orange-200 bg-white px-5 text-sm font-bold text-fpt-dark">
+          className="mx-auto mt-5 flex min-h-[44px] items-center gap-2 rounded-[6px] border border-[#78869B] bg-white px-5 text-sm font-semibold text-[#063865] transition-colors hover:bg-[#F7F8FA]">
           {expanded ? "Thu gọn" : "Xem thêm " + (filteredPackages.length - 3) + " gói"} <ChevronDown className={expanded ? "size-4 rotate-180" : "size-4"} />
         </button>}
-        {!compact && <Link href="/bang-gia#so-sanh-nhanh" className="mx-auto mt-2 flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-fpt-dark underline underline-offset-4">So sánh hai gói cước</Link>}
+        {!compact && <Link href="/bang-gia#so-sanh-nhanh" className="mx-auto mt-3 flex min-h-[44px] w-fit items-center gap-2 text-sm font-semibold text-[#0068B5] underline underline-offset-4 hover:text-[#063865]">So sánh hai gói cước</Link>}
         <p className="mx-auto mt-5 flex max-w-3xl items-start gap-2 text-xs leading-relaxed text-slate-600 sm:mt-7">
           <Info aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
           <span>Giá và chính sách trang bị thiết bị áp dụng theo gói cước, hình thức trả trước và khu vực lắp đặt.</span>

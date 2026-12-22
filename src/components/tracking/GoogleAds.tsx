@@ -98,6 +98,8 @@ export function trackGoogleConversion(params?: {
     return false;
   }
 
+  if (eventType === "form_submit" && !params?.transactionId) return false;
+
   // Suppress conversion firing for blocked IPs/devices according to active fraud policy
   if (!params?.forceTest && typeof window !== "undefined") {
     const fb = (window as any).__fptFraudBlock;
@@ -151,8 +153,9 @@ export function trackGoogleConversion(params?: {
     currency: "VND",
   });
 
-  if (gtagReady && window.gtag) {
+  if (eventType === "form_submit" && gtagReady && window.gtag) {
     window.gtag("event", "generate_lead", {
+      transaction_id: transactionId,
       event_category: "form",
       event_label: params?.packageName || "Đăng ký lắp mạng FPT",
       value,

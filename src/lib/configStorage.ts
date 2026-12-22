@@ -1,3 +1,4 @@
+import { writeAtomic } from "./fileTransaction";
 import fs from "fs";
 import path from "path";
 import { siteConfig as defaultSiteConfig, PackageItem, AreaOption } from "@/config/siteConfig";
@@ -14,17 +15,18 @@ function ensureConfigFile(): void {
     fs.mkdirSync(PERSISTENT_DIR, { recursive: true });
   }
 
-  // If persistent file doesn't exist yet, check seed file first or fallback to defaults
+  // Several SSG/Passenger processes may initialize concurrently. Publish
+  // a complete file once, without replacing a configuration created by a peer.
   if (!fs.existsSync(CONFIG_FILE)) {
-    if (fs.existsSync(SEED_CONFIG_FILE)) {
-      try {
-        fs.copyFileSync(SEED_CONFIG_FILE, CONFIG_FILE);
-        return;
-      } catch (err) {
-        console.error("Error copying seed config to persistent data directory:", err);
-      }
+    const initial = fs.existsSync(SEED_CONFIG_FILE)
+      ? fs.readFileSync(SEED_CONFIG_FILE, "utf8")
+      : JSON.stringify(defaultSiteConfig, null, 2);
+    JSON.parse(initial);
+    try {
+      writeAtomic(CONFIG_FILE, initial, true);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
     }
-    fs.writeFileSync(CONFIG_FILE, JSON.stringify(defaultSiteConfig, null, 2), "utf8");
   }
 }
 
@@ -130,10 +132,10 @@ export function saveDynamicConfig(updatedConfig: Partial<SiteConfigType>): SiteC
     popularAreas: updatedConfig.popularAreas || current.popularAreas,
   });
 
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(merged, null, 2), "utf8");
+  writeAtomic(CONFIG_FILE, JSON.stringify(merged, null, 2));
   if (fs.existsSync(SEED_DIR)) {
     try {
-      fs.writeFileSync(SEED_CONFIG_FILE, JSON.stringify(merged, null, 2), "utf8");
+      writeAtomic(SEED_CONFIG_FILE, JSON.stringify(merged, null, 2));
     } catch {}
   }
   return merged;
@@ -144,10 +146,10 @@ export function saveDynamicConfig(updatedConfig: Partial<SiteConfigType>): SiteC
  */
 export function resetDynamicConfig(): SiteConfigType {
   ensureConfigFile();
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(defaultSiteConfig, null, 2), "utf8");
+  writeAtomic(CONFIG_FILE, JSON.stringify(defaultSiteConfig, null, 2));
   if (fs.existsSync(SEED_DIR)) {
     try {
-      fs.writeFileSync(SEED_CONFIG_FILE, JSON.stringify(defaultSiteConfig, null, 2), "utf8");
+      writeAtomic(SEED_CONFIG_FILE, JSON.stringify(defaultSiteConfig, null, 2));
     } catch {}
   }
   return defaultSiteConfig;

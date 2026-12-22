@@ -175,6 +175,10 @@ export async function POST(request: NextRequest) {
       visitorId: body.visitorId ? String(body.visitorId).slice(0, 64) : undefined,
     });
 
+    if (typeof body.action === "string" && typeof body.visitId === "string") {
+      updateVisitActivity({ visitId: body.visitId.slice(0, 64), action: body.action.slice(0, 40) });
+    }
+
     if (fraudAlert) {
       sendClickFraudAlert(fraudAlert).catch((err) =>
         console.warn("Click fraud Telegram alert error:", err)

@@ -31,7 +31,7 @@ export const siteConfig = {
   },
   promo: {
     topBarAnnouncement: "Trang bị Modem Wi-Fi 6 • Ưu đãi tặng 1 Camera AI (Miễn phí lưu trữ) khi lắp Internet FPT",
-    topBarBadge: "Ưu Đãi Tháng 11",
+    topBarBadge: "Ưu đãi sốc",
     heroGiftText: "Trang bị Modem Wi-Fi 6 thế hệ mới & Tặng kèm Camera FPT AI an ninh thông minh miễn phí",
     leadFormUrgentNote: "Cần lắp đặt gấp trong 2 - 4 giờ?",
   },

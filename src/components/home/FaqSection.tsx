@@ -77,21 +77,21 @@ export default function FaqSection({ searchable = false }: { searchable?: boolea
   };
 
   return (
-    <section className="py-8 sm:py-12 lg:py-16 bg-[#F4F6FB] border-b border-[#E4E8ED]">
+    <section className="border-b border-[#D6DFE8] bg-white py-10 sm:py-14">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      <div className="max-w-5xl xl:max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1200px] px-4 min-[1240px]:px-0">
         {searchable ? (
           <div className="mx-auto mb-5 max-w-xl">
             <input type="search" value={query} onChange={event => setQuery(event.target.value)}
               aria-label="Tìm câu hỏi" placeholder="Tìm theo phí lắp đặt, thủ tục, modem…"
-              className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base" />
+              className="min-h-12 w-full rounded-[6px] border border-[#78869B] bg-white px-4 text-base text-[#0F172A]" />
             {!matches.includes(true) && <p role="status" className="mt-3 text-sm">Chưa có câu hỏi phù hợp. Hãy thử từ khóa khác.</p>}
           </div>
-        ) : <div className="text-center mb-6 sm:mb-8 max-w-2xl mx-auto">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-fpt-dark border border-[#E4E8ED] font-bold text-xs uppercase tracking-wider mb-2.5 shadow-xs">
+        ) : <div className="mb-6 max-w-2xl sm:mb-8">
+          <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#D6DFE8] bg-[#F7F8FA] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider text-[#063865]">
             <img
               src="/images/icons/svg/cau-hoi.svg"
               alt="Hỏi đáp"
@@ -99,40 +99,40 @@ export default function FaqSection({ searchable = false }: { searchable?: boolea
               height={16}
               loading="lazy"
               decoding="async"
-              className="w-4 h-4 object-contain shrink-0"
+              className="h-4 w-4 shrink-0 object-contain"
             />
             <span>Giải Đáp Thắc Mắc</span>
           </span>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0F172A] tracking-tight break-words">
+          <h2 className="mt-2.5 text-[24px] font-extrabold tracking-tight text-[#063865] sm:text-[32px]">
             Câu Hỏi Thường Gặp Về Lắp Mạng FPT
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-[#334155] font-medium">
+          <p className="mt-1.5 text-[14.5px] text-[#475569]">
             Tổng hợp các thắc mắc phổ biến nhất giúp quý khách an tâm trước khi đăng ký dịch vụ.
           </p>
         </div>}
 
-        {/* 2-Column Responsive FAQ Grid on Desktop, 1-Column on Mobile - Phong cách Long Châu */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-start">
+        {/* 2-Column Concept A Corporate FAQ Grid */}
+        <div className="grid grid-cols-1 items-start gap-3 sm:gap-4 lg:grid-cols-2">
           {faqs.map((faq, idx) => {
             if (!matches[idx]) return null;
             const isOpen = openIndices.includes(idx);
             return (
               <div
                 key={idx}
-                className={`rounded-2xl transition-all duration-200 overflow-hidden bg-white ${
+                className={`overflow-hidden rounded-[6px] bg-white transition-colors ${
                   isOpen
-                    ? "border-2 border-fpt-orange shadow-[0_8px_25px_rgba(243,112,33,0.12)]"
-                    : "border border-[#E4E8ED] hover:border-orange-200 shadow-xs hover:shadow-sm"
+                    ? "border border-[#0068B5]"
+                    : "border border-[#D6DFE8] hover:border-[#78869B]"
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => toggle(idx)}
-                  className="w-full p-4 sm:p-5 text-left flex items-start justify-between gap-3 cursor-pointer group"
+                  className="group flex min-h-[56px] w-full cursor-pointer items-start justify-between gap-3 p-4 text-left sm:p-5"
                   aria-expanded={isOpen}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-fpt-light border border-orange-100 p-1 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[#D6DFE8] bg-[#F7F8FA] p-1">
                       <img
                         src={faq.icon}
                         alt="FAQ Icon"
@@ -140,22 +140,22 @@ export default function FaqSection({ searchable = false }: { searchable?: boolea
                         height={20}
                         loading="lazy"
                         decoding="async"
-                        className="w-5 h-5 object-contain"
+                        className="h-5 w-5 object-contain"
                       />
                     </div>
-                    <span className="font-bold text-xs sm:text-sm text-[#0F172A] group-hover:text-fpt-dark transition-colors leading-snug">
+                    <span className="text-[14.5px] font-bold leading-snug text-[#0F172A] transition-colors group-hover:text-[#0068B5]">
                       {faq.q}
                     </span>
                   </div>
                   <ChevronDown
-                    className={`w-4 h-4 text-slate-600 shrink-0 transition-transform duration-200 mt-1 ${
-                      isOpen ? "rotate-180 text-fpt-dark" : ""
+                    className={`mt-1 h-4 w-4 shrink-0 text-[#475569] transition-transform duration-150 ${
+                      isOpen ? "rotate-180 text-[#0068B5]" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0 text-xs sm:text-[13px] text-[#334155] leading-relaxed border-t border-[#F4F6FB] mt-1">
-                    <p className="pt-3">{faq.a}</p>
+                  <div className="border-t border-[#E4E8ED] bg-[#F7F8FA] px-4 pb-4 pt-3 text-[14px] leading-relaxed text-[#334155] sm:px-5 sm:pb-5">
+                    <p>{faq.a}</p>
                   </div>
                 )}
               </div>
@@ -163,13 +163,20 @@ export default function FaqSection({ searchable = false }: { searchable?: boolea
           })}
         </div>
 
-        {!searchable && <div className="mt-6 text-center">
+        {!searchable && <div className="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href="#lead-form"
+            className="inline-flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-[6px] bg-[#D04400] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#B93800] active:bg-[#9A2D00]"
+          >
+            <span>Đăng ký lắp đặt</span>
+            <ArrowRight className="h-4 w-4" />
+          </a>
           <Link
             href="/hoi-dap"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-fpt-light border border-[#E4E8ED] hover:border-orange-300 text-xs sm:text-sm font-bold text-[#0F172A] hover:text-fpt-dark shadow-2xs transition-all whitespace-nowrap"
+            className="inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#78869B] bg-white px-5 text-[14.5px] font-semibold text-[#063865] transition-colors hover:bg-[#F7F8FA]"
           >
             <span>Xem trang Hỏi Đáp &amp; Thủ Tục Đăng Ký</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>}
       </div>

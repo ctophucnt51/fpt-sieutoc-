@@ -107,7 +107,7 @@ export default function ArticleDetailPage({
   };
 
   return (
-    <div className="bg-[#F4F6FB] min-h-screen pb-8 sm:pb-14">
+    <div className="bg-[#F7F8FA] min-h-screen pb-8 sm:pb-14">
       {/* Google Article Structured Data (JSON-LD) for SEO */}
       <script
         type="application/ld+json"
@@ -117,10 +117,10 @@ export default function ArticleDetailPage({
         { label: "Tin tức & Cẩm nang", href: "/tin-tuc" },
         { label: article.title },
       ]} />
-      <div className="max-w-[1280px] mx-auto px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+      <div className="max-w-[1200px] mx-auto px-4 pt-6 sm:pt-8 min-[1240px]:px-0">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
-          {/* Main Article Content (8 cols) - Clean & Minimal */}
-          <article className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 sm:p-9 space-y-5">
+          {/* Main Article Content (8 cols) - Concept A */}
+          <article className="lg:col-span-8 bg-white rounded-[8px] border border-[#D6DFE8] p-4 sm:p-8 space-y-5">
             {/* Header info */}
             <div className="space-y-3 border-b border-slate-100 pb-6">
               <div className="flex items-center gap-2 flex-wrap">
@@ -159,10 +159,15 @@ export default function ArticleDetailPage({
 
             {/* Featured Image */}
             {article.thumbnail && (
-              <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-2xs bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
+              <div className="rounded-[8px] overflow-hidden border border-[#D6DFE8] bg-[#F7F8FA] flex items-center justify-center">
                 <img
                   src={article.thumbnail}
                   alt={article.title}
+                  width={800}
+                  height={450}
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
                   className={
                     article.thumbnail.includes("/products/") ||
                     article.thumbnail.includes("vvip") ||
@@ -176,7 +181,7 @@ export default function ArticleDetailPage({
 
             {/* Excerpt Summary Callout */}
             {article.excerpt && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-orange-50/70 border-l-4 border-fpt-orange text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+              <div className="p-4 sm:p-5 rounded-[6px] bg-[#FFF5ED] border-l-4 border-[#D04400] text-xs sm:text-sm text-[#334155] leading-relaxed font-medium">
                 {article.excerpt}
               </div>
             )}
@@ -195,7 +200,7 @@ export default function ArticleDetailPage({
             />
 
             {/* Direct Consultation Box in Article Body - Clean / Minimal */}
-            <div className="mt-8 p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="mt-8 p-5 rounded-[8px] bg-[#F7F8FA] border border-[#D6DFE8] text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
                 <h4 className="font-bold text-slate-900 text-sm sm:text-base">
                   <Link href={suggestion[0]} className="text-fpt-dark underline">{suggestion[1]}</Link>
@@ -217,7 +222,7 @@ export default function ArticleDetailPage({
           {/* Sticky Sidebar (4 cols) */}
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
             {/* Embedded Lead Form in Sidebar */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5">
+            <div className="bg-white rounded-[8px] border border-[#D6DFE8] p-5">
               <h3 className="font-black text-slate-900 text-sm mb-2 text-center">
                 Đăng Ký Khảo Sát Tuyến Cáp 0đ
               </h3>
@@ -234,7 +239,7 @@ export default function ArticleDetailPage({
 
             {/* Related Articles */}
             {relatedArticles.length > 0 && (
-              <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
+              <div className="bg-white rounded-[8px] border border-[#D6DFE8] p-5 space-y-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-900 block border-b border-slate-100 pb-2">
                   Bài Viết Liên Quan
                 </span>

@@ -10,6 +10,7 @@ import { CheckCircle2, Phone, ArrowLeft, Clock, ShieldCheck, Loader2 } from "luc
 
 interface LeadConfirmation {
   leadId: string;
+  confirmed: boolean;
   fullName: string;
   phone: string;
   packageInterested: string;
@@ -19,24 +20,36 @@ interface LeadConfirmation {
 
 function CamOnContent() {
   const searchParams = useSearchParams();
-  const codeParam = searchParams.get("code") || "FPT-SUCCESS";
+  const codeParam = searchParams.get("code") || "";
+  const [ready, setReady] = useState(false);
   const [confirmation, setConfirmation] = useState<LeadConfirmation | null>(null);
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("fpt_lead_confirmation");
-      if (saved) {
-        setConfirmation(JSON.parse(saved));
-      }
+      const saved = JSON.parse(sessionStorage.getItem("fpt_lead_confirmation") || "null");
+      setConfirmation(saved?.confirmed === true && saved.leadId === codeParam ? saved : null);
     } catch {
-      // Ignore
+      setConfirmation(null);
     }
-  }, []);
+    setReady(true);
+  }, [codeParam]);
 
   const handleHotlineCall = () => {
     fbTracker.contact("hotline", "Thank You Page Hotline Call");
     googleTracker.callConversion("hotline", "Thank You Page Hotline Call");
   };
+
+  if (!ready) return <p role="status">Đang kiểm tra thông tin đăng ký…</p>;
+  if (!codeParam || confirmation?.leadId !== codeParam) {
+    return (
+      <div className="max-w-lg text-center">
+        <h1 className="text-xl font-bold">Chưa thể xác nhận đăng ký trên trình duyệt này</h1>
+        <p className="mt-3">Vui lòng <a className="underline" href={siteConfig.contact.hotlineTel}
+          onClick={handleHotlineCall}>gọi {siteConfig.contact.hotlineDisplay}</a> để kiểm tra trước khi gửi lại.</p>
+        <Link href="/" className="mt-4 inline-block underline">Quay về trang chủ</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-xl w-full bg-white rounded-2xl border border-[#E4E8ED] shadow-[0_0_24px_-4px_rgba(243,112,33,0.10)] p-6 sm:p-8 text-center relative">

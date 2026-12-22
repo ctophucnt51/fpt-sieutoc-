@@ -11,17 +11,26 @@ interface CapiLeadParams {
   packageName?: string;
 }
 
+const META_CAPI_TIMEOUT_MS = 5000;
+
 // SHA-256 helper for hashing PII per Meta specifications (normalized, trimmed, lowercase)
 function hashSha256(val: string): string {
   return crypto.createHash("sha256").update(val.trim().toLowerCase()).digest("hex");
 }
 
-export async function sendMetaConversionsApiEvent(params: CapiLeadParams): Promise<boolean> {
-  const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
-  const accessToken = process.env.FACEBOOK_CONVERSIONS_API_ACCESS_TOKEN;
+function isValidPixelId(pixelId: string | undefined): pixelId is string {
+  if (!pixelId) return false;
+  const trimmed = pixelId.trim();
+  if (!trimmed || trimmed.includes("YOUR_") || trimmed === "0000000000") return false;
+  return /^\d{5,25}$/.test(trimmed);
+}
 
-  // Only execute if both Pixel ID and Server Access Token are present
-  if (!pixelId || !accessToken) {
+export async function sendMetaConversionsApiEvent(params: CapiLeadParams): Promise<boolean> {
+  const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID?.trim();
+  const accessToken = process.env.FACEBOOK_CONVERSIONS_API_ACCESS_TOKEN?.trim();
+
+  // Disabled by default unless explicitly configured in server environment variables.
+  if (!isValidPixelId(pixelId) || !accessToken) {
     return false;
   }
 
@@ -33,7 +42,10 @@ export async function sendMetaConversionsApiEvent(params: CapiLeadParams): Promi
     }
     const hashedPhone = hashSha256(formattedPhone);
 
+    // Send access_token in POST JSON body instead of URL query string so credentials
+    // never leak into proxy logs, access logs, or error stack URLs.
     const payload = {
+      access_token: accessToken,
       data: [
         {
           event_name: "Lead",
@@ -56,22 +68,23 @@ export async function sendMetaConversionsApiEvent(params: CapiLeadParams): Promi
       ],
     };
 
-    const url = `https://graph.facebook.com/v19.0/${pixelId}/events?access_token=${accessToken}`;
+    const url = `https://graph.facebook.com/v19.0/${pixelId}/events`;
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(META_CAPI_TIMEOUT_MS),
     });
 
     if (!response.ok) {
-      const err = await response.text();
-      console.warn("Meta CAPI responded with error:", err);
+      console.warn(`Meta CAPI HTTP failure: status=${response.status}`);
       return false;
     }
 
     return true;
   } catch (error) {
-    console.warn("Error sending Meta CAPI event:", error);
+    const name = error instanceof Error ? error.name : "Error";
+    console.warn(`Meta CAPI dispatch error: ${name}`);
     return false;
   }
 }

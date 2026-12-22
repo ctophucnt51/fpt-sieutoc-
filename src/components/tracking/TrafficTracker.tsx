@@ -94,7 +94,6 @@ function sendBeaconPayload(payload: string): void {
 export default function TrafficTracker() {
   const pathname = usePathname();
   const siteConfig = useSiteConfig();
-  const lastTrackedPath = useRef<string | null>(null);
   const currentVisitId = useRef<string>("");
   const pageEnterTs = useRef<number>(Date.now());
 
@@ -103,8 +102,6 @@ export default function TrafficTracker() {
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
-    if (lastTrackedPath.current === pathname) return;
-    lastTrackedPath.current = pathname;
 
     const visitId = `pv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     currentVisitId.current = visitId;
@@ -118,7 +115,10 @@ export default function TrafficTracker() {
     }
 
     // 2. Send lightweight internal Pageview beacon (non-blocking, zero impact on TBT/LCP)
-    const timer = setTimeout(() => {
+    let sent = false;
+    const sendVisit = (action?: string) => {
+      if (sent) return;
+      sent = true;
       try {
         let isNewSession = false;
         let sessionId = "";
@@ -142,6 +142,7 @@ export default function TrafficTracker() {
         const netInfo = detectNetworkInfo();
         const payload = JSON.stringify({
           visitId,
+          action,
           path: pathname,
           device: isMobile ? "mobile" : "desktop",
           networkType: netInfo.networkType,
@@ -162,7 +163,8 @@ export default function TrafficTracker() {
       } catch {
         // Non-blocking
       }
-    }, 2500);
+    };
+    const timer = setTimeout(sendVisit, 2500);
 
     const visitorId = getOrCreateVisitorId();
     // Fetch live block status & active fraud policy for this IP/device
@@ -183,6 +185,8 @@ export default function TrafficTracker() {
 
     const reportUpdate = (action?: string) => {
       if (!currentVisitId.current) return;
+      // Attach an early action to the visit itself so it cannot arrive before the visit.
+      if (action && !sent) return sendVisit(action);
       const durationSeconds = Math.max(1, Math.round((Date.now() - pageEnterTs.current) / 1000));
       sendBeaconPayload(
         JSON.stringify({
@@ -234,27 +238,19 @@ export default function TrafficTracker() {
         reportUpdate("Bấm Messenger");
       }
     };
-    const handleSubmit = () => {
-      const fraudBlock =
-        typeof window !== "undefined" ? (window as any).__fptFraudBlock : null;
-      if (fraudBlock?.blocked && fraudBlock?.policy?.blockForm) {
-        reportUpdate("Chặn gửi form");
-        return;
-      }
-      reportUpdate("Gửi form");
-    };
+    const handleConfirmed = () => reportUpdate("Gửi form");
 
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("pagehide", handlePageHide);
     document.addEventListener("click", handleClick, true);
-    document.addEventListener("submit", handleSubmit, true);
+    window.addEventListener("fpt:lead-confirmed", handleConfirmed);
 
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("pagehide", handlePageHide);
       document.removeEventListener("click", handleClick, true);
-      document.removeEventListener("submit", handleSubmit, true);
+      window.removeEventListener("fpt:lead-confirmed", handleConfirmed);
     };
   }, [pathname, enableGa4, ga4Id]);
 

@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { prepareLeadSync } from "@/lib/leadStorage";
+import { reconcileMissingOutbox } from "@/lib/notificationOutbox";
+import { getDynamicConfig } from "@/lib/configStorage";
+import { withWriter } from "@/lib/fileTransaction";
 import { verifyAdminAuth } from "@/lib/adminAuth";
+import crypto from "crypto";
 import { exec, execFile } from "child_process";
 import { promisify } from "util";
 import fs from "fs";
@@ -216,58 +221,80 @@ export async function POST(request: NextRequest) {
       fs.mkdirSync(backupDir, { recursive: true });
     }
 
-    const dataFiles = ["siteConfig.json", "leads.json", "articles.json", "seoConfig.json", "traffic-stats.json"];
+    // Flush durable inbox & reconcile any pending outbox entries before taking a consistent full snapshot.
+    const syncedLeads = prepareLeadSync();
+    const defaultChannel = getDynamicConfig().telegram?.notifyLeadsDirectly ? "telegram" : "worker";
+    reconcileMissingOutbox(syncedLeads, defaultChannel);
+
     const backedUpFiles: string[] = [];
+    const checksumLines: string[] = [];
+    const snapshotDataDir = path.join(backupDir, "data");
+    fs.mkdirSync(snapshotDataDir, { recursive: true, mode: 0o700 });
 
-    for (const file of dataFiles) {
-      const persistentPath = path.join(persistentDataDir, file);
-      const seedPath = path.join(seedDataDir, file);
-      const backupPath = path.join(backupDir, file);
-
-      const sourcePath = fs.existsSync(persistentPath)
-        ? persistentPath
-        : fs.existsSync(seedPath)
-        ? seedPath
-        : null;
-
-      if (sourcePath) {
-        try {
-          fs.copyFileSync(sourcePath, backupPath);
-          backedUpFiles.push(file);
-        } catch (e) {
-          console.error(`Không thể sao lưu ${file}:`, e);
+    const copyDirFiltered = (srcDir: string, dstDir: string, relPrefix = "") => {
+      if (!fs.existsSync(srcDir)) return;
+      fs.mkdirSync(dstDir, { recursive: true, mode: 0o700 });
+      for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+        if (
+          entry.name.endsWith(".lock") ||
+          entry.name.endsWith(".lock.recover") ||
+          entry.name.endsWith(".tmp")
+        ) {
+          continue;
+        }
+        const srcPath = path.join(srcDir, entry.name);
+        const dstPath = path.join(dstDir, entry.name);
+        const relPath = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+        if (entry.isDirectory()) {
+          copyDirFiltered(srcPath, dstPath, relPath);
+        } else if (entry.isFile()) {
+          const buf = fs.readFileSync(srcPath);
+          fs.writeFileSync(dstPath, buf, { mode: 0o600 });
+          const hash = crypto.createHash("sha256").update(buf).digest("hex");
+          checksumLines.push(`${hash}  data/${relPath}`);
+          if (!relPrefix) backedUpFiles.push(entry.name);
         }
       }
-    }
+    };
 
-    // Sao lưu thư mục data/seo-memory nếu tồn tại
+    // Snapshot ALL runtime files under data/ consistently while holding the primary leads writer lock.
+    await withWriter(path.join(persistentDataDir, "leads.json"), () => {
+      copyDirFiltered(persistentDataDir, snapshotDataDir);
+      // Mirror top-level key files directly in backupDir for backward-compatible restore loop
+      for (const file of ["siteConfig.json", "leads.json", "articles.json", "seoConfig.json", "traffic-stats.json"]) {
+        const snap = path.join(snapshotDataDir, file);
+        if (fs.existsSync(snap)) {
+          fs.copyFileSync(snap, path.join(backupDir, file));
+        }
+      }
+    });
+    fs.writeFileSync(path.join(backupDir, "BACKUP_SHA256SUMS"), checksumLines.join("\n") + "\n", { mode: 0o600 });
+
     const persistentSeoMemoryDir = path.join(persistentDataDir, "seo-memory");
     const backupSeoMemoryDir = path.join(backupDir, "seo-memory");
     if (fs.existsSync(persistentSeoMemoryDir)) {
-      try {
-        fs.cpSync(persistentSeoMemoryDir, backupSeoMemoryDir, { recursive: true });
-      } catch (e) {
-        console.error("Không thể sao lưu seo-memory:", e);
-      }
+      fs.cpSync(persistentSeoMemoryDir, backupSeoMemoryDir, { recursive: true });
     }
 
     // BƯỚC 3: Chạy Git reset (đồng bộ mới nhất hoặc rollback về phiên bản trước)
     let stdout = "";
     let stderr = "";
     try {
-      if (action === "rollback") {
-        const resetRes = await runGit(["reset", "--hard", targetCommit], rootDir);
-        stdout += resetRes.stdout;
-        stderr += resetRes.stderr;
-      } else {
-        const fetchRes = await runGit(["fetch", "origin", "main"], rootDir);
-        stdout += fetchRes.stdout + "\n";
-        stderr += fetchRes.stderr + "\n";
-
-        const resetRes = await runGit(["reset", "--hard", "origin/main"], rootDir);
-        stdout += resetRes.stdout;
-        stderr += resetRes.stderr;
+      if (action !== "rollback") {
+        const fetched = await runGit(["fetch", "origin", "main"], rootDir);
+        stdout += fetched.stdout;
+        stderr += fetched.stderr;
+        targetCommit = "origin/main";
       }
+      const revision = (await runGit(["rev-parse", "--verify", targetCommit + "^{commit}"], rootDir)).stdout.trim();
+      if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error("Không xác minh được phiên bản.");
+      for (const ref of ["HEAD", revision]) {
+        const tracked = await runGit(["ls-tree", "--name-only", ref, "--", "data", "tmp"], rootDir);
+        if (tracked.stdout.trim()) throw new Error("Phiên bản chứa thư mục dữ liệu đang chạy.");
+      }
+      const resetRes = await runGit(["reset", "--hard", revision], rootDir);
+      stdout += resetRes.stdout;
+      stderr += resetRes.stderr;
     } catch (gitErr: any) {
       // Nếu lỗi do hosting cPanel bị kịch trần 100 tiến trình (EAGAIN / fork retry)
       const isProcessLimit =
@@ -300,7 +327,7 @@ export async function POST(request: NextRequest) {
       console.error("Không thể ghi file restart.txt:", touchErr);
     }
 
-    // BƯỚC 5: Khôi phục lại 100% dữ liệu đã sao lưu vào thư mục persistent data/ và src/data/
+    // Không ghi đè dữ liệu phát sinh trong lúc Git chạy.
     if (!fs.existsSync(persistentDataDir)) {
       fs.mkdirSync(persistentDataDir, { recursive: true });
     }
@@ -310,14 +337,21 @@ export async function POST(request: NextRequest) {
       const persistentPath = path.join(persistentDataDir, file);
       const seedPath = path.join(seedDataDir, file);
 
+      if (file === "leads.json") {
+        // A missing live store is an incident. Do not silently seed stale data.
+        if (!fs.existsSync(persistentPath)) throw new Error("Thiếu kho đăng ký sau đồng bộ.");
+        continue;
+      }
+      if (file !== "articles.json" && fs.existsSync(persistentPath)) continue;
       if (fs.existsSync(backupPath)) {
         try {
           // Xử lý riêng bài viết: Hợp nhất (Merge) bài viết từ code mới kéo về để không làm mất bài viết mới xuất bản
           if (file === "articles.json") {
             try {
-              const backupRaw = fs.readFileSync(backupPath, "utf8");
+              const backupRaw = fs.readFileSync(fs.existsSync(persistentPath) ? persistentPath : backupPath, "utf8");
               const backupArticles = JSON.parse(backupRaw);
-              let merged = Array.isArray(backupArticles) ? [...backupArticles] : [];
+              if (!Array.isArray(backupArticles)) throw new Error("Invalid articles");
+              const merged = [...backupArticles];
               if (fs.existsSync(seedPath)) {
                 const seedRaw = fs.readFileSync(seedPath, "utf8");
                 const seedArticles = JSON.parse(seedRaw);
@@ -329,14 +363,14 @@ export async function POST(request: NextRequest) {
                   }
                 }
               }
-              fs.writeFileSync(persistentPath, JSON.stringify(merged, null, 2), "utf8");
+              if (merged.length !== backupArticles.length) fs.writeFileSync(persistentPath, JSON.stringify(merged, null, 2), "utf8");
               continue;
             } catch (mergeErr) {
-              console.error("Lỗi hợp nhất articles.json:", mergeErr);
+              throw mergeErr;
             }
           }
 
-          fs.copyFileSync(backupPath, persistentPath);
+          fs.copyFileSync(backupPath, persistentPath, fs.constants.COPYFILE_EXCL);
         } catch (restoreErr) {
           console.error(`Lỗi khi khôi phục dữ liệu ${file}:`, restoreErr);
         }
@@ -344,7 +378,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Khôi phục lại thư mục data/seo-memory
-    if (fs.existsSync(backupSeoMemoryDir)) {
+    if (!fs.existsSync(persistentSeoMemoryDir) && fs.existsSync(backupSeoMemoryDir)) {
       try {
         fs.cpSync(backupSeoMemoryDir, persistentSeoMemoryDir, { recursive: true });
       } catch (e) {

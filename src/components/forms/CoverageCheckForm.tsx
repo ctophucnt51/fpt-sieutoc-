@@ -6,9 +6,8 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { PackageItem } from "@/config/siteConfig";
-import { captureAttribution } from "@/lib/trackingUtils";
-import { fbTracker } from "@/components/tracking/MetaPixel";
-import { googleTracker } from "@/components/tracking/GoogleAds";
+import { useLeadSubmission } from "@/lib/leadSubmission";
+
 import { AlertCircle, ArrowRight, Check, CheckCircle2, Loader2, Pencil, X } from "lucide-react";
 
 export interface CoverageCheckFormProps {
@@ -35,8 +34,7 @@ export interface CoverageCheckFormProps {
   onClose?: () => void;
 }
 
-const DUPLICATE_STORAGE_KEY = "fpt_recent_submissions";
-const VN_PHONE_REGEX = /^(0|\+84)(3[2-9]|5[6|8|9]|7[0|6-9]|8[1-9]|9[0-9])[0-9]{7}$/;
+const VN_PHONE_REGEX = /^(0|\+84)(3[2-9]|5[689]|7[06-9]|8[1-9]|9[0-9])[0-9]{7}$/;
 
 export function validateVietnamesePhone(raw: string): string | null {
   const cleaned = raw.replace(/\s+/g, "").replace(/[-.]/g, "");
@@ -49,43 +47,18 @@ export function validateVietnamesePhone(raw: string): string | null {
   return null;
 }
 
-function isDuplicatePhone(cleaned: string): boolean {
-  try {
-    const raw = sessionStorage.getItem(DUPLICATE_STORAGE_KEY);
-    if (!raw) return false;
-    const list: { phone: string; time: number }[] = JSON.parse(raw);
-    const thirtyMinutesAgo = Date.now() - 30 * 60 * 1000;
-    return list.some((item) => item.phone === cleaned && item.time > thirtyMinutesAgo);
-  } catch {
-    return false;
-  }
-}
-
-function markPhoneSubmitted(cleaned: string): void {
-  try {
-    const raw = sessionStorage.getItem(DUPLICATE_STORAGE_KEY);
-    const list: { phone: string; time: number }[] = raw ? JSON.parse(raw) : [];
-    const thirtyMinutesAgo = Date.now() - 30 * 60 * 1000;
-    const filtered = list.filter((item) => item.time > thirtyMinutesAgo);
-    filtered.push({ phone: cleaned, time: Date.now() });
-    sessionStorage.setItem(DUPLICATE_STORAGE_KEY, JSON.stringify(filtered));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 const GENERAL_SERVICE_OPTIONS = [
   { id: "Internet", label: "Internet" },
   { id: "Combo Ngoại Hạng Anh", label: "Combo Ngoại Hạng Anh" },
   { id: "Combo Tặng Camera", label: "Combo Camera" },
 ] as const;
 
-const primaryButtonClass = "flex min-h-12 w-full items-center justify-center gap-2 rounded-xl fpt-primary-action px-4 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+const primaryButtonClass = "flex min-h-12 w-full items-center justify-center gap-2 rounded-[6px] bg-[#D04400] hover:bg-[#B93800] active:bg-[#9A2D00] text-white px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 function fieldClass(hasError: boolean) {
-  return `min-h-12 w-full rounded-xl border bg-white px-3 py-2.5 text-base text-fpt-navy placeholder:text-slate-600 focus-visible:outline-none ${hasError
+  return `min-h-12 w-full rounded-[6px] border bg-white px-3 py-2.5 text-base text-[#0F172A] placeholder:text-[#64748B] focus-visible:outline-none ${hasError
     ? "border-red-700 focus:ring-2 focus:ring-red-100"
-    : "border-slate-300 focus:border-fpt-action focus:ring-2 focus:ring-fpt-orange/25"}`;
+    : "border-[#D6DFE8] focus:border-[#0068B5] focus:ring-2 focus:ring-[#0068B5]/20"}`;
 }
 
 function resolveGeneralOption(input: string | null | undefined): string {
@@ -132,6 +105,7 @@ export default function CoverageCheckForm({
 }: CoverageCheckFormProps) {
   const siteConfig = useSiteConfig();
   const router = useRouter();
+  const submitLead = useLeadSubmission();
   const pathname = usePathname();
   const uid = useId();
   const addressInputId = `${uid}-address`;
@@ -139,6 +113,7 @@ export default function CoverageCheckForm({
   const fullNameInputId = `${uid}-fullname`;
 
   const started = useRef(false);
+  const opened = useRef(false);
   const addressRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
   const fullNameRef = useRef<HTMLInputElement>(null);
@@ -200,11 +175,13 @@ export default function CoverageCheckForm({
     e.preventDefault();
     const trimmed = address.trim();
     if (!trimmed) {
+      if (!previewMode) trackUx("form_validation_error", formLocation, "address");
       setAddressError("Vui lòng nhập địa chỉ lắp đặt.");
       addressRef.current?.focus();
       return;
     }
     if (trimmed.length < 4) {
+      if (!previewMode) trackUx("form_validation_error", formLocation, "address");
       setAddressError("Địa chỉ quá ngắn, vui lòng ghi rõ đường/ấp, xã/phường.");
       addressRef.current?.focus();
       return;
@@ -233,10 +210,12 @@ export default function CoverageCheckForm({
     setSubmitError(null);
 
     if (pErr) {
+      if (!previewMode) trackUx("form_validation_error", formLocation, "phone");
       phoneRef.current?.focus();
       return;
     }
     if (nErr) {
+      if (!previewMode) trackUx("form_validation_error", formLocation, "name");
       fullNameRef.current?.focus();
       return;
     }
@@ -244,14 +223,8 @@ export default function CoverageCheckForm({
     const cleanedPhone = phone.replace(/\s+/g, "").replace(/[-.]/g, "");
 
     if (!previewMode && honeypot) {
-      setIsSuccess(true);
-      return;
-    }
-
-    if (!previewMode && isDuplicatePhone(cleanedPhone)) {
-      setSubmitError(
-        "Số điện thoại này vừa được đăng ký. Chuyên viên FPT đang xử lý và sẽ gọi lại ngay!"
-      );
+      trackUx("form_validation_error", formLocation, "invalid");
+      setSubmitError("Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.");
       return;
     }
 
@@ -269,124 +242,18 @@ export default function CoverageCheckForm({
         return;
       }
 
-      // Live Production Submission
-      const eventId = `lead_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const attribution = captureAttribution();
-      let leadId = `FPT${Date.now().toString().slice(-6)}`;
-      let internalSuccess = false;
-
-      try {
-        const internalRes = await fetch("/api/leads", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fullName: trimmedName,
-            phone: cleanedPhone,
-            address: address.trim(),
-            area: address.trim(),
-            packageInterested: packageDisplayLabel,
-            note: "",
-            agreeConsent: true,
-            landingPage: pathname || "/",
-            leadLocation: formLocation,
-            website: honeypot,
-            eventId,
-            ...attribution,
-          }),
-        });
-
-        if (internalRes.ok) {
-          internalSuccess = true;
-          const internalData = await internalRes.json();
-          if (internalData.leadId) {
-            leadId = internalData.leadId;
-          }
-        } else if (internalRes.status === 403) {
-          const blockedData = await internalRes.json().catch(() => ({}));
-          if (blockedData?.blocked) {
-            setSubmitError(
-              blockedData.message ||
-                "Hệ thống phát hiện bạn truy cập lặp lại nhiều lần (spam) nên đã chặn thao tác gửi đăng ký từ thiết bị/mạng này."
-            );
-            setIsSubmitting(false);
-            return;
-          }
-        }
-      } catch (internalErr) {
-        console.warn("Internal leads API error:", internalErr);
-      }
-
-      if (!internalSuccess) {
-        try {
-          await fetch("https://form-fpt.cto-phucnt51.workers.dev/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: trimmedName,
-              phone: cleanedPhone,
-              address: address.trim(),
-              province: "can-tho",
-              area: "Cần Thơ",
-              package: packageDisplayLabel,
-              package_interest: packageDisplayLabel,
-              plan: packageDisplayLabel,
-              service: packageDisplayLabel,
-              packageInterested: packageDisplayLabel,
-              form_location: formLocation,
-              formLocation,
-              note: "",
-              source: attribution.utm_source || "direct",
-              campaign: attribution.utm_campaign || undefined,
-              medium: attribution.utm_medium || undefined,
-              term: attribution.utm_term || undefined,
-              content: attribution.utm_content || undefined,
-              fbclid: attribution.fbclid || undefined,
-              gclid: attribution.gclid || undefined,
-              utm_source: attribution.utm_source || "",
-              utm_medium: attribution.utm_medium || "",
-              utm_campaign: attribution.utm_campaign || "",
-              utm_content: attribution.utm_content || "",
-              utm_term: attribution.utm_term || "",
-              page_url:
-                typeof window !== "undefined" ? window.location.href : "https://gofpt.vn",
-              page_path: pathname || "/",
-              referrer: typeof document !== "undefined" ? document.referrer : "",
-              submitted_at: new Date().toISOString(),
-              user_agent: typeof navigator !== "undefined" ? navigator.userAgent : "",
-            }),
-          });
-        } catch (cfErr: unknown) {
-          console.warn("Fallback Cloudflare Worker dispatch warning:", cfErr);
-        }
-      }
-
-      markPhoneSubmitted(cleanedPhone);
-      if (internalSuccess) trackUx("form_confirmed", formLocation);
-      fbTracker.lead(eventId, packageDisplayLabel);
-      googleTracker.formConversion(packageDisplayLabel, leadId);
-
-      try {
-        sessionStorage.setItem(
-          "fpt_lead_confirmation",
-          JSON.stringify({
-            leadId,
-            fullName: trimmedName,
-            phone: cleanedPhone.slice(-4),
-            packageInterested: packageDisplayLabel,
-            area: address.trim(),
-            timestamp: new Date().toLocaleTimeString("vi-VN"),
-          })
-        );
-      } catch {
-        // Ignore
-      }
-
+      const leadId = await submitLead({
+        fullName: trimmedName, phone: cleanedPhone, address: address.trim(),
+        packageInterested: packageDisplayLabel, landingPage: pathname || "/", leadLocation: formLocation,
+      });
+      if (!leadId) return;
       if (onSuccess) onSuccess();
       setAddress("");
       setFullName("");
       setPhone("");
       setStep(1);
       started.current = false;
+      opened.current = false;
       router.push(`/cam-on?code=${leadId}`);
     } catch (err: unknown) {
       const message =
@@ -412,16 +279,22 @@ export default function CoverageCheckForm({
   return (
     <section
       id={id}
+      onFocusCapture={() => {
+        if (!previewMode && !onClose && !opened.current) {
+          opened.current = true;
+          trackUx("form_open", formLocation);
+        }
+      }}
       aria-label="Kiểm tra khu vực lắp đặt"
       className={`w-full min-w-0 scroll-mt-20 ${layout === "split" ? "mx-auto max-w-[640px]" : ""} ${className}`}
     >
-      <div className={`relative rounded-[22px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6 ${onClose ? "rounded-b-none sm:rounded-b-[22px]" : ""}`}>
+      <div className={`relative rounded-[8px] border border-[#D6DFE8] bg-white p-4 sm:p-6 ${onClose ? "rounded-b-none sm:rounded-b-[8px]" : ""}`}>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
             autoFocus
-            className="absolute right-3 top-3 grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-fpt-action focus-visible:outline-none"
+            className="absolute right-3 top-3 grid size-11 place-items-center rounded-[6px] bg-[#F7F8FA] text-[#334155] hover:bg-[#E4E8ED] focus-visible:ring-2 focus-visible:ring-[#0068B5] focus-visible:outline-none"
             aria-label="Đóng cửa sổ"
           >
             <X aria-hidden="true" className="size-5" />
@@ -437,7 +310,7 @@ export default function CoverageCheckForm({
             <p className="text-sm leading-relaxed text-slate-600">
               Tư vấn viên sẽ liên hệ để xác nhận khả năng lắp đặt và giá tại địa chỉ bạn đã nhập.
             </p>
-            <div className="space-y-1 break-words rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+            <div className="space-y-1 break-words rounded-[6px] border border-[#E4E8ED] bg-[#F7F8FA] p-3 text-sm text-[#334155]">
               <p><strong>Địa chỉ:</strong> {address}</p>
               <p><strong>Gói quan tâm:</strong> {packageDisplayLabel}</p>
             </div>
@@ -445,7 +318,7 @@ export default function CoverageCheckForm({
               <button
                 type="button"
                 onClick={handleResetDemo}
-                className="min-h-11 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-fpt-dark hover:bg-fpt-light"
+                className="min-h-11 rounded-[6px] border border-[#D6DFE8] px-3 text-sm font-semibold text-[#063865] hover:bg-[#EEF6FF]"
               >
                 Thử lại từ đầu
               </button>
@@ -512,7 +385,7 @@ export default function CoverageCheckForm({
                 </div>
 
                 {lockPackage && !editingPackage ? (
-                  <div className="flex min-h-11 items-center gap-2 rounded-xl bg-fpt-light px-3 text-sm font-semibold text-fpt-dark">
+                  <div className="flex min-h-11 items-center gap-2 rounded-[6px] border border-[#FFD4B8] bg-[#FFF5ED] px-3 text-sm font-semibold text-[#9A2D00]">
                     <Check aria-hidden="true" className="size-4 shrink-0" />
                     <span className="min-w-0 flex-1">{packageDisplayLabel}{priceLabel && ` · ${priceLabel}`}</span>
                     {allowPackageChange && <button type="button" onClick={() => setEditingPackage(true)} className="min-h-11 shrink-0 underline">Đổi gói</button>}
@@ -520,7 +393,7 @@ export default function CoverageCheckForm({
                 ) : (
                   <label className="block text-sm font-semibold text-fpt-navy">
                     Gói quan tâm
-                    <select className="mt-1.5 block min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 font-normal"
+                    <select className="mt-1.5 block min-h-12 w-full rounded-[6px] border border-[#D6DFE8] bg-white px-3 font-normal focus:border-[#0068B5] focus:outline-none"
                       value={chosenPkgKey} onChange={event => {
                         const key = event.target.value;
                         setChosenPkgKey(key);
@@ -548,7 +421,7 @@ export default function CoverageCheckForm({
               </form>
             ) : (
               <form onSubmit={handleSubmitStep2} noValidate className="space-y-3.5">
-                <div className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                <div className="flex items-start gap-2 rounded-[6px] border border-[#D6DFE8] bg-[#F7F8FA] px-3 py-2.5">
                   <div className="min-w-0 flex-1 space-y-1 break-words text-xs leading-relaxed text-slate-600">
                     <p><strong className="text-fpt-navy">Địa chỉ:</strong> {address}</p>
                     <p><strong className="text-fpt-navy">Gói quan tâm:</strong> {packageDisplayLabel}{priceLabel && <> · {priceLabel}</>}</p>
@@ -567,9 +440,13 @@ export default function CoverageCheckForm({
                 </div>
 
                 {submitError && (
-                  <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                  <div role="alert" className="flex items-start gap-2 rounded-[6px] border border-red-200 bg-red-50 p-3 text-sm text-red-800">
                     <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                    <span>{submitError}</span>
+                    <span>
+                      {submitError}<br />
+                      <a className="font-bold underline" href={siteConfig.contact.hotlineTel}>Gọi {siteConfig.contact.hotlineDisplay}</a>
+                      {siteConfig.contact.zaloUrl && <> · <a className="font-bold underline" href={siteConfig.contact.zaloUrl} target="_blank" rel="noopener noreferrer">Chat Zalo</a></>}
+                    </span>
                   </div>
                 )}
 
@@ -581,6 +458,7 @@ export default function CoverageCheckForm({
                     ref={phoneRef}
                     id={phoneInputId}
                     name="phone"
+                    readOnly={isSubmitting}
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
@@ -608,6 +486,7 @@ export default function CoverageCheckForm({
                     ref={fullNameRef}
                     id={fullNameInputId}
                     name="fullName"
+                    readOnly={isSubmitting}
                     type="text"
                     autoComplete="name"
                     required

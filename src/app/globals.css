@@ -13,8 +13,8 @@
   --fpt-orange-dark: 154 52 18;
   --fpt-orange-action: var(--fpt-orange);
   --fpt-orange-action-hover: var(--fpt-orange-hover);
-  --mobile-navigation-height: 56px;
-  --mobile-navigation-space: calc(var(--mobile-navigation-height) + env(safe-area-inset-bottom));
+  --mobile-navigation-height: 60px;
+  --mobile-navigation-space: calc(var(--mobile-navigation-height) + env(safe-area-inset-bottom) + 12px);
 
   --lc-primary: rgb(var(--fpt-orange));
   --lc-primary-hover: rgb(var(--fpt-orange-hover));
@@ -24,6 +24,34 @@
   --lc-text: #2F364A;
   --lc-muted: #657384;
   --lc-placeholder: #C1C8D1;
+
+  /* Concept A — Corporate Telecom tokens (Phase 02 Design Lock) */
+  --corp-navy: #063865;
+  --corp-blue: #0068B5;
+  --corp-blue-hover: #005495;
+  --corp-accent: #FFAA72;
+  --corp-action: #D04400;
+  --corp-action-hover: #B93800;
+  --corp-action-active: #9A2D00;
+  --corp-border: #D6DFE8;
+  --corp-stroke: #78869B;
+  --corp-alt: #F7F8FA;
+  --corp-focus: #005CB8;
+  --corp-radius: 6px;
+  --corp-frame: 1200px;
+}
+
+@layer components {
+  .corp-header :is(a, button):focus-visible {
+    outline: 3px solid var(--corp-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #ffffff;
+  }
+
+  .corp-footer :is(a, button, summary):focus-visible {
+    outline: 3px solid var(--corp-accent);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
@@ -261,8 +289,26 @@ body:has(#mobile-site-menu[open]) {
 }
 
 @media (max-width: 767px) {
-  body:has(main input:focus, main textarea:focus) .mobile-site-bar { display: none; }
-  main input, dialog input { scroll-margin-block: 96px; }
+  body:has(
+    main input:focus,
+    main textarea:focus,
+    main select:focus,
+    dialog input:focus,
+    dialog textarea:focus,
+    dialog select:focus,
+    #site-lead-dialog[open],
+    #mobile-site-menu[open]
+  ) .mobile-site-bar {
+    display: none;
+  }
+  main input,
+  main select,
+  main textarea,
+  dialog input,
+  dialog select,
+  dialog textarea {
+    scroll-margin-block: 96px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html.scroll-smooth { scroll-behavior: auto; }

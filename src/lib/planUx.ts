@@ -10,7 +10,14 @@ export function download(pkg: PackageItem) {
 }
 
 // Only send allowlisted funnel dimensions, never contact details.
-export function trackUx(event: "plan_select" | "plan_compare" | "need_select" | "experiment_view" | "form_start" | "form_step_two" | "form_confirmed", source: string, choice?: string) {
+type UxEvent =
+  | "plan_select" | "plan_compare" | "need_select" | "experiment_view"
+  | "form_open" | "form_start" | "form_validation_error" | "form_step_two"
+  | "form_request" | "form_failed" | "form_confirmed";
+
+export function trackUx(event: UxEvent, source: string, choice?: string) {
   const variant = new URLSearchParams(window.location.search).get("ux");
-  window.dataLayer?.push({ ux_variant: variant === "compact" || variant === "standard" ? variant : "default", event: "gofpt_" + event, ux_source: source, ux_choice: choice || "" });
+  try {
+    (window.dataLayer ??= []).push({ ux_variant: variant === "compact" || variant === "standard" ? variant : "default", event: "gofpt_" + event, ux_source: source, ux_choice: choice || "" });
+  } catch { /* A third-party listener must never block the form. */ }
 }

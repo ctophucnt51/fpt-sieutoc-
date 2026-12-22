@@ -5,7 +5,8 @@ import { useSiteConfig } from "@/context/ConfigContext";
 import { useState, useEffect } from "react";
 import { trackUx, download } from "@/lib/planUx";
 import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
-import { ArrowRight, MapPin, Check } from "lucide-react";
+import { ArrowDown, ArrowLeftRight, ArrowRight, Check, MapPin, Tv, Wifi } from "lucide-react";
+import Link from "next/link";
 
 interface HeroSectionProps {
   badge?: string;
@@ -23,45 +24,157 @@ function Equipment({ camera, showBox }: { camera: boolean; showBox: boolean }) {
     : ["/images/products/modem-fpt-wifi6-real.png", "/images/products/camera-ai-clean.png"];
 
   return (
-    <div className="isolate flex h-20 items-end justify-center sm:h-36 lg:h-40">
+    <div className="isolate flex h-28 items-end justify-center sm:h-36 lg:h-40">
       {showBox && (
-        <img src="/images/products/fpt-play-box-remote.webp" alt="FPT Play Box và điều khiển"
-          width={540} height={450}
-          className="z-10 -mr-[4%] h-[68%] w-auto max-w-[39%] translate-y-[6%] object-contain object-bottom mix-blend-multiply" />
+        <img
+          src="/images/products/fpt-play-box-remote.webp"
+          alt="FPT Play Box và điều khiển"
+          width={540}
+          height={450}
+          className="z-10 -mr-[4%] h-[68%] w-auto max-w-[39%] translate-y-[6%] object-contain object-bottom mix-blend-multiply"
+        />
       )}
-      <img src={products[0]} alt={camera ? "Camera FPT IQ 4S" : "Modem Wi-Fi 6 FPT"} width={180} height={180}
-        className={`h-full w-auto object-contain object-bottom drop-shadow-sm ${showBox ? "max-w-[43%]" : "max-w-[60%]"}`} />
-      <img src={products[1]} alt={camera ? "Camera FPT Play 4" : "Camera AI FPT"} width={110} height={130}
-        className={`-ml-1 h-[72%] w-auto object-contain object-bottom drop-shadow-sm ${showBox ? "max-w-[22%]" : "max-w-[40%]"}`} />
+      <img
+        src={products[0]}
+        alt={camera ? "Camera FPT IQ 4S" : "Modem Wi-Fi 6 FPT"}
+        width={180}
+        height={180}
+        className={`h-full w-auto object-contain object-bottom ${showBox ? "max-w-[43%]" : "max-w-[60%]"}`}
+      />
+      <img
+        src={products[1]}
+        alt={camera ? "Camera FPT Play 4" : "Camera AI FPT"}
+        width={110}
+        height={130}
+        className={`-ml-1 h-[72%] w-auto object-contain object-bottom ${showBox ? "max-w-[22%]" : "max-w-[40%]"}`}
+      />
     </div>
   );
 }
 
-function FeaturedPlans({ selected, choose }: { selected: string; choose: (id: string) => void }) {
+function FeaturedPlans({
+  selected,
+  choose,
+}: {
+  selected: string;
+  choose: (id: string) => void;
+}) {
   const { packages } = useSiteConfig();
-  const plans = [packages.internet.find(p => p.id === "net-sky"), packages.combo.find(p => p.id === "combo-giga")];
+  const plans = [
+    packages.internet.find((p) => p.id === "net-sky"),
+    packages.combo.find((p) => p.id === "combo-giga"),
+  ];
+
   return (
-    <div role="group" aria-label="Chọn gói lắp đặt" className="grid grid-cols-2 gap-2 sm:gap-4">
-      {plans.map(pkg => {
+    <div
+      role="group"
+      aria-label="Chọn gói cước nổi bật"
+      className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6"
+    >
+      {plans.map((pkg) => {
         if (!pkg) return null;
-        const combo = pkg.category === "combo";
+        const isCombo = pkg.category === "combo";
         const active = selected === pkg.id;
+        const Icon = isCombo ? Tv : Wifi;
+        const accentColor = isCombo ? "text-[#0068B5]" : "text-[#D04400]";
+        const topBorder = isCombo ? "border-t-[#0068B5]" : "border-t-[#D04400]";
+        const btnBg = isCombo
+          ? "bg-[#0068B5] hover:bg-[#005495] active:bg-[#00447A]"
+          : "bg-[#D04400] hover:bg-[#B93800] active:bg-[#9A2D00]";
+        const showCamera = [...(pkg.features || []), ...(pkg.equipment || [])].some((t) => /camera/i.test(t));
+        const bulletItems = isCombo
+          ? [
+              `Internet ${download(pkg)}, modem Wi-Fi 6`,
+              "FPT Play và gần 170 kênh truyền hình",
+              showCamera ? "Ngoại hạng Anh bản quyền · Tặng Camera FPT AI" : "Ngoại hạng Anh bản quyền",
+            ]
+          : [
+              `Tải xuống đến ${download(pkg)}`,
+              pkg.uploadSpeed ? `Tải lên ${pkg.uploadSpeed}` : "Băng thông ổn định",
+              "Modem Wi-Fi 6 băng tần kép",
+            ];
+
         return (
-          <button key={pkg.id} type="button" aria-pressed={active} onClick={() => choose(pkg.id)}
-            className={`flex min-w-0 flex-col rounded-2xl border p-2.5 text-left transition-colors sm:p-4 ${active ? "border-fpt-orange bg-orange-50/60 ring-1 ring-fpt-orange" : "border-slate-200 bg-white hover:border-orange-400"}`}>
-            <span className="text-sm font-bold text-slate-900 sm:text-lg">{combo ? "Combo TV" : "Internet Wi-Fi 6"}</span>
-            <span className="my-1 flex flex-wrap items-baseline gap-x-1">
-              <strong className="text-[clamp(18px,5.2vw,28px)] leading-tight tracking-tight text-slate-950">{pkg.priceDisplay}</strong>
-              <span className="text-[11px] text-slate-600 sm:text-sm">{pkg.billingCycle}</span>
-            </span>
-            {["Đến " + download(pkg), ...(combo ? ["FPT Play", "Ngoại hạng Anh"] : ["Modem Wi-Fi 6", ...(pkg.features.some(f => /camera/i.test(f)) ? ["Ưu đãi camera"] : [])])].map(text =>
-              <span key={text} className="flex items-center gap-1 text-xs leading-5 text-slate-700 sm:text-sm"><Check aria-hidden className="size-3.5 shrink-0 text-emerald-700"/>{text}</span>)}
-            <span className="mt-auto w-full pt-2">
-              <span className={`flex min-h-11 items-center justify-center rounded-xl text-[13px] font-bold sm:text-sm ${active ? "fpt-primary-action" : "border border-slate-300 text-slate-900"}`}>
-                {active ? "Đã chọn" : "Chọn"} {combo ? "Combo" : pkg.name}
-              </span>
-            </span>
-          </button>
+          <article
+            key={pkg.id}
+            data-featured-plan={pkg.id}
+            className={`flex min-w-0 flex-col rounded-[4px] border border-[#D6DFE8] border-t-[4px] bg-white p-4 md:p-7 ${topBorder} ${
+              active ? "ring-1 ring-[#063865]/20" : ""
+            }`}
+          >
+            <div className="flex min-h-[112px] items-center justify-between gap-3 md:min-h-[140px] md:gap-4">
+              <div className="min-w-0 flex-1">
+                <h3 className="flex items-center gap-2 text-[19px] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[22px]">
+                  <Icon
+                    aria-hidden="true"
+                    strokeWidth={2}
+                    className={`h-5 w-5 shrink-0 lg:h-6 lg:w-6 ${accentColor}`}
+                  />
+                  <span>{isCombo ? pkg.name : `Internet ${pkg.name}`}</span>
+                </h3>
+                <p className="mt-2.5 text-[12.5px] font-medium text-[#475569]">
+                  Cước tháng
+                </p>
+                <p className="mt-0.5 leading-none">
+                  <strong
+                    className={`text-[28px] font-extrabold tracking-[-0.04em] tabular-nums md:text-[32px] lg:text-[38px] ${accentColor}`}
+                  >
+                    {pkg.priceDisplay}
+                  </strong>
+                </p>
+              </div>
+
+              {/* Approved A+B+C Hybrid Device Frame: 100px mobile / 140px desktop, real images, Camera ONLY on Combo GIGA, ZERO Box */}
+              <div
+                aria-label={showCamera ? "Modem Wi-Fi 6 và Camera FPT AI" : "Modem Wi-Fi 6 FPT"}
+                className="flex size-[100px] shrink-0 items-end justify-center gap-1 rounded-[6px] border border-[#E4E8ED] bg-[#F7F8FA] p-1.5 md:size-[140px] md:p-2"
+              >
+                <img
+                  src="/images/products/plan-cards/locked.webp"
+                  alt="Modem FPT Wi-Fi 6"
+                  width={387}
+                  height={396}
+                  loading="lazy"
+                  decoding="async"
+                  className={showCamera ? "h-[82%] w-[64%] object-contain object-bottom" : "h-full w-full object-contain"}
+                />
+                {showCamera && (
+                  <img
+                    src="/images/products/plan-cards/camera.webp"
+                    alt="Camera FPT AI"
+                    width={101}
+                    height={158}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-[68%] w-[32%] object-contain object-bottom"
+                  />
+                )}
+              </div>
+            </div>
+
+            <ul className="mt-4 flex-1 space-y-2.5 border-t border-[#D6DFE8] pt-4 text-[14.5px] leading-snug text-[#334155] sm:text-[15px]">
+              {bulletItems.map((text) => (
+                <li key={text} className="flex items-start gap-2.5">
+                  <Check
+                    aria-hidden="true"
+                    strokeWidth={2.4}
+                    className={`mt-0.5 h-4 w-4 shrink-0 ${accentColor}`}
+                  />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+
+            <button
+              type="button"
+              aria-pressed={active}
+              onClick={() => choose(pkg.id)}
+              className={`mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] px-4 text-[15px] font-semibold text-white transition-colors ${btnBg}`}
+            >
+              <span>{isCombo ? "Chọn Combo" : `Chọn ${pkg.name}`}</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </button>
+          </article>
         );
       })}
     </div>
@@ -69,79 +182,265 @@ function FeaturedPlans({ selected, choose }: { selected: string; choose: (id: st
 }
 
 export default function HeroSection({
-  badge, headline, subheadline, defaultPackage = "SKY", campaignContext, showPriorityCards = false,
+  badge,
+  headline,
+  subheadline,
+  defaultPackage = "SKY",
+  campaignContext,
+  showPriorityCards = false,
 }: HeroSectionProps) {
+  const { packages } = useSiteConfig();
+  const skyPkg = packages.internet.find((p) => p.id === "net-sky");
+  const heroPriceText = skyPkg?.priceDisplay || "195.000đ";
   const path = usePathname();
   const [selected, setSelected] = useState("net-sky");
   const [compact, setCompact] = useState(false);
+
   useEffect(() => {
     if (!showPriorityCards) return;
     const variant = new URLSearchParams(window.location.search).get("ux");
     setCompact(variant === "compact");
-    if (variant === "compact" || variant === "standard") trackUx("experiment_view", "hero", variant);
+    if (variant === "compact" || variant === "standard") {
+      trackUx("experiment_view", "hero", variant);
+    }
   }, [path, showPriorityCards]);
+
   function choose(id: string) {
     setSelected(id);
     trackUx("plan_select", "hero", id);
-    document.getElementById("lead-form")?.scrollIntoView({ block: "start" });
+    document.getElementById("lead-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
   const camera = path === "/camera-fpt";
   const television = path === "/truyen-hinh-fpt" || path === "/combo-ngoai-hang-anh";
   const information = path === "/hoi-dap" || path === "/quy-trinh-lap-dat";
+  const isHome = path === "/";
 
   if (information) {
     return (
-      <section className="bg-white px-4 pb-2 pt-6 text-center sm:pt-10">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">{headline}</h1>
+      <section className="border-b border-[#1E3454] bg-[#063865] px-4 py-8 text-center text-white sm:py-12">
+        <div className="mx-auto max-w-[1200px]">
+          <h1 className="text-[26px] font-extrabold tracking-tight text-white sm:text-[38px]">
+            {headline}
+          </h1>
+        </div>
       </section>
     );
   }
 
-  return (
-    <section className="border-b border-slate-200 bg-white">
-      <div className="mx-auto grid max-w-[1280px] items-center gap-3 px-4 py-4 sm:px-6 sm:py-9 lg:grid-cols-[1.45fr_1fr] lg:gap-12 lg:px-8 lg:py-9">
-        <div className="min-w-0 space-y-3 sm:space-y-5">
-          <div className={compact ? "block" : "grid items-center gap-3 sm:grid-cols-[1fr_36%]"}>
-            <div className="space-y-2.5">
-              {badge && <p className="text-xs font-semibold text-fpt-dark">{badge}</p>}
-              <h1 className="text-[clamp(24px,7.6vw,28px)] font-extrabold leading-[1.16] tracking-tight text-slate-950 sm:text-4xl xl:text-[42px]">{headline}</h1>
-              <div className="text-[15px] leading-relaxed text-slate-600 sm:text-base">
-                {subheadline ?? "Internet đến 1 Gbps và combo Ngoại hạng Anh tại Cần Thơ, Sóc Trăng và Hậu Giang."}
+  // Concept A — Corporate Telecom Split Navy Hero + Family Photo (Homepage & 3 Region Pages)
+  if (showPriorityCards) {
+    return (
+      <>
+        <section
+          aria-label="Giới thiệu dịch vụ Lắp mạng FPT"
+          className="relative overflow-hidden bg-[#063865] text-white"
+        >
+          {/* Single responsive Hero photo (mobile 180px compact, desktop right split unchanged; Concept A locked home.jpg / home-sm.jpg) */}
+          <div className="relative h-[180px] w-full overflow-hidden bg-[#042849] sm:h-[260px] md:absolute md:inset-y-0 md:left-[51%] md:right-0 md:h-auto md:w-auto">
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/images/hero/home-sm.jpg" />
+              <img
+                src="/images/hero/home.jpg"
+                alt="Gia đình cùng xem nội dung trên máy tính bảng"
+                width={1440}
+                height={960}
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
+                className="h-full w-full object-cover object-[50%_20%] sm:object-[50%_28%] md:object-[50%_38%]"
+              />
+            </picture>
+          </div>
+
+          {/* Left copy column inside 1200px Concept A frame */}
+          <div className="relative z-10 mx-auto grid max-w-[1200px] md:grid-cols-2">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-5 md:py-12 md:pr-8 lg:py-14 min-[1240px]:px-0">
+              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] font-semibold text-[#E4F2FF] md:text-[14.5px]">
+                <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-white" />
+                {isHome ? (
+                  <>
+                    <span>Cần Thơ</span>
+                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#E4F2FF]" />
+                    <span>Sóc Trăng</span>
+                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#E4F2FF]" />
+                    <span>Hậu Giang</span>
+                  </>
+                ) : (
+                  <span>{badge}</span>
+                )}
+              </p>
+
+              <h1 className="mt-1.5 text-[27px] font-extrabold leading-[1.1] tracking-[-0.03em] text-white sm:mt-2 md:mt-4 md:text-[42px] md:leading-[1.12] lg:text-[48px]">
+                {isHome ? (
+                  <>
+                    Lắp mạng FPT
+                    <br />
+                    <span className="text-[#FFAA72]">Wi-Fi 6 siêu tốc</span>
+                  </>
+                ) : (
+                  headline
+                )}
+              </h1>
+
+              <p className="mt-1.5 max-w-[460px] text-[14.5px] leading-snug text-[#E4F2FF] md:mt-3.5 md:text-[18px] md:leading-relaxed">
+                {subheadline ? (
+                  subheadline
+                ) : (
+                  <>
+                    Tốc độ đến <strong className="font-bold text-white">1 Gbps</strong>, chỉ từ{" "}
+                    <strong className="font-bold text-white">{heroPriceText}/tháng</strong>
+                  </>
+                )}
+              </p>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2.5 md:mt-7 md:gap-3">
+                <a
+                  href="#lead-form"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[#D04400] px-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#B93800] active:bg-[#9A2D00] md:min-h-[52px] md:flex-none md:gap-2 md:px-6 md:text-[15px]"
+                >
+                  <span>Đăng ký lắp đặt</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </a>
+                <a
+                  href="#bang-gia"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#B9D6EF] bg-transparent px-3 text-[14px] font-semibold text-white transition-colors hover:bg-white hover:text-[#063865] md:min-h-[52px] md:flex-none md:gap-2 md:px-6 md:text-[15px]"
+                >
+                  <span>Xem bảng giá</span>
+                  <ArrowDown aria-hidden="true" className="h-4 w-4 shrink-0" />
+                </a>
               </div>
+
+              <p className="mt-2 text-[11.5px] font-medium leading-snug text-[#CBD5E1] md:mt-4 md:text-[12.5px] md:leading-normal">
+                {isHome
+                  ? badge || "Đại lý tiếp nhận đăng ký Lắp Mạng FPT"
+                  : "Kênh đại lý tiếp nhận đăng ký dịch vụ FPT Telecom"}{" "}
+                · Giá đã gồm 10% VAT
+              </p>
             </div>
-            {compact ? null : television ? (
+          </div>
+        </section>
+
+        {/* Concept A Featured Plans + Preserved Inline CoverageCheckForm (#lead-form) */}
+        <section
+          id="goi-noi-bat"
+          className="border-b border-[#D6DFE8] bg-white py-5 md:py-10 lg:py-12"
+        >
+          <div className="mx-auto max-w-[1200px] px-4 min-[1240px]:px-0">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 md:mb-5">
+              <h2 className="text-[21px] font-extrabold tracking-tight text-[#063865] md:text-[28px]">
+                Gói cước nổi bật
+              </h2>
+              <Link
+                href="/bang-gia#so-sanh-nhanh"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-[14.5px] font-semibold text-[#0068B5] transition-colors hover:text-[#063865] hover:underline underline-offset-4"
+              >
+                <ArrowLeftRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                <span>So sánh hai gói</span>
+              </Link>
+            </div>
+
+            {!compact && <FeaturedPlans selected={selected} choose={choose} />}
+
+            <p className="mt-4 text-center text-[13.5px] text-[#475569]">
+              Giá đã gồm VAT. Cước và ưu đãi có thể thay đổi theo địa chỉ lắp đặt.
+            </p>
+
+            {/* Preserved registration form (#lead-form) — ZERO logic/tracking changes */}
+            <div className="mt-7 grid items-start gap-6 rounded-[8px] border border-[#D6DFE8] bg-[#F7F8FA] p-4 sm:p-6 lg:grid-cols-[1fr_440px] lg:items-center lg:gap-10 lg:p-8">
+              <div className="space-y-2.5">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-[#0068B5]">
+                  Đăng ký trực tuyến · Khảo sát 0đ
+                </p>
+                <h3 className="text-[22px] font-extrabold tracking-tight text-[#063865] sm:text-[26px]">
+                  Kiểm tra hạ tầng &amp; nhận tư vấn tại địa chỉ của bạn
+                </h3>
+                <p className="text-[15px] leading-relaxed text-[#475569]">
+                  Nhập địa chỉ lắp đặt để chuyên viên kiểm tra tuyến cáp quang FPT gần nhất, báo giá chính xác theo khu vực và hẹn lịch lắp đặt trong 24 giờ.
+                </p>
+                {campaignContext?.startsWith("fpt-") && (
+                  <a
+                    href="#khu-vuc"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-[#0068B5] hover:underline"
+                  >
+                    <MapPin aria-hidden="true" className="h-4 w-4" />
+                    <span>Xem khu vực lắp đặt</span>
+                  </a>
+                )}
+              </div>
+
+              <CoverageCheckForm
+                layout="compact"
+                defaultPackage={defaultPackage}
+                lockPackage={showPriorityCards}
+                selectedPackageId={selected}
+                onPlanChange={setSelected}
+                formLocation={campaignContext ? `hero-${campaignContext}` : "hero-mobile-form"}
+              />
+            </div>
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  // Service pages (/lap-mang-fpt, /wifi-6, /combo-ngoai-hang-anh, /truyen-hinh-fpt, /camera-fpt, /khuyen-mai)
+  return (
+    <section className="border-b border-[#1E3454] bg-[#063865] text-white">
+      <div className="mx-auto grid max-w-[1200px] items-center gap-6 px-4 py-7 sm:py-10 lg:grid-cols-[1.3fr_1fr] lg:gap-10 min-[1240px]:px-0">
+        <div className="min-w-0 space-y-4">
+          {badge && (
+            <p className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#FFAA72]">
+              <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <span>{badge}</span>
+            </p>
+          )}
+          <h1 className="text-[28px] font-extrabold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px] lg:text-[42px] [&_span]:text-[#FFAA72]">
+            {headline}
+          </h1>
+          <div className="text-[15px] leading-relaxed text-[#E4F2FF] sm:text-[16.5px]">
+            {subheadline ??
+              "Internet đến 1 Gbps và combo Ngoại hạng Anh tại Cần Thơ, Sóc Trăng và Hậu Giang."}
+          </div>
+
+          <div className="rounded-[8px] border border-[#244E78] bg-white p-4">
+            {television ? (
               <figure className="text-center">
-                <img src="/images/products/fpt-play-box-remote.webp" alt="FPT Play Box và điều khiển" width={540} height={450}
-                  className="mx-auto h-32 w-full object-contain sm:h-44" />
-                <figcaption className="text-xs leading-5 text-slate-600">
+                <img
+                  src="/images/products/fpt-play-box-remote.webp"
+                  alt="FPT Play Box và điều khiển"
+                  width={540}
+                  height={450}
+                  className="mx-auto h-32 w-full object-contain sm:h-40"
+                />
+                <figcaption className="mt-1 text-xs leading-5 text-[#475569]">
                   FPT Play Box · Thiết bị tùy gói cước
                 </figcaption>
               </figure>
-            ) : <Equipment camera={camera} showBox={!camera && path !== "/lap-mang-fpt" && path !== "/wifi-6"} />}
+            ) : (
+              <Equipment
+                camera={camera}
+                showBox={!camera && path !== "/lap-mang-fpt" && path !== "/wifi-6"}
+              />
+            )}
           </div>
-          {showPriorityCards && (
-            <>
-              <FeaturedPlans selected={selected} choose={choose} />
-              <a href="#bang-gia" className="flex min-h-11 items-center justify-center gap-2 text-sm font-bold text-fpt-dark hover:underline">Xem bảng giá <ArrowRight className="size-4" /></a>
-              <p className="text-xs leading-relaxed text-slate-600">
-                Giá gồm VAT. Thiết bị và ưu đãi tùy gói và khu vực.
-              </p>
-            </>
-          )}
+
           {camera && (
-            <a href="#san-pham-camera" className="inline-flex min-h-11 items-center gap-2 font-bold text-fpt-dark">
+            <a
+              href="#san-pham-camera"
+              className="inline-flex min-h-[44px] items-center gap-2 text-[14.5px] font-semibold text-[#FFAA72] hover:underline"
+            >
               So sánh camera trong nhà và ngoài trời <ArrowRight className="size-4" />
             </a>
           )}
-          {campaignContext?.startsWith("fpt-") && (
-            <a href="#khu-vuc" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-fpt-dark">
-              <MapPin className="size-4" /> Xem khu vực lắp đặt
-            </a>
-          )}
         </div>
-        <CoverageCheckForm layout="compact" defaultPackage={defaultPackage} lockPackage={showPriorityCards}
-          selectedPackageId={showPriorityCards ? selected : undefined} onPlanChange={showPriorityCards ? setSelected : undefined}
-          formLocation={campaignContext ? `hero-${campaignContext}` : "hero-mobile-form"} />
+
+        <CoverageCheckForm
+          layout="compact"
+          defaultPackage={defaultPackage}
+          lockPackage={false}
+          formLocation={campaignContext ? `hero-${campaignContext}` : "hero-mobile-form"}
+        />
       </div>
     </section>
   );

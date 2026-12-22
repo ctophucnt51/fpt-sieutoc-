@@ -49,7 +49,7 @@ export function ensureTrackingLoaded() {
         window.dataLayer?.push(arguments);
       };
     }
-    window.gtag("js", new Date());
+    // RootLayout already initialized the queue.
 
     if (googleAdsId && !googleAdsId.includes("YOUR_")) {
       window.gtag("config", googleAdsId, {
@@ -57,8 +57,9 @@ export function ensureTrackingLoaded() {
       });
     }
     if (ga4Id && !ga4Id.includes("YOUR_")) {
+      // TrafficTracker owns page views, including the initial navigation.
       window.gtag("config", ga4Id, {
-        page_path: window.location.pathname,
+        send_page_view: false,
       });
     }
   }
@@ -108,7 +109,7 @@ export default function TrackingLoader() {
   const siteConfig = useSiteConfig();
   const googleAdsId = siteConfig.tracking.googleAdsId;
   const facebookPixelId = siteConfig.tracking.facebookPixelId;
-  const ga4Id = (siteConfig.tracking as any)?.googleAnalyticsId;
+  const ga4Id = siteConfig.tracking.enableGa4 ? siteConfig.tracking.googleAnalyticsId : undefined;
 
   useEffect(() => {
     trackingConfigCache = {

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { trackUx } from "@/lib/planUx";
 import CoverageCheckForm from "./CoverageCheckForm";
 
 interface LeadModalProps {
@@ -22,6 +23,7 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
     if (isOpen && !dialog.open) {
       setOpened(true);
       dialog.showModal();
+      trackUx("form_open", "lead-modal-form");
       dialog.querySelector<HTMLButtonElement>('[aria-label="Đóng cửa sổ"]')?.focus({ preventScroll: true });
     } else if (!isOpen && dialog.open) {
       dialog.close();
@@ -45,7 +47,7 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[22px] bg-transparent p-0 backdrop:bg-slate-950/55 sm:inset-0 sm:m-auto sm:w-[calc(100%_-_2rem)] sm:max-w-lg sm:rounded-[22px]"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[8px] border border-[#D6DFE8] bg-transparent p-0 backdrop:bg-[#063865]/60 sm:inset-0 sm:m-auto sm:w-[calc(100%_-_2rem)] sm:max-w-lg sm:rounded-[8px]"
     >
       {(isOpen || opened) && (
         <div className="bg-white pb-[env(safe-area-inset-bottom)] sm:pb-0">

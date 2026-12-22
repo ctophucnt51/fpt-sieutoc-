@@ -71,7 +71,7 @@ export default function ProvinceLandingView({
         badge={`FPT ${shortName} • Hỗ Trợ Khảo Sát & Lắp Đặt 24h`}
         headline={
           <>
-            Lắp Mạng <span className="text-fpt-dark">FPT {shortName}</span>{" "}
+            Lắp Mạng <span className="text-[#FFAA72]">FPT {shortName}</span>{" "}
             <br className="hidden sm:inline" />
             Wi-Fi 6 và Combo FPT Play
           </>
@@ -83,17 +83,17 @@ export default function ProvinceLandingView({
         campaignContext={campaignContext}
       />
 
-      <section id="khu-vuc" className="scroll-mt-28 py-5 bg-white border-b border-[#E4E8ED]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div className="text-xs sm:text-sm font-bold text-slate-900 shrink-0">
+      <section id="khu-vuc" className="scroll-mt-28 border-b border-[#D6DFE8] bg-white py-5">
+        <div className="mx-auto max-w-[1200px] px-4 min-[1240px]:px-0">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="shrink-0 text-xs font-bold text-[#063865] sm:text-sm">
               Khu vực hạ tầng FPT {shortName} hỗ trợ lắp đặt nhanh:
             </div>
             <div className="flex flex-wrap gap-1.5">
               {districts.map((area) => (
                 <span
                   key={area}
-                  className="px-2.5 py-1 rounded-full bg-[#F4F6FB] border border-slate-200 text-[11px] font-semibold text-slate-700"
+                  className="rounded-[4px] border border-[#D6DFE8] bg-[#F7F8FA] px-2.5 py-1 text-[11.5px] font-semibold text-[#334155]"
                 >
                   {area}
                 </span>
@@ -103,14 +103,14 @@ export default function ProvinceLandingView({
         </div>
       </section>
 
-      <section className="py-8 sm:py-10 bg-[#F8FAFC] border-b border-[#E4E8ED]">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-fpt-dark">
+      <section className="border-b border-[#D6DFE8] bg-[#F7F8FA] py-8 sm:py-10">
+        <div className="mx-auto max-w-[1200px] space-y-6 px-4 min-[1240px]:px-0">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl space-y-1.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#0068B5]">
                 Hạ tầng thực tế tại {shortName}
               </p>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <h2 className="text-xl font-extrabold tracking-tight text-[#063865] sm:text-2xl">
                 Khảo Sát &amp; Lắp Đặt Internet FPT Tại {shortName}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">

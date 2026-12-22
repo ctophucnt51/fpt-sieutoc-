@@ -1,3 +1,4 @@
+import { exclusive, withWriter, writeAtomic } from "./fileTransaction";
 import fs from "fs";
 import path from "path";
 
@@ -31,39 +32,43 @@ function ensureEventsFile(): void {
     fs.mkdirSync(PERSISTENT_DIR, { recursive: true });
   }
   if (!fs.existsSync(EVENTS_FILE)) {
-    fs.writeFileSync(EVENTS_FILE, "[]", "utf8");
+    try { writeAtomic(EVENTS_FILE, "[]", true); }
+    catch (e) { if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e; }
   }
 }
 
 export function getGoogleAdsEvents(): GoogleAdsConversionEvent[] {
   ensureEventsFile();
-  try {
-    const raw = fs.readFileSync(EVENTS_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  const events = JSON.parse(fs.readFileSync(EVENTS_FILE, "utf8"));
+  if (!Array.isArray(events)) throw new Error("Invalid Ads store");
+  return events;
 }
 
 export function appendGoogleAdsEvent(
   event: Omit<GoogleAdsConversionEvent, "id" | "timestamp">
-): GoogleAdsConversionEvent {
-  ensureEventsFile();
-  const current = getGoogleAdsEvents();
-  const record: GoogleAdsConversionEvent = {
-    ...event,
-    id: `gads_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    timestamp: new Date().toISOString(),
-  };
+) {
+  return withWriter(EVENTS_FILE, () => {
+    ensureEventsFile();
+    const current = getGoogleAdsEvents();
+    if (event.eventType === "form_submit" &&
+        current.some(e => e.eventType === event.eventType && e.leadId === event.leadId)) return null;
+    const record: GoogleAdsConversionEvent = {
+      ...event,
+      id: `gads_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: new Date().toISOString(),
+    };
 
-  const next = [record, ...current].slice(0, MAX_EVENTS);
-  fs.writeFileSync(EVENTS_FILE, JSON.stringify(next, null, 2), "utf8");
-  return record;
+    const next = [record, ...current].slice(0, MAX_EVENTS);
+    writeAtomic(EVENTS_FILE, JSON.stringify(next, null, 2));
+    return record;
+  });
 }
 
 export function confirmGoogleAdsEvent(id: string): GoogleAdsConversionEvent | null {
-  ensureEventsFile();
+  return exclusive(EVENTS_FILE, () => confirmLocked(id));
+}
+
+function confirmLocked(id: string) {
   const current = getGoogleAdsEvents();
   const idx = current.findIndex((e) => e.id === id);
   if (idx === -1) return null;
@@ -74,11 +79,10 @@ export function confirmGoogleAdsEvent(id: string): GoogleAdsConversionEvent | nu
     confirmedAt: new Date().toISOString(),
   };
   current[idx] = updated;
-  fs.writeFileSync(EVENTS_FILE, JSON.stringify(current, null, 2), "utf8");
+  writeAtomic(EVENTS_FILE, JSON.stringify(current, null, 2));
   return updated;
 }
 
 export function clearGoogleAdsEvents(): void {
-  ensureEventsFile();
-  fs.writeFileSync(EVENTS_FILE, "[]", "utf8");
+  exclusive(EVENTS_FILE, () => writeAtomic(EVENTS_FILE, "[]"));
 }

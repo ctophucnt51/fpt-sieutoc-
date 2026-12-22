@@ -25,14 +25,14 @@ export default function KhuyenMaiPage() {
         formHeadline="ĐĂNG KÝ TƯ VẤN GÓI CƯỚC & THIẾT BỊ"
       />
 
-      <section className="mx-auto grid max-w-[1280px] gap-4 px-4 py-6 sm:grid-cols-2 lg:px-8">
-        <a href="/bang-gia#chinh-sach-uu-dai" className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-fpt-orange">
-          <h2 className="font-bold text-fpt-dark">Ưu đãi trả trước →</h2>
-          <p className="mt-2 text-sm">Xem điều kiện theo kỳ thanh toán và khu vực.</p>
+      <section className="mx-auto grid max-w-[1200px] gap-4 px-4 py-8 sm:grid-cols-2 min-[1240px]:px-0">
+        <a href="/bang-gia#chinh-sach-uu-dai" className="rounded-[8px] border border-[#D6DFE8] bg-white p-5 transition-colors hover:border-[#0068B5]">
+          <h2 className="font-bold text-[#063865]">Ưu đãi trả trước →</h2>
+          <p className="mt-2 text-sm text-[#475569]">Xem điều kiện theo kỳ thanh toán và khu vực.</p>
         </a>
-        <a href="/camera-fpt" className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-fpt-orange">
-          <h2 className="font-bold text-fpt-dark">Camera kèm Internet →</h2>
-          <p className="mt-2 text-sm">Xem thiết bị và chi phí lưu trữ theo gói.</p>
+        <a href="/camera-fpt" className="rounded-[8px] border border-[#D6DFE8] bg-white p-5 transition-colors hover:border-[#0068B5]">
+          <h2 className="font-bold text-[#063865]">Camera kèm Internet →</h2>
+          <p className="mt-2 text-sm text-[#475569]">Xem thiết bị và chi phí lưu trữ theo gói.</p>
         </a>
       </section>
       <SportsEplSection />

@@ -1,21 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { appendGoogleAdsEvent } from "@/lib/googleAdsStorage";
+import { getAllLeads } from "@/lib/leadStorage";
 import { sendHeldConversionTelegramAlert } from "@/lib/telegram";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const eventType =
-      body.eventType === "hotline_click" ||
-      body.eventType === "zalo_click" ||
-      body.eventType === "test"
-        ? body.eventType
-        : "form_submit";
-
-    // Only record conversions for completed form submissions (or explicit admin test)
+    const eventType = body.eventType;
     if (eventType !== "form_submit" && eventType !== "test") {
       return NextResponse.json({ success: true, ignored: "form_submit_only" });
+    }
+    if (eventType === "form_submit") {
+      if (typeof body.leadId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_-]{2,79}$/.test(body.leadId)) {
+        return NextResponse.json({ success: false }, { status: 400 });
+      }
+      if (!getAllLeads().some(row => row.id === body.leadId)) {
+        return NextResponse.json({ success: false }, { status: 400 });
+      }
     }
 
     if (!body.sendTo || typeof body.sendTo !== "string") {
@@ -26,7 +28,7 @@ export async function POST(request: NextRequest) {
     const status =
       body.status === "held_incognito" || isIncognito ? "held_incognito" : "sent";
 
-    const record = appendGoogleAdsEvent({
+    const record = await appendGoogleAdsEvent({
       eventType,
       sendTo: String(body.sendTo).slice(0, 120),
       conversionLabel: body.conversionLabel ? String(body.conversionLabel).slice(0, 120) : undefined,
@@ -44,6 +46,7 @@ export async function POST(request: NextRequest) {
       status,
     });
 
+    if (!record) return NextResponse.json({ success: true, ignored: "duplicate" });
     if (status === "held_incognito") {
       sendHeldConversionTelegramAlert({
         id: record.id,

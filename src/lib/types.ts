@@ -31,6 +31,8 @@ export interface LeadRecord extends LeadPayload {
   status: "new" | "contacted" | "surveyed" | "completed" | "cskh" | "cancelled";
   salesNotes?: string;
   updatedAt?: string;
+  outboxExpected?: boolean;
+  notificationChannel?: "worker" | "telegram";
 }
 
 export interface ApiResponse<T = unknown> {

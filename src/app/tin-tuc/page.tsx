@@ -33,23 +33,23 @@ export default function TinTucPage({
   ];
 
   return (
-    <div className="bg-[#F4F6FB] min-h-screen py-6 sm:py-8 lg:py-10">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="bg-[#F7F8FA] min-h-screen py-6 sm:py-8 lg:py-10">
+      <div className="max-w-[1200px] mx-auto px-4 min-[1240px]:px-0">
         {/* Section Header */}
         <div className="max-w-3xl mb-6 sm:mb-8">
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Tin tức &amp; cẩm nang FPT</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#063865] sm:text-4xl">Tin tức &amp; cẩm nang FPT</h1>
         </div>
 
-        {/* Category Filter Pills - White Glassmorphism */}
+        {/* Category Filter Pills - Concept A Square */}
         <div className="grid grid-cols-6 items-center gap-1.5 mb-6 sm:flex sm:gap-2 sm:mb-8">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               href={cat.id === "all" ? "/tin-tuc" : `/tin-tuc?category=${cat.id}`}
-              className={`col-span-2 inline-flex min-h-11 items-center justify-center px-1 rounded-xl text-xs font-bold whitespace-nowrap transition-colors [&:nth-child(n+4)]:col-span-3 sm:px-3 ${
+              className={`col-span-2 inline-flex min-h-11 items-center justify-center px-1 rounded-[6px] text-xs font-bold whitespace-nowrap transition-colors [&:nth-child(n+4)]:col-span-3 sm:px-3 ${
                 currentCategory === cat.id
-                  ? "bg-fpt-action text-white shadow-[0_2px_10px_rgba(194,65,12,0.3)]"
-                  : "bg-white text-[#2F364A] border border-[#E4E8ED] hover:border-orange-200 hover:text-fpt-dark shadow-[0_0_8px_-2px_rgba(243,112,33,0.06)]"
+                  ? "bg-[#063865] text-white"
+                  : "bg-white text-[#334155] border border-[#D6DFE8] hover:border-[#0068B5] hover:text-[#063865]"
               }`}
             >
               {cat.name}
@@ -59,12 +59,17 @@ export default function TinTucPage({
 
         {/* Featured Top Article (If on 'all' tab) */}
         {currentCategory === "all" && featuredArticle && (
-          <div className="mb-10 rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs hover:border-slate-300 transition-all group">
+          <div className="mb-8 rounded-[8px] bg-white border border-[#D6DFE8] overflow-hidden hover:border-[#0068B5] transition-colors group">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
               <div className="lg:col-span-7 overflow-hidden relative aspect-video self-center bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
                 <img
                   src={featuredArticle.thumbnail}
                   alt={featuredArticle.title}
+                  width={800}
+                  height={450}
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
                   className="h-full w-full object-contain"
                 />
 
@@ -116,13 +121,17 @@ export default function TinTucPage({
           {filteredArticles.filter(item => currentCategory !== "all" || item.id !== featuredArticle?.id).map((article) => (
             <div
               key={article.id}
-              className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all overflow-hidden flex flex-col justify-between group"
+              className="bg-white rounded-[8px] border border-[#D6DFE8] hover:border-[#0068B5] transition-colors overflow-hidden flex flex-col justify-between group"
             >
               <div>
                 <div className="relative overflow-hidden aspect-video bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
                   <img
                     src={article.thumbnail}
                     alt={article.title}
+                    width={800}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-contain"
                   />
 
@@ -174,8 +183,8 @@ export default function TinTucPage({
           ))}
         </div>
 
-        {/* Bottom Fast Consultation Banner - White Glassmorphism */}
-        <div className="mt-14 p-6 sm:p-8 rounded-2xl bg-white text-slate-900 text-center sm:text-left flex flex-col lg:flex-row items-center justify-between gap-6 border border-[#E4E8ED] shadow-[0_4px_16px_rgba(243,112,33,0.08)]">
+        {/* Bottom Fast Consultation Banner - Concept A */}
+        <div className="mt-12 p-6 sm:p-8 rounded-[8px] bg-white text-[#0F172A] text-center sm:text-left flex flex-col lg:flex-row items-center justify-between gap-6 border border-[#D6DFE8]">
           <div className="space-y-2">
             <h3 className="text-base sm:text-lg font-black tracking-tight text-slate-900">
               Cần Tư Vấn Khảo Sát Tuyến Cáp Nhanh Chóng?
@@ -205,14 +214,14 @@ export default function TinTucPage({
           <div className="flex items-center gap-3 shrink-0">
             <a
               href={siteConfig.contact.hotlineTel}
-              className="px-5 py-2.5 rounded-full fpt-primary-action font-bold text-xs shadow-[0_4px_16px_rgba(243,112,33,0.3)] transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer active:scale-95"
+              className="inline-flex min-h-[44px] px-5 rounded-[6px] bg-[#D04400] hover:bg-[#B93800] text-white font-semibold text-xs transition-colors items-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               <Phone className="w-3.5 h-3.5 fill-current" />
               <span>Gọi {siteConfig.contact.hotlineDisplay}</span>
             </a>
             <Link
               href="/#lead-form"
-              className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors whitespace-nowrap"
+              className="inline-flex min-h-[44px] items-center px-5 rounded-[6px] border border-[#78869B] bg-white hover:bg-[#EEF6FF] text-[#063865] font-semibold text-xs transition-colors whitespace-nowrap"
             >
               Đăng Ký Khảo Sát 0đ
             </Link>

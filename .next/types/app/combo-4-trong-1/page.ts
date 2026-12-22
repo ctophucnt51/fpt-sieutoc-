@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.gemini/antigravity/scratch/fpt-sieutoc/src/app/combo-4-trong-1/page.tsx
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/gofpt-final-rc/src/app/combo-4-trong-1/page.tsx
 import * as entry from '../../../../src/app/combo-4-trong-1/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

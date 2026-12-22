@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAllLeads, updateLead, deleteLead, getLeadStats } from "@/lib/leadStorage";
+import { getOutboxStats } from "@/lib/notificationOutbox";
 import { verifyAdminAuth } from "@/lib/adminAuth";
 
 export async function GET(request: NextRequest) {
@@ -28,11 +29,13 @@ export async function GET(request: NextRequest) {
   }
 
   const stats = getLeadStats();
+  const notificationOutbox = getOutboxStats();
 
   return NextResponse.json({
     success: true,
     leads,
     stats,
+    notificationOutbox,
     totalCount: leads.length,
   });
 }

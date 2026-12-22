@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useEffect, useId } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useSiteConfig } from "@/context/ConfigContext";
-import { captureAttribution } from "@/lib/trackingUtils";
-import { fbTracker } from "@/components/tracking/MetaPixel";
-import { googleTracker } from "@/components/tracking/GoogleAds";
+import { useLeadSubmission } from "@/lib/leadSubmission";
+import { trackUx } from "@/lib/planUx";
 
 interface LeadFormProps {
   defaultPackage?: string;
@@ -21,7 +20,6 @@ interface LeadFormProps {
   onClose?: () => void;
 }
 
-const DUPLICATE_STORAGE_KEY = "fpt_recent_submissions";
 
 type ServiceType = "Internet" | "Combo Ngoại Hạng Anh" | "Combo Tặng Camera";
 
@@ -36,6 +34,7 @@ export default function LeadForm({
 }: LeadFormProps) {
   const siteConfig = useSiteConfig();
   const router = useRouter();
+  const submitLead = useLeadSubmission();
   const pathname = usePathname();
   const formUid = useId();
   const fullnameId = `${formUid}-fullname`;
@@ -83,7 +82,7 @@ export default function LeadForm({
   // Validate số điện thoại Việt Nam 10 chữ số
   const validatePhone = (val: string) => {
     const cleaned = val.replace(/\s+/g, "").replace(/[-.]/g, "");
-    const vnPhoneRegex = /^(0|\+84)(3[2-9]|5[6|8|9]|7[0|6-9]|8[1-9]|9[0-9])[0-9]{7}$/;
+    const vnPhoneRegex = /^(0|\+84)(3[2-9]|5[689]|7[06-9]|8[1-9]|9[0-9])[0-9]{7}$/;
     if (!cleaned) {
       setPhoneError("Vui lòng nhập số điện thoại.");
       return false;
@@ -106,201 +105,34 @@ export default function LeadForm({
     }
   };
 
-  const isDuplicatePhone = (cleaned: string): boolean => {
-    try {
-      const raw = sessionStorage.getItem(DUPLICATE_STORAGE_KEY);
-      if (!raw) return false;
-      const list: { phone: string; time: number }[] = JSON.parse(raw);
-      const thirtyMinutesAgo = Date.now() - 30 * 60 * 1000;
-      return list.some((item) => item.phone === cleaned && item.time > thirtyMinutesAgo);
-    } catch {
-      return false;
-    }
-  };
-
-  const markPhoneSubmitted = (cleaned: string) => {
-    try {
-      const raw = sessionStorage.getItem(DUPLICATE_STORAGE_KEY);
-      const list: { phone: string; time: number }[] = raw ? JSON.parse(raw) : [];
-      list.push({ phone: cleaned, time: Date.now() });
-      sessionStorage.setItem(DUPLICATE_STORAGE_KEY, JSON.stringify(list));
-    } catch {
-      // Ignore
-    }
-  };
+  const opened = useRef(false);
+  const started = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage(null);
-
-    if (honeypot) {
-      router.push("/cam-on");
+    const cleanedPhone = phone.replace(/[\s.-]/g, "");
+    if (honeypot || !validatePhone(cleanedPhone) || address.trim().length < 4 || fullName.trim().length < 2) {
+      trackUx("form_validation_error", formLocation);
+      setErrorMessage("Vui lòng kiểm tra họ tên, số điện thoại và địa chỉ lắp đặt.");
       return;
     }
-
-    const cleanedPhone = phone.replace(/\s+/g, "").replace(/[-.]/g, "");
-    if (!validatePhone(cleanedPhone)) {
-      return;
-    }
-
-    if (!address.trim()) {
-      setErrorMessage("Vui lòng nhập địa chỉ lắp đặt.");
-      return;
-    }
-
-    if (isDuplicatePhone(cleanedPhone)) {
-      setErrorMessage(
-        "Số điện thoại này vừa gửi đăng ký. Chuyên viên FPT sẽ liên hệ lại bạn ngay!"
-      );
-      return;
-    }
-
     setIsSubmitting(true);
-
     try {
-      const fraudBlock =
-        typeof window !== "undefined" ? (window as any).__fptFraudBlock : null;
-      if (fraudBlock?.blocked && fraudBlock?.policy?.blockForm) {
-        setErrorMessage(
-          "Hệ thống phát hiện bạn truy cập lặp lại nhiều lần (spam) nên đã chặn thao tác gửi đăng ký từ thiết bị/mạng này."
-        );
-        setIsSubmitting(false);
-        return;
-      }
-
-      const attribution = captureAttribution();
-      const eventId = `lead_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-      const visitorId =
-        typeof localStorage !== "undefined" ? localStorage.getItem("fpt_visitor_uid") || "" : "";
-
-      // 1. Gửi vào máy chủ API nội bộ /api/leads để lưu trữ & bắn Telegram qua Cloudflare Worker
-      let leadId = `FPT-${Date.now().toString(36).toUpperCase()}`;
-      let internalSuccess = false;
-
-      try {
-        const internalRes = await fetch("/api/leads", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(visitorId ? { "x-fpt-visitor-id": visitorId } : {}),
-          },
-          body: JSON.stringify({
-            fullName: fullName.trim(),
-            phone: cleanedPhone,
-            address: address.trim(),
-            area: "Cần Thơ",
-            packageInterested: selectedService,
-            note: "",
-            agreeConsent: true,
-            landingPage: pathname || "/",
-            leadLocation: formLocation,
-            eventId: eventId,
-            website: honeypot,
-            ...attribution,
-          }),
-        });
-
-        if (internalRes.ok) {
-          internalSuccess = true;
-          const internalData = await internalRes.json();
-          if (internalData.leadId) {
-            leadId = internalData.leadId;
-          }
-        } else if (internalRes.status === 403) {
-          const blockedData = await internalRes.json().catch(() => ({}));
-          if (blockedData?.blocked) {
-            setErrorMessage(
-              blockedData.message ||
-                "Hệ thống phát hiện bạn truy cập lặp lại nhiều lần (spam) nên đã chặn thao tác gửi đăng ký từ thiết bị/mạng này."
-            );
-            setIsSubmitting(false);
-            return;
-          }
-        }
-      } catch (internalErr) {
-        console.warn("Internal leads API error:", internalErr);
-      }
-
-      // Dự phòng duy nhất: Nếu máy chủ API /api/leads gặp sự cố không phản hồi, gửi trực tiếp tới Cloudflare Worker để đảm bảo không thất thoát khách
-      if (!internalSuccess) {
-        try {
-          await fetch("https://form-fpt.cto-phucnt51.workers.dev/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: fullName.trim(),
-              phone: cleanedPhone,
-              address: address.trim(),
-              province: "can-tho",
-              area: "Cần Thơ",
-              package: selectedService,
-              package_interest: selectedService,
-              plan: selectedService,
-              service: selectedService,
-              packageInterested: selectedService,
-              form_location: formLocation,
-              formLocation: formLocation,
-              note: "",
-              source: attribution.utm_source || "direct",
-              campaign: attribution.utm_campaign || undefined,
-              medium: attribution.utm_medium || undefined,
-              term: attribution.utm_term || undefined,
-              content: attribution.utm_content || undefined,
-              fbclid: attribution.fbclid || undefined,
-              gclid: attribution.gclid || undefined,
-              utm_source: attribution.utm_source || "",
-              utm_medium: attribution.utm_medium || "",
-              utm_campaign: attribution.utm_campaign || "",
-              utm_content: attribution.utm_content || "",
-              utm_term: attribution.utm_term || "",
-              page_url: typeof window !== "undefined" ? window.location.href : "https://gofpt.vn",
-              page_path: pathname || "/",
-              referrer: typeof document !== "undefined" ? document.referrer : "",
-              submitted_at: new Date().toISOString(),
-              user_agent: typeof navigator !== "undefined" ? navigator.userAgent : "",
-            }),
-          });
-        } catch (cfErr: unknown) {
-          console.warn("Fallback Cloudflare Worker dispatch warning:", cfErr);
-        }
-      }
-
-      markPhoneSubmitted(cleanedPhone);
-
-      // 3. Kích hoạt Tracking Pixel & Google Ads
-      fbTracker.lead(eventId, selectedService);
-      googleTracker.formConversion(selectedService, leadId);
-
-      // 4. Lưu thông tin trang Cảm Ơn
-      try {
-        sessionStorage.setItem(
-          "fpt_lead_confirmation",
-          JSON.stringify({
-            leadId,
-            fullName: fullName.trim(),
-            phone: cleanedPhone.slice(-4),
-            packageInterested: selectedService,
-            area: address.trim(),
-            timestamp: new Date().toLocaleTimeString("vi-VN"),
-          })
-        );
-      } catch {
-        // Ignore
-      }
-
-      if (onSuccess) {
-        onSuccess();
-      }
-
-      // 5. Chuyển hướng tới trang Cảm Ơn
+      const leadId = await submitLead({
+        fullName: fullName.trim(), phone: cleanedPhone, address: address.trim(), packageInterested: selectedService,
+        landingPage: pathname || "/", leadLocation: formLocation,
+      });
+      if (!leadId) return;
+      started.current = opened.current = false;
+      setFullName("");
+      setPhone("");
+      setAddress("");
+      onSuccess?.();
       router.push(`/cam-on?code=${leadId}`);
-    } catch (err: unknown) {
-      console.error("Submission failed:", err);
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Có lỗi xảy ra. Quý khách vui lòng gọi Hotline trực tiếp.";
-      setErrorMessage(message);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
     }
@@ -339,12 +171,21 @@ export default function LeadForm({
 
       {/* Thông báo lỗi nếu có */}
       {errorMessage && (
-        <div className="mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 font-semibold text-xs leading-snug shadow-2xs">
-          {errorMessage}
+        <div role="alert" className="mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 font-semibold text-xs leading-snug shadow-2xs">
+          {errorMessage}<br /><a className="font-bold underline" href={siteConfig.contact.hotlineTel}>Gọi {siteConfig.contact.hotlineDisplay}</a>
+            {siteConfig.contact.zaloUrl && <> · <a className="font-bold underline" href={siteConfig.contact.zaloUrl} target="_blank" rel="noopener noreferrer">Chat Zalo</a></>}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-4 sm:mt-5">
+      <form onSubmit={handleSubmit} noValidate
+        onFocusCapture={() => {
+          if (!opened.current) trackUx("form_open", formLocation);
+          opened.current = true;
+        }}
+        onInput={() => {
+          if (!started.current) trackUx("form_start", formLocation);
+          started.current = true;
+        }} className="mt-4 sm:mt-5">
         {/* Trường chống spam honeypot */}
         <input
           type="text"
@@ -366,6 +207,7 @@ export default function LeadForm({
             <input
               id={fullnameId}
               type="text"
+              readOnly={isSubmitting}
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
@@ -381,6 +223,7 @@ export default function LeadForm({
             <input
               id={phoneId}
               type="tel"
+              readOnly={isSubmitting}
               required
               value={phone}
               onChange={handlePhoneChange}
@@ -405,6 +248,7 @@ export default function LeadForm({
             <input
               id={addressId}
               type="text"
+              readOnly={isSubmitting}
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
