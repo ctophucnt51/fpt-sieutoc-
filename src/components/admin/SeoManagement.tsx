@@ -28,6 +28,7 @@ import {
   LayoutDashboard,
   MousePointer2,
   Eye,
+  ChevronDown,
 } from "lucide-react";
 
 interface PublicSeoConfig {
@@ -71,7 +72,8 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
   const [checkingSingleId, setCheckingSingleId] = useState<string | null>(null);
   const [dateRange, setDateRange] = useState<"7d" | "28d" | "90d">("28d");
 
-  // Watchlist add state
+  // Watchlist add & collapse state (default collapsed)
+  const [showWatchlistPanel, setShowWatchlistPanel] = useState(false);
   const [newKeyword, setNewKeyword] = useState("");
   const [newTargetUrl, setNewTargetUrl] = useState("/");
   const [querySearch, setQuerySearch] = useState("");
@@ -524,46 +526,76 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
             ))}
           </dl>
 
-          {/* Watchlist Target Keywords + Top 1-3 Competitors */}
+          {/* Watchlist Target Keywords + Top 1-3 Competitors (Collapsible, collapsed by default) */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div>
-                <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-fpt-orange" />
-                  <span>Từ khóa và top 3 đối thủ ({watchlist.length})</span>
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Thứ hạng và đối thủ trong khu vực{" "}
-                  <strong>{serperSettings?.location || "Can Tho, Vietnam"}</strong>.
-                </p>
-              </div>
+            <div className={`p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${showWatchlistPanel ? "border-b border-slate-100" : ""}`}>
+              <button
+                type="button"
+                onClick={() => setShowWatchlistPanel((prev) => !prev)}
+                aria-expanded={showWatchlistPanel}
+                className="flex items-start sm:items-center justify-between gap-3 text-left flex-1 group cursor-pointer"
+              >
+                <div>
+                  <h3 className="text-base font-black text-slate-900 flex items-center gap-2 group-hover:text-fpt-orange transition-colors">
+                    <Trophy className="w-4 h-4 text-fpt-orange shrink-0" />
+                    <span>Từ khóa và top 3 đối thủ ({watchlist.length})</span>
+                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
+                      {showWatchlistPanel ? "Thu gọn" : "Sổ ra xem"}
+                    </span>
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Thứ hạng và đối thủ trong khu vực{" "}
+                    <strong>{serperSettings?.location || "Can Tho, Vietnam"}</strong>
+                    {!showWatchlistPanel && watchlist.length > 0 && (
+                      <span>
+                        {" "}
+                        • Đã vào Top 10:{" "}
+                        <strong className="text-emerald-700">
+                          {watchlist.filter((k) => k.serpPosition && k.serpPosition <= 10).length}/{watchlist.length}
+                        </strong>
+                      </span>
+                    )}
+                    .
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 group-hover:bg-orange-50 text-slate-700 group-hover:text-fpt-orange text-xs font-bold shrink-0 transition-colors">
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      showWatchlistPanel ? "rotate-180" : ""
+                    }`}
+                  />
+                </span>
+              </button>
 
-              <form onSubmit={handleAddKeyword} className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  value={newKeyword}
-                  onChange={(e) => setNewKeyword(e.target.value)}
-                  placeholder="Nhập từ khóa mới..."
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-fpt-orange min-w-[180px]"
-                />
-                <input
-                  type="text"
-                  value={newTargetUrl}
-                  onChange={(e) => setNewTargetUrl(e.target.value)}
-                  placeholder="URL đích (VD: /bang-gia)"
-                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-fpt-orange w-[130px]"
-                />
-                <button
-                  type="submit"
-                  className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Thêm Key</span>
-                </button>
-              </form>
+              {showWatchlistPanel && (
+                <form onSubmit={handleAddKeyword} className="flex flex-wrap items-center gap-2 shrink-0">
+                  <input
+                    type="text"
+                    value={newKeyword}
+                    onChange={(e) => setNewKeyword(e.target.value)}
+                    placeholder="Nhập từ khóa mới..."
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-fpt-orange min-w-[180px]"
+                  />
+                  <input
+                    type="text"
+                    value={newTargetUrl}
+                    onChange={(e) => setNewTargetUrl(e.target.value)}
+                    placeholder="URL đích (VD: /bang-gia)"
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-fpt-orange w-[130px]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Thêm Key</span>
+                  </button>
+                </form>
+              )}
             </div>
 
-            <div role="region" aria-label="Thứ hạng và đối thủ" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+            {showWatchlistPanel && (
+              <div role="region" aria-label="Thứ hạng và đối thủ" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
               <table role="table" className={`${styles.table} w-full min-w-[36rem] [&_th]:whitespace-nowrap text-left text-xs`}>
                 <thead role="rowgroup" className="bg-slate-50 text-slate-600 font-bold border-b border-slate-100">
                   <tr role="row">
@@ -708,7 +740,8 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
                   })}
                 </tbody>
               </table>
-            </div>
+              </div>
+            )}
           </div>
 
           {/* All Top Queries from GSC + Top Pages */}
