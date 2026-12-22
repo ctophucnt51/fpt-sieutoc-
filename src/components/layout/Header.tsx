@@ -170,8 +170,8 @@ function Wordmark({ onClick }: { onClick?: () => void }) {
         decoding="async"
         className="h-[26px] w-auto min-[360px]:h-[30px] lg:h-[26px] xl:h-[30px]"
       />
-      <span aria-hidden="true" className="h-5 w-px bg-[#CBD5E1]" />
-      <span className="inline-flex items-baseline gap-1 whitespace-nowrap text-[13px] font-extrabold leading-none tracking-[-0.03em] text-[#0F172A] min-[360px]:text-[14.5px] lg:text-[13.5px] xl:text-[15px]">
+      <span aria-hidden="true" className="h-[18px] w-px translate-y-[1px] bg-[#CBD5E1]" />
+      <span className="inline-flex translate-y-[2px] items-center gap-1 whitespace-nowrap text-[13px] font-extrabold leading-none tracking-[-0.03em] text-[#0F172A] min-[360px]:text-[14.5px] lg:text-[13.5px] xl:text-[15px]">
         <span>FPT</span>
         <span className="text-[#D04400]">Siêu Tốc</span>
       </span>
