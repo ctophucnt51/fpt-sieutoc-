@@ -91,8 +91,7 @@ export default function PricingSection({
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             {filteredPackages.map((pkg, position) => {
-              const [startingPrice, ...otherPrices] = pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/);
-              const hasPriceRange = otherPrices.length > 0;
+              const [startingPrice] = pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/);
               const isCombo = pkg.category === "combo";
               const showCamera = [...(pkg.features || []), ...(pkg.equipment || [])].some((t) => /camera/i.test(t));
 
@@ -116,7 +115,7 @@ export default function PricingSection({
                       <h3 className="mt-0.5 break-words text-[20px] font-bold leading-tight tracking-tight text-[#0F172A]">{pkg.name}</h3>
 
                       <p className="mt-3 text-[12px] font-medium text-[#475569]">
-                        {hasPriceRange ? "Cước tháng từ" : "Cước tháng"}
+                        Cước tháng
                       </p>
                       <p className="mt-0.5 leading-none">
                         <strong className={`text-[28px] font-extrabold tracking-tight tabular-nums xl:text-[32px] ${isCombo ? "text-[#0068B5]" : "text-[#D04400]"}`}>
@@ -124,7 +123,6 @@ export default function PricingSection({
                         </strong>
                       </p>
                       <p className="mt-1.5 text-[12px] leading-snug text-[#475569]">
-                        {hasPriceRange ? <><span className="font-semibold text-[#0F172A]">{pkg.priceDisplay}</span> tùy khu vực · </> : null}
                         Đã gồm VAT
                       </p>
                       {showCamera && (

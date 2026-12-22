@@ -120,7 +120,7 @@ function FeaturedPlans({
                   <strong
                     className={`text-[28px] font-extrabold tracking-[-0.04em] tabular-nums md:text-[32px] lg:text-[38px] ${accentColor}`}
                   >
-                    {pkg.priceDisplay}
+                    {pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/)[0]}
                   </strong>
                 </p>
                 {showCamera && (
