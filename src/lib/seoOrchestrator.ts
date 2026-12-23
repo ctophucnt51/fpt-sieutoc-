@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { applyKeywordRepairsToLists } from "./seoCadence";
+import { applyKeywordRepairsToLists, getPriorityUnindexedRoutes } from "./seoCadence";
 import { relatedServices, serviceLinks, candidates, rankedPage, routeOf, suggestedRoute } from "./seoTargets";
 import { defaultCopy, validMeta } from "./seoPages";
 import { measureChanges } from "./seoMeasure";
@@ -1406,6 +1406,23 @@ export async function runSeoMasterCycleAsync(options?: {
     const sitemapResult = await syncGoogleSitemap();
     googleSitemapSubmitted = sitemapResult.status === "accepted";
     if (sitemapResult.status === "error" && sitemapResult.message) sourceWarnings.push(sitemapResult.message);
+
+    // Push up to 10 highest-priority unindexed URLs to IndexNow once per VN day (Google does not support IndexNow).
+    const todayKey = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+    const priorityState = readMemoryFile<{ date?: string }>("indexnow-priority.json", {});
+    if (priorityState.date !== todayKey) {
+      const priorityRoutes = getPriorityUnindexedRoutes(
+        readMemoryFile<SeoInventoryItem[]>("inventory.json", []),
+        10
+      );
+      if (priorityRoutes.length > 0) {
+        const idxRes = await pingIndexNow(priorityRoutes);
+        if (idxRes.success) {
+          indexNowSubmitted += idxRes.submittedCount;
+          writeMemoryFile("indexnow-priority.json", { date: todayKey, urls: priorityRoutes });
+        }
+      }
+    }
   }
 
   let publication = options?.cadenceHoldReason
@@ -1697,6 +1714,7 @@ export function rollbackSeoChange(changeId: string): { success: boolean; message
 export async function dispatchTelegramSeoSummary(warnings: string[] = []): Promise<boolean> {
   const state = getFullSeoIntelligenceState();
   const pendingTasks = state.tasks.filter((t) => t.status === "pending").slice(0, 3);
+  const priorityIndex = getPriorityUnindexedRoutes(state.inventory, 5);
   const seo = getSeoConfig();
 
   return sendSeoReportAlert({
@@ -1708,6 +1726,7 @@ export async function dispatchTelegramSeoSummary(warnings: string[] = []): Promi
       `Tổng URL đang theo dõi: ${state.inventory.length}`,
       `Từ khóa trong Mapping: ${state.keywords.length}`,
       `Lead từ Organic Search: ${state.conversions.organicLeads}/${state.conversions.totalLeads}`,
+      ...(priorityIndex.length ? [`Ưu tiên Request Index GSC: ${priorityIndex.join(", ")}`] : []),
       ...warnings.map(warning => `Cảnh báo: ${warning}`),
     ],
     actionItems: pendingTasks.map((t) => `[${t.priority}] ${t.title}`),

@@ -1,4 +1,5 @@
 import type { Article } from "@/types/article";
+import { DUPLICATE_ARTICLE_REDIRECTS, REDIRECTED_ARTICLE_SLUGS } from "@/config/seoRedirects";
 import { normalizeBaseSlug, normalizeViDedupText } from "@/lib/articleStorage";
 import type { SeoInventoryItem, SeoKeywordMapItem } from "@/lib/seoMemory";
 import type { WatchlistKeyword } from "@/lib/seoStorage";
@@ -248,7 +249,7 @@ export function computeKeywordMappingRepairs(
   items: { keyword: string; targetUrl: string }[],
   articles: Pick<Article, "slug" | "title" | "published">[]
 ): { updates: Map<number, string>; changes: KeywordRepairChange[] } {
-  const published = articles.filter((a) => a.published);
+  const published = articles.filter((a) => a.published && !REDIRECTED_ARTICLE_SLUGS.has(a.slug));
   const existingSlugs = new Set(published.map((a) => a.slug));
   const updates = new Map<number, string>();
   const changes: KeywordRepairChange[] = [];
@@ -261,9 +262,16 @@ export function computeKeywordMappingRepairs(
     const normKw = ` ${normalizeViDedupText(kw)} `;
     const areas = areaMarkersOf(kw);
 
-    // 1. Broken /tin-tuc/<slug> target
+    // 1. Redirected or broken /tin-tuc/<slug> target
     if (current.startsWith("/tin-tuc/")) {
-      const slug = current.slice("/tin-tuc/".length).split(/[?#]/)[0];
+      const cleanPath = current.split(/[?#]/)[0];
+      const redirectRule = DUPLICATE_ARTICLE_REDIRECTS.find((r) => r.source === cleanPath);
+      if (redirectRule) {
+        updates.set(i, redirectRule.destination);
+        changes.push({ keyword: kw, from: current, to: redirectRule.destination, reason: "Chuyển từ bài trùng 301 về trang chuẩn" });
+        continue;
+      }
+      const slug = cleanPath.slice("/tin-tuc/".length);
       if (!existingSlugs.has(slug)) {
         const matched = bestMatchingArticle(kw, slug, published);
         if (matched && `/tin-tuc/${matched.slug}` !== current) {
@@ -333,4 +341,57 @@ export function applyKeywordRepairsToLists(params: {
     watchlistChanged: wlPlan.updates.size,
     changes: [...kwPlan.changes, ...wlPlan.changes],
   };
+}
+
+const PRIORITY_INDEX_ORDER = [
+  "/lap-mang-fpt",
+  "/bang-gia",
+  "/wifi-6",
+  "/combo-ngoai-hang-anh",
+  "/camera-fpt",
+  "/fpt-soc-trang",
+  "/fpt-hau-giang",
+  "/truyen-hinh-fpt",
+  "/khuyen-mai",
+  "/quy-trinh-lap-dat",
+  "/hoi-dap",
+  "/tin-tuc",
+  "/fpt-can-tho",
+  "/",
+];
+
+/**
+ * Returns the highest-value unindexed routes (excluding 301-redirected duplicates)
+ * for daily IndexNow push and manual GSC Request Indexing checklist.
+ */
+export function getPriorityUnindexedRoutes(
+  inventory: Pick<SeoInventoryItem, "route" | "indexable" | "score" | "googleIndex">[],
+  limit = 10
+): string[] {
+  const seen = new Set<string>();
+  const eligible = inventory.filter((item) => {
+    if (!item.indexable || !item.route || seen.has(item.route)) return false;
+    if (item.googleIndex?.verdict === "PASS") return false;
+    if (item.route.startsWith("/tin-tuc/") && REDIRECTED_ARTICLE_SLUGS.has(item.route.slice("/tin-tuc/".length))) {
+      return false;
+    }
+    if (item.route === "/chinh-sach-bao-mat" || item.route === "/dieu-khoan") return false;
+    seen.add(item.route);
+    return true;
+  });
+
+  const priorityRank = (route: string) => {
+    const idx = PRIORITY_INDEX_ORDER.indexOf(route);
+    return idx === -1 ? 999 : idx;
+  };
+
+  return eligible
+    .sort((a, b) => {
+      const ra = priorityRank(a.route);
+      const rb = priorityRank(b.route);
+      if (ra !== rb) return ra - rb;
+      return (b.score ?? 0) - (a.score ?? 0);
+    })
+    .slice(0, limit)
+    .map((item) => item.route);
 }

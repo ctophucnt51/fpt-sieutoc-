@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { siteConfig } from "@/config/siteConfig";
+import { REDIRECTED_ARTICLE_SLUGS } from "@/config/seoRedirects";
 import { getAllArticles } from "@/lib/articleStorage";
 
 export const dynamic = "force-dynamic";
@@ -97,7 +98,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   try {
-    const articles = getAllArticles(false);
+    const articles = getAllArticles(false).filter(
+      (a) => a.published && !REDIRECTED_ARTICLE_SLUGS.has(a.slug)
+    );
     const articleRoutes: MetadataRoute.Sitemap = articles.map((a) => ({
       url: `${baseUrl}/tin-tuc/${a.slug}`,
       lastModified: validModifiedDate(a.updatedAt || a.createdAt),

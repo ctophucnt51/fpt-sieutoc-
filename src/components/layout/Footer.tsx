@@ -214,6 +214,23 @@ export default function Footer() {
           </section>
         </div>
 
+        {/* Regional Coverage Links (crawlable SSR links from every page, incl. indexed / & /fpt-can-tho) */}
+        <nav
+          aria-label="Khu vực phục vụ"
+          className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-[#2C4260] py-3.5 text-[13.5px]"
+        >
+          <span className="font-semibold text-[#93C5FD]">Khu vực nổi bật:</span>
+          <Link href="/fpt-can-tho" className="inline-flex min-h-[36px] items-center font-medium text-[#E2EAF4] underline-offset-4 transition-colors hover:text-white hover:underline">
+            Lắp mạng FPT Cần Thơ
+          </Link>
+          <Link href="/fpt-soc-trang" className="inline-flex min-h-[36px] items-center font-medium text-[#E2EAF4] underline-offset-4 transition-colors hover:text-white hover:underline">
+            Lắp mạng FPT Sóc Trăng
+          </Link>
+          <Link href="/fpt-hau-giang" className="inline-flex min-h-[36px] items-center font-medium text-[#E2EAF4] underline-offset-4 transition-colors hover:text-white hover:underline">
+            Lắp mạng FPT Hậu Giang
+          </Link>
+        </nav>
+
         {/* Legal & Back-to-top strip (Concept A border #44546B) */}
         <div className="border-t border-[#44546B] py-5">
           <p className="text-[12.5px] leading-relaxed text-[#CBD5E1]">
