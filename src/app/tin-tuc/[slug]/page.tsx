@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import BreadcrumbTrail from "@/components/layout/BreadcrumbTrail";
 import { getArticleBySlug, getAllArticles } from "@/lib/articleStorage";
+import OptPicture from "@/components/ui/OptPicture";
 import { siteConfig } from "@/config/siteConfig";
 import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
 import {
@@ -160,11 +161,12 @@ export default function ArticleDetailPage({
             {/* Featured Image */}
             {article.thumbnail && (
               <div className="rounded-[8px] overflow-hidden border border-[#D6DFE8] bg-[#F7F8FA] flex items-center justify-center">
-                <img
+                <OptPicture
                   src={article.thumbnail}
                   alt={article.title}
                   width={800}
                   height={450}
+                  sizes="(max-width: 1023px) 100vw, 760px"
                   fetchPriority="high"
                   loading="eager"
                   decoding="async"

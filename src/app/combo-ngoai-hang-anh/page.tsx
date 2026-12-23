@@ -2,6 +2,7 @@ import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import SportsEplSection from "@/components/home/SportsEplSection";
+import LifestyleStrip from "@/components/home/LifestyleStrip";
 import PricingSection from "@/components/home/PricingSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
@@ -31,6 +32,8 @@ export default function ComboNgoaiHangAnhPage() {
       />
 
       <SportsEplSection />
+
+      <LifestyleStrip variant="entertainment" />
 
       <PricingSection
         initialTab="combo"

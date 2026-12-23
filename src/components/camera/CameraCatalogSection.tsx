@@ -327,7 +327,7 @@ export default function CameraCatalogSection() {
                   Ưu Đãi Đặc Biệt: Lắp Internet FPT Được Tặng 1 Camera AI (Miễn Phí Lưu Trữ)
                 </h4>
                 <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                  Áp dụng cho khách hàng đăng ký mới gói Internet Wi-Fi 6 FPT theo chương trình khuyến mãi hiện hành. Tặng kèm 1 Camera FPT AI và miễn phí gói lưu trữ Cloud theo điều kiện gói cước &amp; kỳ thanh toán.
+                  Áp dụng cho khách hàng đăng ký mới gói Combo Internet FPT theo chương trình khuyến mãi hiện hành. Tặng 1 Camera FPT và miễn phí gói lưu trữ Cloud theo điều kiện gói cước &amp; kỳ thanh toán.
                 </p>
               </div>
             </div>

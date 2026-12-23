@@ -144,15 +144,27 @@ export default function SportsEplSection() {
                 </div>
 
                 <div className="overflow-hidden rounded-[6px] border border-[#244E78]">
-                  <img
-                    src="/images/banners/xem-bong-da-tai-nha.webp"
-                    alt="Gia đình xem bóng đá trên TV tại nhà"
-                    width={1200}
-                    height={480}
-                    loading="lazy"
-                    decoding="async"
-                    className="block h-auto w-full"
-                  />
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcSet="/images/lifestyle/football-home-480.avif 480w, /images/lifestyle/football-home-800.avif 800w"
+                      sizes="(max-width: 767px) 100vw, 480px"
+                    />
+                    <source
+                      type="image/webp"
+                      srcSet="/images/lifestyle/football-home-480.webp 480w, /images/lifestyle/football-home-800.webp 800w"
+                      sizes="(max-width: 767px) 100vw, 480px"
+                    />
+                    <img
+                      src="/images/lifestyle/football-home-480.webp"
+                      alt="Gia đình xem bóng đá trên TV tại nhà"
+                      width={800}
+                      height={600}
+                      loading="lazy"
+                      decoding="async"
+                      className="block aspect-[4/3] w-full object-cover"
+                    />
+                  </picture>
                 </div>
 
                 <ul className="space-y-2 text-[13px] sm:text-sm text-[#E4F2FF]">
@@ -174,7 +186,7 @@ export default function SportsEplSection() {
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[#FFAA72] shrink-0" />
-                    <span>Tặng kèm 01 Camera FPT AI an ninh thông minh miễn phí</span>
+                    <span>Tặng 1 Camera FPT an ninh thông minh theo chính sách gói cước</span>
                   </li>
                 </ul>
 

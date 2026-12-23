@@ -170,8 +170,8 @@ function Wordmark({ onClick }: { onClick?: () => void }) {
         decoding="async"
         className="h-[26px] w-auto min-[360px]:h-[30px] lg:h-[26px] xl:h-[30px]"
       />
-      <span aria-hidden="true" className="h-[18px] w-px translate-y-[1px] bg-[#CBD5E1]" />
-      <span className="inline-flex translate-y-[2px] items-center gap-1 whitespace-nowrap text-[13px] font-extrabold leading-none tracking-[-0.03em] text-[#0F172A] min-[360px]:text-[14.5px] lg:text-[13.5px] xl:text-[15px]">
+      <span aria-hidden="true" className="h-[18px] w-px translate-y-[1px] bg-[#CBD5E1] lg:translate-y-0" />
+      <span className="inline-flex translate-y-[2px] items-center gap-1 whitespace-nowrap text-[13px] font-extrabold leading-none tracking-[-0.03em] text-[#0F172A] min-[360px]:text-[14.5px] lg:translate-y-0 lg:text-[13.5px] xl:text-[15px]">
         <span>FPT</span>
         <span className="text-[#D04400]">Siêu Tốc</span>
       </span>
@@ -361,7 +361,7 @@ export default function Header() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat với tư vấn viên qua Zalo"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] transition-colors hover:bg-[#EEF6FF]"
+      className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-[6px] transition-colors hover:bg-[#EEF6FF] md:inline-flex"
     >
       <img
         src="/images/icons/zalo.svg"
@@ -437,15 +437,15 @@ export default function Header() {
             }
           }}
           onKeyDown={(event) => handleTriggerKeyDown(event, id)}
-          className={`inline-flex h-[71px] items-center gap-0.5 whitespace-nowrap border-b-[3px] px-1.5 text-[12.5px] font-semibold transition-colors xl:gap-1 xl:px-2 xl:text-[13.5px] ${
+          className={`relative inline-flex h-[71px] items-center gap-0.5 whitespace-nowrap px-1.5 text-[12.5px] font-semibold leading-none transition-colors after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] xl:gap-1 xl:px-2 xl:text-[13.5px] ${
             isActive
-              ? "border-[#063865] text-[#063865]"
+              ? "text-[#063865] after:bg-[#063865]"
               : isOpen
-              ? "border-[#0068B5] bg-[#F7F8FA] text-[#0068B5]"
-              : "border-transparent text-[#063865] hover:bg-[#F7F8FA] hover:text-[#0068B5]"
+              ? "bg-[#F7F8FA] text-[#0068B5] after:bg-[#0068B5]"
+              : "text-[#063865] after:bg-transparent hover:bg-[#F7F8FA] hover:text-[#0068B5]"
           }`}
         >
-          <span>{label}</span>
+          <span className="leading-none">{label}</span>
           <ChevronDown
             aria-hidden="true"
             strokeWidth={1.85}
@@ -564,10 +564,10 @@ export default function Header() {
             <Link
               href="/camera-fpt"
               aria-current={isCurrent("/camera-fpt") ? "page" : undefined}
-              className={`inline-flex h-[71px] items-center whitespace-nowrap border-b-[3px] px-1.5 text-[12.5px] font-semibold transition-colors xl:px-2 xl:text-[13.5px] ${
+              className={`relative inline-flex h-[71px] items-center whitespace-nowrap px-1.5 text-[12.5px] font-semibold leading-none transition-colors after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] xl:px-2 xl:text-[13.5px] ${
                 isCurrent("/camera-fpt")
-                  ? "border-[#063865] text-[#063865]"
-                  : "border-transparent text-[#063865] hover:bg-[#F7F8FA] hover:text-[#0068B5]"
+                  ? "text-[#063865] after:bg-[#063865]"
+                  : "text-[#063865] after:bg-transparent hover:bg-[#F7F8FA] hover:text-[#0068B5]"
               }`}
             >
               Camera
@@ -575,10 +575,10 @@ export default function Header() {
             <Link
               href="/bang-gia"
               aria-current={isCurrent("/bang-gia") ? "page" : undefined}
-              className={`inline-flex h-[71px] items-center whitespace-nowrap border-b-[3px] px-1.5 text-[12.5px] font-semibold transition-colors xl:px-2 xl:text-[13.5px] ${
+              className={`relative inline-flex h-[71px] items-center whitespace-nowrap px-1.5 text-[12.5px] font-semibold leading-none transition-colors after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] xl:px-2 xl:text-[13.5px] ${
                 isCurrent("/bang-gia")
-                  ? "border-[#063865] text-[#063865]"
-                  : "border-transparent text-[#063865] hover:bg-[#F7F8FA] hover:text-[#0068B5]"
+                  ? "text-[#063865] after:bg-[#063865]"
+                  : "text-[#063865] after:bg-transparent hover:bg-[#F7F8FA] hover:text-[#0068B5]"
               }`}
             >
               Bảng giá
@@ -586,10 +586,10 @@ export default function Header() {
             <Link
               href="/khuyen-mai"
               aria-current={isCurrent("/khuyen-mai") ? "page" : undefined}
-              className={`inline-flex h-[71px] items-center whitespace-nowrap border-b-[3px] px-1.5 text-[12.5px] font-semibold transition-colors xl:px-2 xl:text-[13.5px] ${
+              className={`relative inline-flex h-[71px] items-center whitespace-nowrap px-1.5 text-[12.5px] font-semibold leading-none transition-colors after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] xl:px-2 xl:text-[13.5px] ${
                 isCurrent("/khuyen-mai")
-                  ? "border-[#063865] text-[#063865]"
-                  : "border-transparent text-[#063865] hover:bg-[#F7F8FA] hover:text-[#0068B5]"
+                  ? "text-[#063865] after:bg-[#063865]"
+                  : "text-[#063865] after:bg-transparent hover:bg-[#F7F8FA] hover:text-[#0068B5]"
               }`}
             >
               Khuyến mãi
@@ -603,10 +603,10 @@ export default function Header() {
               href={siteConfig.contact.hotlineTel}
               onClick={() => trackHotline("Header Hotline Pill")}
               aria-label={`Gọi tư vấn ${siteConfig.contact.hotlineDisplay}`}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-1.5 text-[14px] font-bold text-[#0068B5] transition-colors hover:bg-[#EEF6FF] hover:text-[#063865] xl:px-2"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] px-1.5 text-[14px] font-bold leading-none text-[#0068B5] transition-colors hover:bg-[#EEF6FF] hover:text-[#063865] xl:px-2"
             >
               <Phone aria-hidden="true" strokeWidth={2.1} className="h-[17px] w-[17px] shrink-0" />
-              <span className="hidden xl:inline">{siteConfig.contact.hotlineDisplay}</span>
+              <span className="hidden leading-none xl:inline">{siteConfig.contact.hotlineDisplay}</span>
             </a>
 
             {showZalo && (
@@ -631,9 +631,9 @@ export default function Header() {
               type="button"
               data-header-cta="true"
               onClick={() => openConsultation("Desktop Header CTA")}
-              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[#D04400] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#B93800] active:bg-[#9A2D00] xl:px-3.5 xl:text-[13.5px]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[6px] bg-[#D04400] px-3 text-[13px] font-semibold leading-none text-white transition-colors hover:bg-[#B93800] active:bg-[#9A2D00] xl:px-3.5 xl:text-[13.5px]"
             >
-              <span>Đăng ký ngay</span>
+              <span className="leading-none">Đăng ký ngay</span>
               <ArrowRight aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0" />
             </button>
           </div>

@@ -3,6 +3,7 @@ import HeroSection from "@/components/home/HeroSection";
 import PricingSection from "@/components/home/PricingSection";
 import Wifi6Explainer from "@/components/home/Wifi6Explainer";
 import SportsEplSection from "@/components/home/SportsEplSection";
+import LifestyleStrip from "@/components/home/LifestyleStrip";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
@@ -190,6 +191,8 @@ export default function ProvinceLandingView({
       <Wifi6Explainer />
 
       <SportsEplSection />
+
+      <LifestyleStrip variant="local" />
 
       <ProcessSection />
 

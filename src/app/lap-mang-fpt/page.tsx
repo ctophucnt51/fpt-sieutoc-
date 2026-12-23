@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import PricingSection from "@/components/home/PricingSection";
 import Wifi6Explainer from "@/components/home/Wifi6Explainer";
+import LifestyleStrip from "@/components/home/LifestyleStrip";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
@@ -36,6 +37,8 @@ export default function LapMangFptPage() {
       />
 
       <Wifi6Explainer />
+
+      <LifestyleStrip variant="wifi" />
 
       <ProcessSection />
 

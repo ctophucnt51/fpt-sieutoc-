@@ -127,7 +127,7 @@ export default function PricingSection({
                       </p>
                       {showCamera && (
                         <p className="mt-2 inline-flex items-center rounded-[4px] border border-[#B9D6EF] bg-[#EEF6FF] px-2 py-0.5 text-[11.5px] font-bold text-[#063865]">
-                          Tặng 1 Camera FPT AI
+                          Tặng 1 Camera FPT
                         </p>
                       )}
                     </div>

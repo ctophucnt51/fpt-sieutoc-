@@ -54,6 +54,7 @@ export default function LeadModal({ isOpen, selectedPackage, onClose }: LeadModa
           <CoverageCheckForm key={path + ":" + completed}
             id="modal-lead-form"
             layout="compact"
+            inModal
             lockPackage={!isGeneralModal}
             defaultPackage={isGeneralModal ? "Internet" : selectedPackage}
             formLocation="lead-modal-form"

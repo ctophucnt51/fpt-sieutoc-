@@ -4,6 +4,7 @@ import HeroSection from "@/components/home/HeroSection";
 import PricingSection from "@/components/home/PricingSection";
 import EquipmentSection from "@/components/home/EquipmentSection";
 import NewsTeaserSection from "@/components/home/NewsTeaserSection";
+import LifestyleStrip from "@/components/home/LifestyleStrip";
 import Wifi6Explainer from "@/components/home/Wifi6Explainer";
 import SportsEplSection from "@/components/home/SportsEplSection";
 import ProcessSection from "@/components/home/ProcessSection";
@@ -44,6 +45,11 @@ export default function HomePage() {
 
       {/* 4. Tin tức & tư vấn (Concept A xổ dọc liên kết bài viết thực tế) */}
       <NewsTeaserSection />
+
+      {/* 4b. Trải nghiệm gia đình (4 thẻ AI Lifestyle siêu nhẹ AVIF/WebP, lazy) */}
+      <RevealSection className="cv-auto">
+        <LifestyleStrip variant="home" />
+      </RevealSection>
 
       {/* 5. Wi-Fi 6 Advantage Explainer */}
       <RevealSection className="cv-auto">

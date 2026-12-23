@@ -87,7 +87,7 @@ function FeaturedPlans({
           ? [
               `Internet ${download(pkg)}, modem Wi-Fi 6`,
               "FPT Play và gần 170 kênh truyền hình",
-              showCamera ? "Ngoại hạng Anh bản quyền · Tặng Camera FPT AI" : "Ngoại hạng Anh bản quyền",
+              showCamera ? "Ngoại hạng Anh bản quyền · Tặng 1 Camera FPT" : "Ngoại hạng Anh bản quyền",
             ]
           : [
               `Tải xuống đến ${download(pkg)}`,
@@ -125,7 +125,7 @@ function FeaturedPlans({
                 </p>
                 {showCamera && (
                   <p className="mt-2 inline-flex items-center gap-1 rounded-[4px] border border-[#B9D6EF] bg-[#EEF6FF] px-2 py-0.5 text-[11.5px] font-bold text-[#063865]">
-                    <span>Tặng 1 Camera FPT AI</span>
+                    <span>Tặng 1 Camera FPT</span>
                   </p>
                 )}
               </div>
@@ -246,7 +246,29 @@ export default function HeroSection({
           {/* Single responsive Hero photo (mobile 180px compact, desktop right split unchanged; Concept A locked home.jpg / home-sm.jpg) */}
           <div className="relative h-[180px] w-full overflow-hidden bg-[#042849] sm:h-[260px] md:absolute md:inset-y-0 md:left-[51%] md:right-0 md:h-auto md:w-auto">
             <picture>
+              <source
+                media="(max-width: 767px)"
+                type="image/avif"
+                srcSet="/images/opt/hero/home-sm-480.avif 480w, /images/opt/hero/home-sm-760.avif 760w"
+                sizes="100vw"
+              />
+              <source
+                media="(max-width: 767px)"
+                type="image/webp"
+                srcSet="/images/opt/hero/home-sm-480.webp 480w, /images/opt/hero/home-sm-760.webp 760w"
+                sizes="100vw"
+              />
               <source media="(max-width: 767px)" srcSet="/images/hero/home-sm.jpg" />
+              <source
+                type="image/avif"
+                srcSet="/images/opt/hero/home-768.avif 768w, /images/opt/hero/home-1024.avif 1024w, /images/opt/hero/home-1440.avif 1440w"
+                sizes="50vw"
+              />
+              <source
+                type="image/webp"
+                srcSet="/images/opt/hero/home-768.webp 768w, /images/opt/hero/home-1024.webp 1024w, /images/opt/hero/home-1440.webp 1440w"
+                sizes="50vw"
+              />
               <img
                 src="/images/hero/home.jpg"
                 alt="Gia đình cùng xem nội dung trên máy tính bảng"

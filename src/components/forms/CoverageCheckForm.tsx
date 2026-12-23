@@ -8,7 +8,8 @@ import { useSiteConfig } from "@/context/ConfigContext";
 import { PackageItem } from "@/config/siteConfig";
 import { useLeadSubmission } from "@/lib/leadSubmission";
 
-import { AlertCircle, ArrowRight, Check, CheckCircle2, Loader2, Pencil, X } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, CheckCircle2, ChevronDown, Loader2, Pencil, X } from "lucide-react";
+import PackageSelector from "./PackageSelector";
 
 export interface CoverageCheckFormProps {
   /** Package ID or name (e.g. "combo-giga" or "Combo GIGA") or null for "Chưa chọn gói · Nhờ tư vấn" */
@@ -32,6 +33,8 @@ export interface CoverageCheckFormProps {
   className?: string;
   onSuccess?: () => void;
   onClose?: () => void;
+  /** True when rendered inside LeadModal's native <dialog> so PackageSelector avoids nested dialog */
+  inModal?: boolean;
 }
 
 const VN_PHONE_REGEX = /^(0|\+84)(3[2-9]|5[689]|7[06-9]|8[1-9]|9[0-9])[0-9]{7}$/;
@@ -102,6 +105,7 @@ export default function CoverageCheckForm({
   className = "",
   onSuccess,
   onClose,
+  inModal = false,
 }: CoverageCheckFormProps) {
   const siteConfig = useSiteConfig();
   const router = useRouter();
@@ -157,7 +161,7 @@ export default function CoverageCheckForm({
   }, [effectivePkgInput, lockPackage]);
 
   const matchedPackage =
-    lockPackage && chosenPkgKey
+    chosenPkgKey
       ? allPackages.find(
           (p) =>
             p.id.toLowerCase() === chosenPkgKey.toLowerCase() ||
@@ -289,7 +293,7 @@ export default function CoverageCheckForm({
       className={`w-full min-w-0 scroll-mt-20 ${layout === "split" ? "mx-auto max-w-[640px]" : ""} ${className}`}
     >
       <div className={`relative rounded-[8px] border border-[#D6DFE8] bg-white p-4 sm:p-6 ${onClose ? "rounded-b-none sm:rounded-b-[8px]" : ""}`}>
-        {onClose && (
+        {onClose && !(inModal && editingPackage) && (
           <button
             type="button"
             onClick={onClose}
@@ -301,7 +305,21 @@ export default function CoverageCheckForm({
           </button>
         )}
 
-        {isSuccess ? (
+        {inModal && editingPackage ? (
+          <PackageSelector
+            open={editingPackage}
+            packages={allPackages}
+            selectedKey={chosenPkgKey}
+            lockPackage={lockPackage}
+            inModal
+            onSelect={(key) => {
+              setChosenPkgKey(key);
+              onPlanChange?.(key);
+              if (!previewMode) trackUx("plan_select", formLocation, key);
+            }}
+            onClose={() => setEditingPackage(false)}
+          />
+        ) : isSuccess ? (
           <div role="status" className="space-y-3">
             <div className="grid size-11 place-items-center rounded-full bg-emerald-100 text-emerald-800">
               <CheckCircle2 aria-hidden="true" className="size-6" />
@@ -384,36 +402,47 @@ export default function CoverageCheckForm({
                   )}
                 </div>
 
-                {lockPackage && !editingPackage ? (
-                  <div className="flex min-h-11 items-center gap-2 rounded-[6px] border border-[#FFD4B8] bg-[#FFF5ED] px-3 text-sm font-semibold text-[#9A2D00]">
-                    <Check aria-hidden="true" className="size-4 shrink-0" />
-                    <span className="min-w-0 flex-1">{packageDisplayLabel}{priceLabel && ` · ${priceLabel}`}</span>
-                    {allowPackageChange && <button type="button" onClick={() => setEditingPackage(true)} className="min-h-11 shrink-0 underline">Đổi gói</button>}
-                  </div>
-                ) : (
-                  <label className="block text-sm font-semibold text-fpt-navy">
+                <div>
+                  <span className="mb-1.5 block text-sm font-semibold text-fpt-navy">
                     Gói quan tâm
-                    <select className="mt-1.5 block min-h-12 w-full rounded-[6px] border border-[#D6DFE8] bg-white px-3 font-normal focus:border-[#0068B5] focus:outline-none"
-                      value={chosenPkgKey} onChange={event => {
-                        const key = event.target.value;
+                  </span>
+                  <div className={`flex min-h-12 items-center gap-2.5 rounded-[6px] border px-3 py-2 text-sm font-semibold ${
+                    lockPackage
+                      ? "border-[#FFD4B8] bg-[#FFF5ED] text-[#9A2D00]"
+                      : "border-[#D6DFE8] bg-white text-[#0F172A]"
+                  }`}>
+                    <Check aria-hidden="true" className={`size-4 shrink-0 ${lockPackage ? "text-[#D04400]" : "text-[#063865]"}`} />
+                    <span className="min-w-0 flex-1 truncate">
+                      {packageDisplayLabel}
+                      {priceLabel && <span className="font-bold"> · {priceLabel.split(/\s+(?:-|–|—)\s+/)[0]}</span>}
+                    </span>
+                    {allowPackageChange && (
+                      <button
+                        type="button"
+                        data-open-package-selector="true"
+                        onClick={() => setEditingPackage(true)}
+                        className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[4px] border border-[#D6DFE8] bg-white px-2.5 text-[13px] font-bold text-[#063865] transition-colors hover:border-[#0068B5] hover:bg-[#EEF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0068B5]"
+                      >
+                        <span>Đổi gói</span>
+                        <ChevronDown aria-hidden="true" className="size-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  {!inModal && (
+                    <PackageSelector
+                      open={editingPackage}
+                      packages={allPackages}
+                      selectedKey={chosenPkgKey}
+                      lockPackage={lockPackage}
+                      onSelect={(key) => {
                         setChosenPkgKey(key);
                         onPlanChange?.(key);
-                        setEditingPackage(false);
                         if (!previewMode) trackUx("plan_select", formLocation, key);
-                      }}>
-                      {lockPackage ? (
-                        <>
-                          {!matchedPackage && <option value={chosenPkgKey}>{packageDisplayLabel}</option>}
-                          {allPackages.map(pkg => (
-                            <option key={pkg.id} value={pkg.id}>{pkg.name} · {pkg.priceDisplay}{pkg.billingCycle}</option>
-                          ))}
-                        </>
-                      ) : GENERAL_SERVICE_OPTIONS.map(option => (
-                        <option key={option.id} value={option.id}>{option.label}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
+                      }}
+                      onClose={() => setEditingPackage(false)}
+                    />
+                  )}
+                </div>
 
                 <button type="submit" className={primaryButtonClass}>
                   Tiếp tục đăng ký <ArrowRight aria-hidden="true" className="size-4" />

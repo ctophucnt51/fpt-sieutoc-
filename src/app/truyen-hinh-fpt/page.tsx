@@ -5,6 +5,7 @@ import PricingSection from "@/components/home/PricingSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
+import LifestyleStrip from "@/components/home/LifestyleStrip";
 import { Tv, Sparkles, Film } from "lucide-react";
 
 export function generateMetadata(): Metadata {
@@ -70,6 +71,8 @@ export default function TruyenHinhFptPage() {
           </div>
         </div>
       </section>
+
+      <LifestyleStrip variant="entertainment" />
 
       <PricingSection
         initialTab="combo"

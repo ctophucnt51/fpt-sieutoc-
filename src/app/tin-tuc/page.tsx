@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllArticles } from "@/lib/articleStorage";
 import { siteConfig } from "@/config/siteConfig";
+import OptPicture from "@/components/ui/OptPicture";
 import { Clock, Eye, Calendar, ArrowRight, BookOpen, Phone } from "lucide-react";
 
 export function generateMetadata(): Metadata {
@@ -62,11 +63,12 @@ export default function TinTucPage({
           <div className="mb-8 rounded-[8px] bg-white border border-[#D6DFE8] overflow-hidden hover:border-[#0068B5] transition-colors group">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
               <div className="lg:col-span-7 overflow-hidden relative aspect-video self-center bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
-                <img
+                <OptPicture
                   src={featuredArticle.thumbnail}
                   alt={featuredArticle.title}
                   width={800}
                   height={450}
+                  sizes="(max-width: 1023px) 100vw, 680px"
                   fetchPriority="high"
                   loading="eager"
                   decoding="async"
@@ -125,11 +127,12 @@ export default function TinTucPage({
             >
               <div>
                 <div className="relative overflow-hidden aspect-video bg-gradient-to-br from-fpt-light via-slate-50 to-slate-100 flex items-center justify-center">
-                  <img
+                  <OptPicture
                     src={article.thumbnail}
                     alt={article.title}
                     width={800}
                     height={450}
+                    sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 380px"
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-contain"

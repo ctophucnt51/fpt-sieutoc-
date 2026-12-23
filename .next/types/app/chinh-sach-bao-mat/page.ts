@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.gemini/antigravity/scratch/gofpt-final-rc/src/app/chinh-sach-bao-mat/page.tsx
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/gofpt-ui-ux-2-1/src/app/chinh-sach-bao-mat/page.tsx
 import * as entry from '../../../../src/app/chinh-sach-bao-mat/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

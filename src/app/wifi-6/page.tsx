@@ -2,6 +2,7 @@ import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
 import Wifi6Explainer from "@/components/home/Wifi6Explainer";
+import LifestyleStrip from "@/components/home/LifestyleStrip";
 import PricingSection from "@/components/home/PricingSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
@@ -30,6 +31,8 @@ export default function Wifi6Page() {
       />
 
       <Wifi6Explainer />
+
+      <LifestyleStrip variant="wifi" />
 
       <PricingSection
         initialTab="internet"
