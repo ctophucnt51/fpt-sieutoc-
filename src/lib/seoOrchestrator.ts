@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { applyKeywordRepairsToLists } from "./seoCadence";
 import { relatedServices, serviceLinks, candidates, rankedPage, routeOf, suggestedRoute } from "./seoTargets";
 import { defaultCopy, validMeta } from "./seoPages";
 import { measureChanges } from "./seoMeasure";
@@ -547,6 +548,21 @@ export function runSeoMasterCycle(): {
     articles.splice(0, articles.length, ...dedupedArticles);
   }
 
+  // Auto-repair stale keyword mappings & province cannibalization (e.g. "lắp mạng fpt cần thơ" -> /fpt-can-tho)
+  const kwMapList = readMemoryFile<SeoKeywordMapItem[]>("keywords.json", []);
+  const seoForRepair = getSeoConfig();
+  const repairRes = applyKeywordRepairsToLists({
+    keywords: kwMapList,
+    watchlist: seoForRepair.watchlistKeywords || [],
+    articles,
+  });
+  if (repairRes.keywordsChanged > 0) {
+    writeMemoryFile("keywords.json", kwMapList);
+  }
+  if (repairRes.watchlistChanged > 0) {
+    saveSeoConfig(seoForRepair);
+  }
+
   let pillarQueuedThisCycle = 0;
   for (const pillar of contentPillars) {
     const covered =
@@ -905,6 +921,7 @@ export async function runSeoMasterCycleAsync(options?: {
   collectLive?: boolean;
   runAi?: boolean;
   monitorOnly?: boolean;
+  cadenceHoldReason?: string;
 }): Promise<{
   newTasksAdded: number;
   newApprovalsAdded: number;
@@ -1391,7 +1408,11 @@ export async function runSeoMasterCycleAsync(options?: {
     if (sitemapResult.status === "error" && sitemapResult.message) sourceWarnings.push(sitemapResult.message);
   }
 
-  let publication = options?.monitorOnly ? "Chỉ theo dõi, không xuất bản." : "";
+  let publication = options?.cadenceHoldReason
+    ? options.cadenceHoldReason
+    : options?.monitorOnly
+    ? "Chỉ theo dõi, không xuất bản."
+    : "";
   if (articleRoutes.length) {
     publication = "Đã xuất bản " + articleRoutes.length + " bài: " + articleRoutes.join(", ");
   } else if (runAi) {

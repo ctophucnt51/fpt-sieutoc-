@@ -3,7 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminAuth } from "@/lib/adminAuth";
 import { runSeoMasterCycleAsync, dispatchTelegramSeoSummary } from "@/lib/seoOrchestrator";
 import { getSeoRunLog, runLoggedSeoJob, SeoRunBusyError } from "@/lib/seoRun";
-import { checkAndIncrementApiUsage } from "@/lib/seoMemory";
+import { checkAndIncrementApiUsage, readMemoryFile, SeoInventoryItem } from "@/lib/seoMemory";
+import { getAllArticles } from "@/lib/articleStorage";
+import { evaluateAutoPublishCadence } from "@/lib/seoCadence";
+import { getSeoConfig } from "@/lib/seoStorage";
+import { isAiConfigured } from "@/lib/seoAiEngine";
 
 /**
  * Lightweight Server Cron Endpoint for 1Panel / cPanel Cron Jobs (supports both GET & POST)
@@ -30,11 +34,23 @@ async function handleSeoTick(request: NextRequest) {
   }
 
   try {
-    const monitorOnly = request.nextUrl.searchParams.get("mode") === "monitor";
+    const mode = request.nextUrl.searchParams.get("mode");
+    const autoPilot = getSeoConfig().autoPilotSettings;
+    const cadence = evaluateAutoPublishCadence({
+      articles: getAllArticles(false),
+      inventory: readMemoryFile<SeoInventoryItem[]>("inventory.json", []),
+    });
+    const cadenceHold =
+      mode !== "monitor" &&
+      mode !== "force" &&
+      Boolean(autoPilot?.enabled && autoPilot.autoApproveArticles && isAiConfigured()) &&
+      !cadence.allowed;
+    const monitorOnly = mode === "monitor" || cadenceHold;
+    const cadenceHoldReason = cadenceHold ? cadence.reason : undefined;
     if (getSeoRunLog().running) throw new SeoRunBusyError("Một chu kỳ SEO đang chạy.");
     if (!checkAndIncrementApiUsage("cron_tick").allowed) throw new SeoCronQuotaError();
     const cycleResult = await runLoggedSeoJob("cron", () =>
-      runSeoMasterCycleAsync({ collectLive: true, monitorOnly })
+      runSeoMasterCycleAsync({ collectLive: true, monitorOnly, cadenceHoldReason })
     );
     const telegramSent = await sendDailySeoReport(() => dispatchTelegramSeoSummary(cycleResult.sourceWarnings))
       .catch(() => false);

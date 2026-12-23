@@ -1,7 +1,7 @@
 import { checkAndIncrementApiUsage, FptProductKnowledge } from "./seoMemory";
 import { runQaSafetyCheck } from "./seoAuditor";
 import { generateArticleCoverImage } from "./seoImageGenerator";
-import { getAllArticles, isSimilarArticleTopic } from "./articleStorage";
+import { getAllArticles, isSimilarArticleTopic, slugifyVietnamese } from "./articleStorage";
 import { fetchFptReferenceContext } from "./seoFptSources";
 
 export interface AiKeywordSuggestion {
@@ -492,10 +492,10 @@ Hãy viết lại hoàn toàn tự nhiên như nhân viên tư vấn người th
       ? res.data.category
       : "huong-dan";
 
-  const cleanSlug = String(res.data.slug || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const cleanSlug =
+    slugifyVietnamese(String(res.data.slug || "")) ||
+    slugifyVietnamese(String(res.data.title || "")) ||
+    slugifyVietnamese(safeKw);
 
   // Tự động lấy ảnh chưa từng dùng trên fpt.vn hoặc dùng công cụ tự tạo ảnh dự phòng
   const fallbackThumb = pickThumbnail(safeKw, category);

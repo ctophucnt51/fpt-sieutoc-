@@ -2,7 +2,8 @@ import { seoReportClock, sendDailySeoReport, SEO_REPORT_HOUR_VN } from "@/lib/se
 import { getSeoRunLog, runLoggedSeoJob, SeoRunBusyError } from "@/lib/seoRun";
 import { getAllArticles } from "@/lib/articleStorage";
 import { isAiConfigured } from "@/lib/seoAiEngine";
-import { readMemoryFile, writeMemoryFile } from "@/lib/seoMemory";
+import { evaluateAutoPublishCadence } from "@/lib/seoCadence";
+import { readMemoryFile, SeoInventoryItem, writeMemoryFile } from "@/lib/seoMemory";
 import { dispatchTelegramSeoSummary, runSeoMasterCycleAsync } from "@/lib/seoOrchestrator";
 import { getSeoConfig } from "@/lib/seoStorage";
 
@@ -33,11 +34,15 @@ export async function runDailyAutoPublishIfDue(): Promise<void> {
     return;
   }
 
-  const publishedToday = getAllArticles(false).some(article => {
-    const createdAt = Date.parse(article.createdAt);
-    return Number.isFinite(createdAt) && seoReportClock(new Date(createdAt)).date === dateKey;
+  const cadence = evaluateAutoPublishCadence({
+    articles: getAllArticles(false),
+    inventory: readMemoryFile<SeoInventoryItem[]>("inventory.json", []),
   });
-  const monitorOnly = !autoPilot?.enabled || !autoPilot.autoApproveArticles || !isAiConfigured() || publishedToday;
+  const monitorOnly = !autoPilot?.enabled || !autoPilot.autoApproveArticles || !isAiConfigured() || !cadence.allowed;
+  const cadenceHoldReason =
+    autoPilot?.enabled && autoPilot.autoApproveArticles && isAiConfigured() && !cadence.allowed
+      ? cadence.reason
+      : undefined;
 
   g.__fptSeoTickRunning = true;
   writeMemoryFile<SchedulerState>(STATE_FILE, {
@@ -48,7 +53,9 @@ export async function runDailyAutoPublishIfDue(): Promise<void> {
   });
 
   try {
-    const cycleResult = await runLoggedSeoJob("scheduler", () => runSeoMasterCycleAsync({ collectLive: true, monitorOnly }));
+    const cycleResult = await runLoggedSeoJob("scheduler", () =>
+      runSeoMasterCycleAsync({ collectLive: true, monitorOnly, cadenceHoldReason })
+    );
     writeMemoryFile<SchedulerState>(STATE_FILE, {
       lastAttemptDate: dateKey,
       lastAttemptAt: new Date().toISOString(),

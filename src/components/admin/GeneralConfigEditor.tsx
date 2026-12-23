@@ -635,7 +635,7 @@ export default function GeneralConfigEditor({
           <div className="mt-2 p-3 bg-blue-50/60 rounded-xl border border-blue-100 text-xs text-blue-800 leading-relaxed">
             Khi kích hoạt, hệ thống sẽ tự động chèn mã <strong>Google Tag (gtag.js)</strong> và kích hoạt sự kiện chuyển đổi:
             <code className="block mt-1 font-mono text-[11px] text-blue-900 bg-white/80 p-2 rounded-lg border border-blue-200">
-              gtag(&apos;event&apos;, &apos;conversion&apos;, &#123; &apos;send_to&apos;: &apos;{formData.tracking.googleAdsId || "AW-XXXXXXXX"}/{formData.tracking.googleAdsConversionLabel || "CONVERSION_LABEL"}&apos;, &apos;value&apos;: 1.0, &apos;currency&apos;: &apos;VND&apos; &#125;);
+              gtag(&apos;event&apos;, &apos;conversion&apos;, &#123; &apos;send_to&apos;: &apos;{formData.tracking.googleAdsId || "AW-XXXXXXXX"}/{formData.tracking.googleAdsConversionLabel || "CONVERSION_LABEL"}&apos;, &apos;value&apos;: {formData.tracking.googleAdsConversionValue ?? 200000}, &apos;currency&apos;: &apos;VND&apos; &#125;);
             </code>
           </div>
         </div>
