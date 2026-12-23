@@ -127,7 +127,7 @@ export async function auditSeoBatch(origin: string) {
   return { mismatches, audited: results.length, unavailable: results.filter(result => !result.status || result.status >= 500).length };
 }
 
-export async function inspectSeoInventory(route?: string, limit = 8, warnings?: string[]): Promise<number> {
+export async function inspectSeoInventory(route?: string, limit = 8, warnings?: string[], selected?: string[]): Promise<number> {
   if (process.env.SEO_INDEXING_DISABLED === "1") {
     if (route) throw new Error("Kiểm tra Google đang tắt ở môi trường này.");
     return 0;
@@ -144,14 +144,21 @@ export async function inspectSeoInventory(route?: string, limit = 8, warnings?: 
   ]));
   const inventory = getSeoInventory();
   const day = 86_400_000;
+  // Explicit refresh uses only server-side sitemap URLs, never client-supplied origins.
+  const selection = selected && new Set(selected);
+  if (selection && (!selection.size || selection.size > 4 ||
+      inventory.filter(item => selection.has(item.route)).length !== selection.size)) {
+    throw new Error("Danh sách URL không còn khớp sitemap. Hãy tải lại báo cáo.");
+  }
   const eligible = inventory.filter(item => {
+    if (selection) return selection.has(item.route);
     if (route) return item.route === route;
     const checkedAt = Date.parse(item.googleIndex?.checkedAt || "") || 0;
     const changedAt = modified.get(item.route) || 0;
     if (!checkedAt) return true;
-    if (changedAt > checkedAt) return now - changedAt >= day;
-    const recentArticle = changedAt > 0 && now - changedAt < 7 * day;
-    return now - checkedAt >= (recentArticle && item.googleIndex?.verdict !== "PASS" ? day : 7 * day);
+    if (changedAt > checkedAt && now - changedAt >= day) return true;
+    const pending = item.googleIndex?.verdict !== "PASS" || item.googleIndexError;
+    return now - checkedAt >= (pending ? day : 7 * day);
   });
   if (route && !eligible.length) throw new Error("URL không có trong sitemap.");
   eligible.sort((a, b) => {

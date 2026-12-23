@@ -409,6 +409,11 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "inspect_google_batch") {
+      const { routes } = body;
+      if (routes !== undefined && (!Array.isArray(routes) || routes.length < 1 || routes.length > 4 ||
+          new Set(routes).size !== routes.length || routes.some(path => typeof path !== "string" || !path.startsWith("/")))) {
+        return NextResponse.json({ success: false, message: "Chọn từ 1 đến 4 URL khác nhau trong sitemap." }, { status: 400 });
+      }
       const gsc = getSeoConfig().gscSettings;
       if (process.env.SEO_INDEXING_DISABLED === "1" || !gsc?.connected || !gsc.siteUrl?.trim() ||
         !gsc.serviceAccountEmail || !gsc.privateKey) {
@@ -416,9 +421,10 @@ export async function POST(request: NextRequest) {
       }
       try {
         const warnings: string[] = [];
-        const count = await inspectSeoInventory(undefined, 12, warnings);
+        const count = await inspectSeoInventory(undefined, 12, warnings, routes);
         return NextResponse.json({
           success: true,
+          count,
           message: count ? `Đã đọc trạng thái Google cho ${count} URL. ${warnings.join(" ")}`.trim() : "Chưa có URL đến lượt kiểm tra lại.",
           intelligence: getFullSeoIntelligenceState(),
         });

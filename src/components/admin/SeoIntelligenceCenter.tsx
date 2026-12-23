@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { getAdminHeaders } from "@/lib/clientAdminAuth";
 import type { SeoInventoryItem, SeoTaskItem } from "@/lib/seoMemory";
 import type { LucideIcon } from "lucide-react";
@@ -107,7 +107,9 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
   const [draftArea, setDraftArea] = useState("Cần Thơ");
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
 
+  const requestVersion = useRef(0);
   const fetchIntelligence = useCallback(async () => {
+    const version = ++requestVersion.current;
     setLoading(true);
     try {
       const res = await fetch("/api/admin/seo/intelligence", {
@@ -115,7 +117,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
       });
       if (res.ok) {
         const json = await res.json();
-        setData(json.intelligence);
+        if (requestVersion.current === version) setData(json.intelligence);
       }
     } catch {
       // ignore
@@ -128,20 +130,54 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
     fetchIntelligence();
   }, [fetchIntelligence]);
 
+  // Read the saved result after returning from Search Console or another Admin tab.
+  useEffect(() => {
+    if (runningCycle) return;
+    const refresh = () => { if (!document.hidden) void fetchIntelligence(); };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [fetchIntelligence, runningCycle]);
+
+  const postAction = async (payload: Record<string, unknown>) => {
+    ++requestVersion.current;
+    const res = await fetch("/api/admin/seo/intelligence", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...getAdminHeaders() },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.intelligence) setData(json.intelligence);
+    return { ...json, success: res.ok && json.success };
+  };
+
+  const refreshSelection = async (routes: string[], signal: AbortSignal, progress: (done: number) => void) => {
+    if (runningCycle || !routes.length) return;
+    let done = 0;
+    setRunningCycle(true);
+    try {
+      for (let i = 0; i < routes.length && !signal.aborted; i += 4) {
+        const batch = routes.slice(i, i + 4);
+        const result = await postAction({ action: "inspect_google_batch", routes: batch });
+        if (result.success && Number.isInteger(result.count)) done += result.count;
+        progress(done);
+        if (!result.success || result.count !== batch.length) {
+          showToast(`Đã cập nhật ${done}/${routes.length} URL. ${result.message || "Kiểm tra lại kết nối."}`, "error");
+          return;
+        }
+      }
+      showToast(`Đã cập nhật ${done}/${routes.length} URL từ Search Console.`);
+    } catch {
+      showToast(`Đã cập nhật ${done}/${routes.length} URL. Mất kết nối máy chủ.`, "error");
+    } finally {
+      setRunningCycle(false);
+    }
+  };
+
   const callAction = async (payload: Record<string, any>, successFallback?: string) => {
     setRunningCycle(true);
     try {
-      const res = await fetch("/api/admin/seo/intelligence", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...getAdminHeaders(),
-        },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      if (json.intelligence) setData(json.intelligence);
-      if (res.ok && json.success) {
+      const json = await postAction(payload);
+      if (json.success) {
         showToast(json.message || successFallback || "Thành công!");
       } else {
         showToast(json.message || "Có lỗi xảy ra.", "error");
@@ -427,7 +463,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         )}
 
         {activeModule === "indexing" && (
-          <SeoIndexReport pages={allPages} ready={data.connections.inspectionReady} busy={runningCycle}
+          <SeoIndexReport refreshSelection={refreshSelection} pages={allPages} ready={data.connections.inspectionReady} busy={runningCycle}
             sitemapAt={data.googleSitemap?.acceptedAt} usage={data.apiUsage}
             inspect={route => callAction(route ? { action: "inspect_google_index", route } : { action: "inspect_google_batch" })}/>
         )}

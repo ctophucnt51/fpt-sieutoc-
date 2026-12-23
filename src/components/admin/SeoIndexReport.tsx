@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import type { SeoInventoryItem } from "@/lib/seoMemory";
 import { indexCsv, indexRow, indexStatus, indexTime, statusLabels } from "@/lib/seoIndexReport";
@@ -12,7 +12,8 @@ const colors = {
 const control = "min-h-11 min-w-0 rounded-lg border border-slate-300 bg-white px-3 font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50";
 const normalize = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
 
-export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt, usage }: {
+export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt, usage, refreshSelection }: {
+  refreshSelection: (routes: string[], signal: AbortSignal, progress: (done: number) => void) => Promise<void>;
   pages: SeoInventoryItem[];
   ready: boolean;
   busy: boolean;
@@ -23,6 +24,9 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
   const [filter, setFilter] = useState("all");
   const [group, setGroup] = useState("all");
   const [query, setQuery] = useState("");
+  const controller = useRef<AbortController | null>(null);
+  const [sync, setSync] = useState<{done:number; total:number; stopping:boolean} | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
   const now = Date.now();
   const today = new Date(now + 7 * 3600000).toISOString().slice(0,10);
   const used = usage?.dayKey === today ? usage.dailyCounts.gsc_inspection || 0 : 0;
@@ -43,6 +47,21 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
   }).sort((a,b) => a.priority - b.priority ||
     (a.item.googleIndex?.checkedAt || "").localeCompare(b.item.googleIndex?.checkedAt || "") ||
     a.item.route.localeCompare(b.item.route));
+  const refreshCount = Math.min(matches.length, Math.max(0,limit-used));
+  const refresh = async () => {
+    if (!refreshCount || controller.current || busy) return;
+    // Freeze the requested routes. Their status and sort order can change after every batch.
+    const routes = matches.slice(0, refreshCount).map(row => row.item.route);
+    const run = new AbortController();
+    controller.current = run;
+    setSync({ done:0, total:routes.length, stopping:false });
+    try {
+      await refreshSelection(routes, run.signal, done => setSync(prev => prev && { ...prev, done }));
+    } finally {
+      controller.current = null;
+      setSync(null);
+    }
+  };
   const download = () => {
     const url = URL.createObjectURL(new Blob([indexCsv(matches)], {type:"text/csv;charset=utf-8"}));
     const a = document.createElement("a");
@@ -65,7 +84,7 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
         <button type="button" className={control+" flex items-center gap-2"} disabled={!matches.length} onClick={download}><Download size={15}/> Xuất CSV ({matches.length})</button>
       </div>
     </div>
-    {ready && <p className="text-xs text-slate-600">Hạn mức nội bộ hôm nay · {used}/{limit} lượt. Mỗi lô kiểm tra tối đa 12 URL đến hạn trong toàn sitemap.</p>}
+    {ready && <p className="text-xs text-slate-600">Hạn mức nội bộ hôm nay · {used}/{limit} lượt. Lô định kỳ chỉ đọc tối đa 12 URL đến hạn. Để lấy kết quả mới ngay, dùng “Cập nhật từ Google” bên dưới.</p>}
     {!ready && <p className="rounded-lg border border-amber-500/40 p-3 text-amber-200">Chưa thể kiểm tra trực tiếp. Kiểm tra kết nối Search Console, quyền truy cập và cấu hình URL Inspection. Bên dưới là dữ liệu đã lưu.</p>}
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -95,6 +114,18 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
       <span aria-live="polite">{matches.length} / {pages.length} URL · Ưu tiên trang mất chỉ mục và lỗi</span>
       <button type="button" className="min-h-11 font-semibold text-fpt-orange" onClick={()=>{setQuery("");setFilter("all");setGroup("all")}}>Xóa bộ lọc</button>
     </div>
+    {ready && <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
+      {sync ? <div className="flex flex-wrap items-center justify-between gap-2">
+        <span role="status">Đang cập nhật từ Google · {sync.done}/{sync.total} URL</span>
+        <button type="button" className={control} disabled={sync.stopping} onClick={() => {
+          controller.current?.abort();
+          setSync({ ...sync, stopping:true });
+        }}>{sync.stopping ? "Đang dừng…" : "Dừng sau lô này"}</button>
+      </div> : <button type="button" className={control} disabled={busy || !refreshCount} onClick={refresh}>
+        Cập nhật từ Google ({refreshCount} URL)
+      </button>}
+      <p className="leading-5 text-slate-600">Đọc lại ngay các URL theo bộ lọc, kể cả khi chưa đến hạn. Mỗi URL dùng ít nhất 1 lượt. Giữ trang mở đến khi xong.</p>
+    </div>}
     <div className="divide-y divide-slate-100 border-y border-slate-200">
       {!matches.length && <p className="py-5">Không có trang phù hợp.</p>}
       {matches.map(({item,status,tip,stale,lost})=>{
@@ -129,6 +160,6 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
         </article>
       })}
     </div>
-    <p className="text-xs text-slate-500">Lỗi kiểm tra giữ nguyên kết quả trước. Các bộ lọc bổ sung có thể trùng nhau.</p>
+    <p className="text-xs text-slate-500">Kết quả là dữ liệu tại lần kiểm tra gần nhất. Lỗi kiểm tra giữ nguyên kết quả trước. Các bộ lọc bổ sung có thể trùng nhau.</p>
   </section>;
 }
