@@ -36,8 +36,14 @@ export async function generateMetadata({
     };
   }
 
+  // Strip any trailing brand suffix so root layout.tsx template applies it exactly once.
+  const brandEscaped = siteConfig.brand.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const cleanTitle = article.title
+    .replace(new RegExp(`(?:\\s*[|\\-–—]\\s*${brandEscaped})+\\s*$`, "i"), "")
+    .trim();
+
   return {
-    title: `${article.title} | ${siteConfig.brand.name}`,
+    title: cleanTitle || article.title,
     description: article.excerpt,
     alternates: {
       canonical: `/tin-tuc/${article.slug}`,

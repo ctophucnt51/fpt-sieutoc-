@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import type { GscDailyRow, GscPeriodComparison } from "./gscDailyStore";
 
 export interface SerpCompetitorItem {
   position: number;
@@ -48,15 +49,22 @@ export interface GscCacheData {
   dateRange: "7d" | "28d" | "90d";
   startDate: string;
   endDate: string;
+  dataState?: "final" | "all";
   totals: {
     clicks: number;
     impressions: number;
-    ctr: number;
+    ctr: number; // Percentage 0..100
     position: number;
   };
   topQueries: GscQueryRow[];
   topPages: GscPageRow[];
   queryPages?: (GscQueryRow & { page: string })[];
+  dailyRows?: GscDailyRow[];
+  periodSummaries?: {
+    d7: GscPeriodComparison;
+    d28: GscPeriodComparison;
+    d90: GscPeriodComparison;
+  };
   fetchedAt: string;
 }
 

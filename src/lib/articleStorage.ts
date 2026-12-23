@@ -287,8 +287,8 @@ function sanitizeArticleCompliance(article: Article): { article: Article; change
   };
   const next: Article = {
     ...article,
-    title: cleanStr(article.title),
-    excerpt: cleanStr(article.excerpt),
+    // Keep title/excerpt untouched here to avoid broken grammar from mid-sentence regex replace;
+    // QA & Pre-Publish Gate flags policy issues for clean human/AI rewriting instead.
     content: cleanStr(article.content),
   };
   return { article: next, changed };

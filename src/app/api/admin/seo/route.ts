@@ -7,6 +7,7 @@ import {
   WatchlistKeyword,
 } from "@/lib/seoStorage";
 import { fetchGscAnalytics } from "@/lib/googleSearchConsole";
+import { upsertGscDailyRows } from "@/lib/gscDailyStore";
 import { checkKeywordSerp } from "@/lib/serpChecker";
 
 export async function GET(request: NextRequest) {
@@ -137,6 +138,9 @@ export async function POST(request: NextRequest) {
           };
         });
 
+        if (gscData.dailyRows && gscData.dailyRows.length > 0) {
+          upsertGscDailyRows(gscData.dailyRows);
+        }
         config.gscCache = gscData;
         config.watchlistKeywords = updatedWatchlist;
         config.gscSettings.connected = true;

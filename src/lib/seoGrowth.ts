@@ -31,6 +31,7 @@ export interface SeoGrowthSnapshot {
   impressions: number | null;
   ctr: number | null;
   avgPosition: number | null;
+  gscWindow?: string | null;
   organicSessions: number;
   organicLeads: number;
   conversionRatePct: number | null;
@@ -84,9 +85,13 @@ export function buildGrowthSnapshot(params: {
 
   const clicks = params.gscCache ? params.gscCache.totals.clicks : null;
   const impressions = params.gscCache ? params.gscCache.totals.impressions : null;
-  const ctr = params.gscCache ? Math.round(params.gscCache.totals.ctr * 1000) / 10 : null;
+  // gscCache.totals.ctr is already stored as a percentage (0..100) by googleSearchConsole.ts
+  const ctr = params.gscCache ? Math.round(params.gscCache.totals.ctr * 10) / 10 : null;
   const avgPosition = params.gscCache?.totals.position
     ? Math.round(params.gscCache.totals.position * 10) / 10
+    : null;
+  const gscWindow = params.gscCache
+    ? `${params.gscCache.dateRange}:${params.gscCache.startDate}..${params.gscCache.endDate}`
     : null;
   const conversionRatePct =
     params.organicSessions > 0
@@ -105,6 +110,7 @@ export function buildGrowthSnapshot(params: {
     impressions,
     ctr,
     avgPosition,
+    gscWindow,
     organicSessions: params.organicSessions,
     organicLeads: params.organicLeads,
     conversionRatePct,

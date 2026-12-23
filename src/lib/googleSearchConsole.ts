@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { GscCacheData, GscPageRow, GscQueryRow } from "./seoStorage";
 import type { SeoInventoryItem } from "./seoMemory";
+import { buildGscPeriodComparisons, type GscDailyRow } from "./gscDailyStore";
 
 function base64UrlEncode(input: string | Buffer): string {
   const buf = typeof input === "string" ? Buffer.from(input, "utf8") : input;
@@ -115,13 +116,15 @@ export async function fetchGscAnalytics(params: {
     return data.rows || [];
   };
 
-  const [totalsRows, queryRowsRaw, pageRowsRaw, queryPageRows] = await Promise.all([
+  const [totalsRows, queryRowsRaw, pageRowsRaw, queryPageRows, dateRowsRaw] = await Promise.all([
     queryGsc([], 1),
     queryGsc(["query"], 100),
     queryGsc(["page"], 50),
     queryGsc(["query", "page"], 300).catch(() => []),
+    queryGsc(["date"], Math.max(days, 90)).catch(() => []),
   ]);
 
+  const fetchedAt = new Date().toISOString();
   const totalsRow = totalsRows[0] || { clicks: 0, impressions: 0, ctr: 0, position: 0 };
 
   const topQueries: GscQueryRow[] = queryRowsRaw.map((r: any) => ({
@@ -140,10 +143,31 @@ export async function fetchGscAnalytics(params: {
     position: Number((r.position || 0).toFixed(1)),
   }));
 
+  const dailyRows: GscDailyRow[] = dateRowsRaw
+    .map((r: any) => {
+      const clicks = Number(r.clicks || 0);
+      const impressions = Number(r.impressions || 0);
+      return {
+        date: String(r.keys?.[0] || ""),
+        clicks,
+        impressions,
+        ctr: impressions > 0 ? Number(((clicks / impressions) * 100).toFixed(2)) : 0,
+        position: Number((r.position || 0).toFixed(2)),
+        dataState: "final" as const,
+        fetchedAt,
+        schemaVersion: 2 as const,
+      };
+    })
+    .filter((r: GscDailyRow) => /^\d{4}-\d{2}-\d{2}$/.test(r.date))
+    .sort((a: GscDailyRow, b: GscDailyRow) => a.date.localeCompare(b.date));
+
+  const periodSummaries = dailyRows.length > 0 ? buildGscPeriodComparisons(dailyRows, endDate) : undefined;
+
   return {
     dateRange,
     startDate,
     endDate,
+    dataState: "final",
     totals: {
       clicks: totalsRow.clicks || 0,
       impressions: totalsRow.impressions || 0,
@@ -160,7 +184,83 @@ export async function fetchGscAnalytics(params: {
       ctr: Number(((row.ctr || 0) * 100).toFixed(2)),
       position: Number((row.position || 0).toFixed(1)),
     })),
-    fetchedAt: new Date().toISOString(),
+    dailyRows,
+    periodSummaries,
+    fetchedAt,
+  };
+}
+
+/**
+ * Fetch up to 180 days of daily property-level Search Analytics data in 1 request (0 URL Inspection quota used).
+ * Does NOT write to disk automatically — caller decides dry-run vs upsert via gscDailyStore.
+ */
+export async function fetchGscDailyBackfill(params: {
+  siteUrl: string;
+  serviceAccountEmail: string;
+  privateKey: string;
+  days?: number;
+}): Promise<{
+  startDate: string;
+  endDate: string;
+  daysRequested: number;
+  dailyRows: GscDailyRow[];
+  quotaNote: string;
+}> {
+  const daysRequested = Math.min(180, Math.max(7, Math.round(params.days ?? 180)));
+  const accessToken = await getGoogleAccessToken(params.serviceAccountEmail, params.privateKey);
+  const end = new Date();
+  end.setDate(end.getDate() - 2);
+  const start = new Date(end);
+  start.setDate(start.getDate() - daysRequested + 1);
+  const startDate = formatDateYMD(start);
+  const endDate = formatDateYMD(end);
+
+  const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(
+    params.siteUrl.trim()
+  )}/searchAnalytics/query`;
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({
+      startDate,
+      endDate,
+      dimensions: ["date"],
+      rowLimit: 500,
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data?.error?.message || `Google Search Console trả về lỗi (${res.status})`);
+  }
+  const fetchedAt = new Date().toISOString();
+  const dailyRows: GscDailyRow[] = (data.rows || [])
+    .map((r: any) => {
+      const clicks = Number(r.clicks || 0);
+      const impressions = Number(r.impressions || 0);
+      return {
+        date: String(r.keys?.[0] || ""),
+        clicks,
+        impressions,
+        ctr: impressions > 0 ? Number(((clicks / impressions) * 100).toFixed(2)) : 0,
+        position: Number((r.position || 0).toFixed(2)),
+        dataState: "final" as const,
+        fetchedAt,
+        schemaVersion: 2 as const,
+      };
+    })
+    .filter((r: GscDailyRow) => /^\d{4}-\d{2}-\d{2}$/.test(r.date))
+    .sort((a: GscDailyRow, b: GscDailyRow) => a.date.localeCompare(b.date));
+
+  return {
+    startDate,
+    endDate,
+    daysRequested,
+    dailyRows,
+    quotaNote: "Chỉ dùng Search Analytics API (không tiêu hao hạn mức URL Inspection 120 lượt/ngày).",
   };
 }
 

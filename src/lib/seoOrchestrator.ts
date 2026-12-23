@@ -31,6 +31,7 @@ import { sendSeoReportAlert } from "./telegram";
 import {
   fetchGscAnalytics,
 } from "./googleSearchConsole";
+import { readGscDailyRows, upsertGscDailyRows } from "./gscDailyStore";
 import { checkKeywordSerp } from "./serpChecker";
 import { runPageSpeedCheck } from "./pageSpeedClient";
 import { fetchGa4OrganicSummary } from "./ga4Client";
@@ -421,14 +422,20 @@ export function runSeoMasterCycle(): {
   }
 
   const today = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const gscDailyRows = readGscDailyRows();
+  const todayGscRow = gscDailyRows.find((r) => r.date === today) || null;
   const perfList = readMemoryFile<SeoPerformanceEntry[]>("performance.json", []);
   const todayEntry: SeoPerformanceEntry = {
     date: today,
-    clicks: seo.gscCache?.totals.clicks ?? 0,
-    impressions: seo.gscCache?.totals.impressions ?? 0,
-    avgPosition: seo.gscCache?.totals.position ?? null,
+    // Store single-day GSC metrics ONLY — never copy rolling 7d/28d totals into a daily row!
+    clicks: todayGscRow ? todayGscRow.clicks : null,
+    impressions: todayGscRow ? todayGscRow.impressions : null,
+    avgPosition: todayGscRow && todayGscRow.impressions > 0 ? todayGscRow.position : null,
     organicSessions,
     organicLeads: conversions.organicLeads,
+    schemaVersion: 2,
+    gscSource: todayGscRow ? "gsc_daily" : "unfinalized",
+    gscWindow: seo.gscCache ? `${seo.gscCache.dateRange}:${seo.gscCache.startDate}..${seo.gscCache.endDate}` : undefined,
   };
   const filteredPerf = perfList.filter((p) => p.date !== today);
   writeMemoryFile("performance.json", [todayEntry, ...filteredPerf].slice(0, 90));
@@ -976,6 +983,9 @@ export async function runSeoMasterCycleAsync(options?: {
           if (gscData.topQueries.length && !gscData.queryPages?.length) {
             sourceWarnings.push("GSC thiếu dữ liệu theo từ khóa và URL. Tạm dừng tự tối ưu tiêu đề.");
           }
+          if (gscData.dailyRows && gscData.dailyRows.length > 0) {
+            upsertGscDailyRows(gscData.dailyRows);
+          }
           seo.gscCache = gscData;
           saveSeoConfig(seo);
           gscSynced = true;
@@ -1324,13 +1334,14 @@ export async function runSeoMasterCycleAsync(options?: {
           return true;
         }
 
-        // Nếu bài không đạt QA hoặc AI lỗi, đóng task này ở trạng thái rejected_by_qa để không tồn pending
+        // Nếu bài không đạt QA hoặc AI lỗi, đóng task này ở trạng thái rejected_by_qa để không tồn pending hoặc lặp vô hạn
         task.status = "rejected_by_qa";
-        task.updatedAt = new Date().toISOString();
-        tasksModifiedInDrafting = true;
         if (draftRes.error) {
+          task.evidence = `${task.evidence ? `${task.evidence} | ` : ""}QA Gate: ${draftRes.error}`.slice(0, 500);
           contentErrorNote = `Content Agent lỗi: ${draftRes.error}`;
         }
+        task.updatedAt = new Date().toISOString();
+        tasksModifiedInDrafting = true;
         return false;
       };
 

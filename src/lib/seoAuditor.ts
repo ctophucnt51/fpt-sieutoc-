@@ -116,6 +116,167 @@ export function runQaSafetyCheck(input: {
   };
 }
 
+export interface PrePublishGateResult {
+  passed: boolean;
+  shouldSaveAsDraftOnly: boolean;
+  checks: {
+    searchIntent: { passed: boolean; note: string };
+    duplicateTopic: { passed: boolean; note: string };
+    internalLinkRelevance: { passed: boolean; note: string };
+    metadata: { passed: boolean; note: string };
+    googleAdsCompliance: { passed: boolean; note: string };
+    contentQuality: { passed: boolean; note: string };
+  };
+  violations: string[];
+  warnings: string[];
+}
+
+function normalizeTokens(s: string): Set<string> {
+  const stop = new Set(["fpt", "la", "va", "cua", "cho", "tai", "voi", "nhung", "cac", "mot", "huong", "dan", "cach", "lap", "mang"]);
+  return new Set(
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((t) => t.length >= 2 && !stop.has(t))
+  );
+}
+
+/**
+ * 6-stage Pre-Publish Content Gate (SEO 3.3D): prevents duplicate intent, forced/irrelevant links,
+ * doubled brand suffixes, broken sanitize artifacts, policy violations, and unstructured drafts.
+ */
+export function runPrePublishContentGate(input: {
+  title: string;
+  excerpt: string;
+  contentHtml: string;
+  keyword: string;
+  existingTitles?: string[];
+  brandName?: string;
+}): PrePublishGateResult {
+  const title = (input.title || "").trim();
+  const excerpt = (input.excerpt || "").trim();
+  const html = input.contentHtml || "";
+  const kw = (input.keyword || "").toLowerCase();
+  const brand = input.brandName || "Lắp Mạng FPT Siêu Tốc";
+  const violations: string[] = [];
+  const warnings: string[] = [];
+
+  // 1. Search Intent Validation
+  const isTvOrEplTopic = /ngoại hạng|premier league|bóng đá|truyền hình|fpt play|v\.?vip|smart tv|play box/i.test(`${title} ${kw}`);
+  const isCameraTopic = /camera|cloud|giám sát|an ninh/i.test(`${title} ${kw}`);
+  const intentOk = title.length >= 15 && kw.length >= 3;
+  const searchIntentNote = intentOk ? "Khớp chủ đề/từ khóa đầu vào." : "Thiếu từ khóa mục tiêu hoặc tiêu đề quá ngắn.";
+  if (!intentOk) violations.push(`Search Intent: ${searchIntentNote}`);
+
+  // 2. Duplicate Topic Detection (Jaccard overlap + ward-swap warning)
+  let dupPassed = true;
+  let dupNote = "Không trùng chủ đề với bài đã có.";
+  const curTokens = normalizeTokens(title);
+  for (const prev of input.existingTitles || []) {
+    if (prev.trim().toLowerCase() === title.toLowerCase()) {
+      dupPassed = false;
+      dupNote = `Trùng tiêu đề tuyệt đối với bài đã có: "${prev}"`;
+      break;
+    }
+    const prevTokens = normalizeTokens(prev);
+    if (curTokens.size >= 3 && prevTokens.size >= 3) {
+      let inter = 0;
+      Array.from(curTokens).forEach((t) => {
+        if (prevTokens.has(t)) inter++;
+      });
+      const union = curTokens.size + prevTokens.size - inter;
+      const jaccard = union > 0 ? inter / union : 0;
+      if (jaccard >= 0.72) {
+        dupPassed = false;
+        dupNote = `Chồng lấn chủ đề quá cao (${Math.round(jaccard * 100)}%) với "${prev}"`;
+        break;
+      }
+      if (jaccard >= 0.55) {
+        warnings.push(`Cần rà soát cannibalization (${Math.round(jaccard * 100)}%) với "${prev}".`);
+      }
+    }
+  }
+  if (!dupPassed) violations.push(`Duplicate Topic: ${dupNote}`);
+
+  // 3. Internal Link Relevance
+  const links: { href: string; anchor: string }[] = [];
+  const linkRe = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let lm: RegExpExecArray | null;
+  while ((lm = linkRe.exec(html)) !== null) {
+    links.push({
+      href: (lm[1] || "").trim().split("#")[0].split("?")[0],
+      anchor: (lm[2] || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().toLowerCase(),
+    });
+  }
+  let linkPassed = true;
+  const linkIssues: string[] = [];
+  if (links.some((l) => l.href === "/combo-ngoai-hang-anh") && !isTvOrEplTopic) {
+    linkPassed = false;
+    linkIssues.push("Chèn /combo-ngoai-hang-anh trong bài không liên quan truyền hình/bóng đá.");
+  }
+  const lapMangExact = links.filter((l) => l.href === "/lap-mang-fpt" && l.anchor === "lắp mạng fpt").length;
+  if (lapMangExact >= 2) {
+    warnings.push("Lặp exact-match anchor 'lắp mạng fpt' nhiều lần trong cùng bài.");
+  }
+  if (isCameraTopic && links.length > 0 && !links.some((l) => l.href === "/camera-fpt")) {
+    warnings.push("Bài Camera nên liên kết về /camera-fpt thay vì chỉ trang Internet chung.");
+  }
+  if (links.some((l) => l.href.startsWith("/tin-tuc/") && l.href.includes("lap-mang-fpt-soc-trang") && !l.href.includes("bang-gia"))) {
+    linkPassed = false;
+    linkIssues.push("Trỏ tới URL cũ đã redirect 301 (/tin-tuc/lap-mang-fpt-soc-trang).");
+  }
+  if (!linkPassed) violations.push(...linkIssues.map((x) => `Internal Link: ${x}`));
+
+  // 4. Metadata Validation
+  let metaPassed = true;
+  const metaIssues: string[] = [];
+  const brandCount = title.toLowerCase().split(brand.toLowerCase()).length - 1;
+  if (brandCount >= 1) {
+    metaPassed = false;
+    metaIssues.push(`Tiêu đề gốc đã chứa tên thương hiệu "${brand}" (sẽ bị layout.tsx lặp đôi).`);
+  }
+  if (/chăm\s*sóc\s*đường\s*truyền\s*qua\s*tổng\s*đài\s*1900\s*6600\s*mạng/i.test(title)) {
+    metaPassed = false;
+    metaIssues.push("Phát hiện tiêu đề gãy chữ do regex thay thế tự động.");
+  }
+  if (!excerpt || excerpt.length < 70) {
+    warnings.push("Meta description/excerpt ngắn (< 70 ký tự).");
+  }
+  if (!metaPassed) violations.push(...metaIssues.map((x) => `Metadata: ${x}`));
+
+  // 5. Google Ads Content Compliance
+  const safety = runQaSafetyCheck({ title, description: excerpt, contentHtml: html });
+  if (!safety.passed) violations.push(...safety.violations);
+
+  // 6. Content Quality Review (structure & grounding, NOT word count alone)
+  const hasH2 = /<h2\b/i.test(html);
+  const hasBody = /<(p|ul|ol|table)\b/i.test(html);
+  const qualityOk = hasH2 && hasBody;
+  const qualityNote = qualityOk
+    ? "Có cấu trúc heading H2 và nội dung rõ ràng."
+    : "Thiếu cấu trúc mục <h2> hoặc nội dung <p>/<ul>/<table>.";
+  if (!qualityOk) violations.push(`Content Quality: ${qualityNote}`);
+
+  return {
+    passed: violations.length === 0,
+    shouldSaveAsDraftOnly: violations.length > 0,
+    checks: {
+      searchIntent: { passed: intentOk, note: searchIntentNote },
+      duplicateTopic: { passed: dupPassed, note: dupNote },
+      internalLinkRelevance: { passed: linkPassed, note: linkIssues.join(" ") || "Liên kết nội bộ phù hợp ngữ cảnh." },
+      metadata: { passed: metaPassed, note: metaIssues.join(" ") || "Metadata sạch, không lặp thương hiệu." },
+      googleAdsCompliance: { passed: safety.passed, note: safety.violations.join(" ") || "Đạt kiểm tra chính sách Google Ads." },
+      contentQuality: { passed: qualityOk, note: qualityNote },
+    },
+    violations,
+    warnings,
+  };
+}
+
 function extractTagContent(html: string, regex: RegExp): string {
   const m = html.match(regex);
   return m?.[1]?.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() || "";

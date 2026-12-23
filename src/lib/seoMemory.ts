@@ -125,11 +125,14 @@ export interface SeoChangeRecord {
 
 export interface SeoPerformanceEntry {
   date: string;
-  clicks: number;
-  impressions: number;
+  clicks: number | null;
+  impressions: number | null;
   avgPosition: number | null;
   organicSessions: number;
   organicLeads: number;
+  schemaVersion?: 1 | 2;
+  gscSource?: "gsc_daily" | "unfinalized" | "legacy_rolling";
+  gscWindow?: string;
 }
 
 export interface SeoLessonEntry {
@@ -300,7 +303,7 @@ function getDefaultKeywords(): SeoKeywordMapItem[] {
     {
       id: "kw-fpt-soc-trang",
       keyword: "lắp mạng fpt sóc trăng",
-      targetUrl: "/tin-tuc/lap-mang-fpt-soc-trang",
+      targetUrl: "/fpt-soc-trang",
       intent: "local",
       priority: "P0",
       currentPosition: null,
@@ -308,7 +311,7 @@ function getDefaultKeywords(): SeoKeywordMapItem[] {
     {
       id: "kw-fpt-hau-giang",
       keyword: "lắp mạng fpt hậu giang",
-      targetUrl: "/tin-tuc/lap-mang-fpt-hau-giang",
+      targetUrl: "/fpt-hau-giang",
       intent: "local",
       priority: "P1",
       currentPosition: null,
