@@ -544,25 +544,26 @@ export async function researchSeoKeywords(params: {
   existingTitles: string[];
   competitorSnippets?: string[];
 }): Promise<AiKeywordResearchResult> {
-  const existingSample = params.existingKeywords.slice(0, 25).join(", ");
-  const titlesSample = params.existingTitles.slice(0, 15).join(" | ");
-  const compSample = (params.competitorSnippets || []).slice(0, 5).join(" | ");
+  const existingSample = params.existingKeywords.slice(0, 150).join(", ");
+  const titlesSample = params.existingTitles.slice(0, 80).join(" | ");
+  const compSample = (params.competitorSnippets || []).slice(0, 8).join(" | ");
+  const normalizedExisting = new Set(params.existingKeywords.map((k) => k.toLowerCase().trim()));
 
-  const prompt = `Bạn là Research & Keyword Spy Agent cho GoFPT.vn (FPT Telecom tại TP. Cần Thơ mới sau sáp nhập 07/2025).
-Nhiệm vụ: Đề xuất 3 từ khóa SEO mới (tiếng Việt có dấu, 4-8 từ) chưa có trong danh sách hiện tại để mở rộng traffic & đơn đăng ký lắp mạng FPT, Camera FPT, Combo Ngoại Hạng Anh.
+  const buildPrompt = (extraAvoid: string[] = []) => `Bạn là Research & Keyword Spy Agent cho GoFPT.vn (FPT Telecom tại TP. Cần Thơ mới sau sáp nhập 07/2025).
+Nhiệm vụ: Đề xuất 10 từ khóa SEO MỚI (tiếng Việt có dấu, 5-9 từ, chủ đề thật sự khác biệt) chưa có trong danh sách hiện tại để mở rộng traffic & đơn đăng ký lắp mạng FPT, Camera FPT, Combo Ngoại Hạng Anh.
 
 ${ADMIN_UNIT_RULE_07_2025}
 
-Từ khóa ĐÃ CÓ (tuyệt đối không lặp lại): ${existingSample || "chưa có"}
-Tiêu đề bài viết ĐÃ CÓ: ${titlesSample || "chưa có"}
+Toàn bộ từ khóa ĐÃ CÓ (TUYỆT ĐỐI KHÔNG lặp lại hoặc na ná): ${existingSample || "chưa có"}
+${extraAvoid.length ? `Các từ khóa VỪA BỊ LỌC TRÙNG (cấm đề xuất lại): ${extraAvoid.join(", ")}\n` : ""}Tiêu đề bài viết ĐÃ CÓ: ${titlesSample || "chưa có"}
 ${compSample ? `Tiêu đề đối thủ tham khảo: ${compSample}` : ""}
 
 Quy tắc:
-- Cân bằng 3 đề xuất đa dạng chủ đề (KHÔNG chỉ viết về phường/xã):
-  1) 1 từ khóa "informational" (hướng dẫn kỹ thuật, mẹo đặt modem Wi-Fi 6, cách xem Ngoại Hạng Anh trên Smart TV, app Hi FPT, lỗi mạng...).
-  2) 1 từ khóa "transactional" (so sánh gói Giga vs Sky, chọn gói cho quán cafe/phòng trọ/gamer F-Game, Camera FPT AI lưu trữ Cloud, ưu đãi trả trước...).
-  3) 1 từ khóa "local" theo Xã/Phường thuộc TP. Cần Thơ sau sáp nhập 07/2025 (vd: Phường Ninh Kiều, Phường Cái Khế, Xã Phong Điền...).
-- "areaName": với "informational" hoặc "transactional" ghi "Toàn quốc"; với "local" ghi đúng tên Xã/Phường thuộc TP. Cần Thơ (TUYỆT ĐỐI KHÔNG dùng "Quận/Huyện").
+- Cân bằng 10 đề xuất đa dạng chủ đề (KHÔNG lặp lại chủ đề cũ):
+  - 4 từ khóa "informational" (hướng dẫn cụ thể: ứng dụng Hi FPT, đổi mật khẩu/kênh Wi-Fi 6, kéo dây LAN, kiểm tra tốc độ, lỗi thường gặp, lưu trữ Cloud Camera, xem FPT Play trên TV hãng cụ thể...).
+  - 3 từ khóa "transactional" (so sánh gói cụ thể, nhu cầu hộ kinh doanh/nhà nhiều tầng/chung cư/tiệm net/live stream, thủ tục chuyển địa điểm/tạm ngưng/nâng cấp gói...).
+  - 3 từ khóa "local" theo Xã/Phường KHÁC NHAU thuộc TP. Cần Thơ sau sáp nhập 07/2025 (vd: Phường Hưng Phú, Phường Ô Môn, Phường Thốt Nốt, Xã Phong Điền, Xã Vĩnh Thạnh, Xã Thới Lai, Phường Vị Thanh, Phường Ngã Bảy — TUYỆT ĐỐI KHÔNG dùng "Quận/Huyện").
+- "areaName": với "informational" hoặc "transactional" ghi "Toàn quốc"; với "local" ghi đúng tên Xã/Phường thuộc TP. Cần Thơ.
 - "targetUrl": chọn "/lap-mang-fpt", "/combo-ngoai-hang-anh", "/camera-fpt", "/bang-gia", hoặc "/tin-tuc/<slug-de-xuat>".
 - "intent": "local" | "transactional" | "informational".
 - "priority": "P0" | "P1" | "P2".
@@ -573,7 +574,7 @@ Trả về JSON đúng schema:
     {
       "keyword": "string",
       "targetUrl": "string",
-      "areaName": "string (vd: Cờ Đỏ, Cần Thơ)",
+      "areaName": "string (vd: Xã Phong Điền, Cần Thơ)",
       "intent": "local" | "transactional" | "informational",
       "priority": "P0" | "P1" | "P2",
       "rationale": "string (1 câu ngắn)"
@@ -581,32 +582,65 @@ Trả về JSON đúng schema:
   ]
 }`;
 
-  const res = await callAiJson(prompt, "keywords");
+  const filterList = (list: any[]) => {
+    const accepted: AiKeywordSuggestion[] = [];
+    const rejected: string[] = [];
+    for (const s of list) {
+      const kw = String(s?.keyword || "").trim();
+      if (!kw) continue;
+      const isDup =
+        normalizedExisting.has(kw.toLowerCase()) ||
+        params.existingTitles.some((t) => isSimilarArticleTopic(kw, t)) ||
+        params.existingKeywords.some((k) => isSimilarArticleTopic(kw, k)) ||
+        accepted.some((a) => isSimilarArticleTopic(kw, a.keyword));
+      if (isDup) {
+        rejected.push(kw);
+        continue;
+      }
+      accepted.push({
+        keyword: kw,
+        targetUrl: String(s.targetUrl || "/lap-mang-fpt").trim(),
+        areaName: String(s.areaName || "Cần Thơ").trim(),
+        intent:
+          s.intent === "transactional" || s.intent === "informational" ? s.intent : "local",
+        priority: s.priority === "P0" || s.priority === "P2" ? s.priority : "P1",
+        rationale: String(s.rationale || "").trim(),
+      });
+    }
+    return { accepted, rejected };
+  };
+
+  const res = await callAiJson(buildPrompt(), "keywords");
   const list = Array.isArray(res.data?.suggestions) ? res.data.suggestions : [];
   if (!res.ok || list.length === 0) {
     return { success: false, error: res.error || "AI không trả về danh sách từ khóa hợp lệ." };
   }
 
-  const normalizedExisting = new Set(params.existingKeywords.map((k) => k.toLowerCase().trim()));
-  const filtered: AiKeywordSuggestion[] = list
-    .filter((s: any) => {
-      const kw = String(s?.keyword || "").trim();
-      if (!kw) return false;
-      if (normalizedExisting.has(kw.toLowerCase())) return false;
-      if (params.existingTitles.some((t) => isSimilarArticleTopic(kw, t))) return false;
-      if (params.existingKeywords.some((k) => isSimilarArticleTopic(kw, k))) return false;
-      return true;
-    })
-    .slice(0, 3)
-    .map((s: any) => ({
-      keyword: String(s.keyword).trim(),
-      targetUrl: String(s.targetUrl || "/lap-mang-fpt").trim(),
-      areaName: String(s.areaName || "Cần Thơ").trim(),
-      intent:
-        s.intent === "transactional" || s.intent === "informational" ? s.intent : "local",
-      priority: s.priority === "P0" || s.priority === "P2" ? s.priority : "P1",
-      rationale: String(s.rationale || "").trim(),
-    }));
+  let { accepted, rejected } = filterList(list);
 
-  return { success: true, suggestions: filtered };
+  // Tự động retry 1 lần nếu toàn bộ gợi ý vòng 1 bị lọc trùng
+  if (accepted.length === 0 && rejected.length > 0) {
+    const retryRes = await callAiJson(buildPrompt(rejected.slice(0, 12)), "keywords");
+    const retryList = Array.isArray(retryRes.data?.suggestions) ? retryRes.data.suggestions : [];
+    if (retryRes.ok && retryList.length > 0) {
+      const retryFiltered = filterList(retryList);
+      accepted = retryFiltered.accepted;
+      rejected = [...rejected, ...retryFiltered.rejected];
+    } else if (!retryRes.ok && retryRes.error) {
+      return {
+        success: false,
+        error: `Vòng 1 trùng ${rejected.length}/${list.length} từ khóa; retry lỗi: ${retryRes.error}`,
+      };
+    }
+  }
+
+  if (accepted.length === 0) {
+    return {
+      success: false,
+      suggestions: [],
+      error: `AI trả ${rejected.length} từ khóa nhưng đều bị lọc trùng (${rejected.slice(0, 4).join(", ")}).`,
+    };
+  }
+
+  return { success: true, suggestions: accepted.slice(0, 5) };
 }

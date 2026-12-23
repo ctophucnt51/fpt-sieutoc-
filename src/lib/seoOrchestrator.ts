@@ -791,13 +791,13 @@ export async function runKeywordResearchNow(maxToEnqueue = 3): Promise<{
   }
 
   return {
-    success: true,
+    success: addedKeywords.length > 0,
     addedCount: addedKeywords.length,
     keywords: addedKeywords,
     message:
       addedKeywords.length > 0
         ? `Keyword Spy Agent đã tìm & thêm ${addedKeywords.length} từ khóa mới: ${addedKeywords.join(", ")}`
-        : "Tất cả từ khóa gợi ý đã có sẵn trong Mapping.",
+        : `AI trả ${res.suggestions.length} từ khóa nhưng đều bị lọc trùng với bài viết/bản nháp/Mapping.`,
   };
 }
 

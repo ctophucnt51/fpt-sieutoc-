@@ -170,6 +170,7 @@ export async function inspectSeoInventory(route?: string, limit = 8, warnings?: 
   const token = await getGoogleAccessToken(gsc.serviceAccountEmail, gsc.privateKey);
   const updates = new Map<string, Partial<SeoInventoryItem>>();
   const failures: string[] = [];
+  const retryItems: SeoInventoryItem[] = [];
   for (let offset = 0; offset < items.length; offset += 4) {
     const batch = items.slice(offset, offset + 4);
     const results = await Promise.allSettled(batch.map(item => inspectGoogleIndex(gsc.siteUrl, item.url, token)));
@@ -177,10 +178,23 @@ export async function inspectSeoInventory(route?: string, limit = 8, warnings?: 
       if (result.status === "fulfilled") updates.set(batch[index].route, { googleIndex: result.value });
       else {
         const msg = result.reason instanceof Error ? result.reason.message : "";
-        failures.push(batch[index].route + ": " + (/^(URL Inspection|Search Console chưa)/.test(msg) ? msg : "Kết nối lỗi hoặc quá thời gian."));
+        const isTransient = !/^(URL Inspection|Search Console chưa)/.test(msg) && !/HTTP (401|403|429)/.test(msg);
+        if (isTransient) retryItems.push(batch[index]);
+        else failures.push(batch[index].route + ": " + msg);
       }
     });
     if (!updates.size && failures.some(f => /HTTP (401|403|429)/.test(f))) break;
+  }
+  if (retryItems.length) {
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    const retryResults = await Promise.allSettled(retryItems.map(item => inspectGoogleIndex(gsc.siteUrl, item.url, token)));
+    retryResults.forEach((result, index) => {
+      if (result.status === "fulfilled") updates.set(retryItems[index].route, { googleIndex: result.value });
+      else {
+        const msg = result.reason instanceof Error ? result.reason.message : "";
+        failures.push(retryItems[index].route + ": " + (/^(URL Inspection|Search Console chưa)/.test(msg) ? msg : "Kết nối lỗi hoặc quá thời gian."));
+      }
+    });
   }
   if (updates.size) updateInventory(updates);
   if (failures.length) {
