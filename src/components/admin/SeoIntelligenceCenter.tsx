@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import { getAdminHeaders } from "@/lib/clientAdminAuth";
 import type { SeoInventoryItem, SeoTaskItem } from "@/lib/seoMemory";
 import type { LucideIcon } from "lucide-react";
+import SeoIndexReport from "./SeoIndexReport";
+import { indexStatus, statusLabels } from "@/lib/seoIndexReport";
 import styles from "./SeoWorkspace.module.css";
 import {
   Brain,
@@ -37,6 +39,7 @@ interface SeoIntelligenceCenterProps {
 type SubModule =
   | "overview"
   | "inventory"
+  | "indexing"
   | "keywords"
   | "competitors"
   | "technical"
@@ -52,13 +55,6 @@ type SubModule =
 const seoDate = (value: string) => new Intl.DateTimeFormat("vi-VN", {
   dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh",
 }).format(new Date(value));
-
-function googleIndexLabel(index: SeoInventoryItem["googleIndex"]) {
-  if (!index) return "Chưa kiểm tra";
-  if (index.verdict === "PASS") return "Đã lập chỉ mục";
-  if (index.verdict === "FAIL" || index.verdict === "NEUTRAL") return "Chưa lập chỉ mục";
-  return "Chưa xác định";
-}
 
 const MODULE_GROUPS: {
   label: string;
@@ -79,6 +75,7 @@ const MODULE_GROUPS: {
     { id: "changes", label: "Lịch sử thay đổi", icon: History },
   ] },
   { label: "Báo cáo", modules: [
+    { id: "indexing", label: "Lập chỉ mục", icon: CheckCircle2 },
     { id: "performance", label: "Hiệu suất", icon: TrendingUp },
     { id: "conversions", label: "Chuyển đổi", icon: Target },
     { id: "api_usage", label: "Lượt dùng API", icon: Gauge },
@@ -253,6 +250,10 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 </button>
               ))}
             </div>
+            <button type="button" className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-4 text-left hover:bg-slate-50" onClick={()=>setActiveModule("indexing")}>
+              <span className="font-semibold text-slate-800">Google · {indexedPages} đã lập chỉ mục · {uncheckedPages} chưa có kết quả</span>
+              <span className="font-bold text-fpt-orange">Báo cáo lập chỉ mục →</span>
+            </button>
             {data.seoRunLog && (
               <section className="space-y-2 rounded-xl border border-slate-200 p-3" aria-label="Nhật ký tự động hóa">
                 <h3 className="text-sm font-bold text-slate-900">Nhật ký tự động hóa</h3>
@@ -425,6 +426,11 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
           </div>
         )}
 
+        {activeModule === "indexing" && (
+          <SeoIndexReport pages={allPages} ready={data.connections.inspectionReady} busy={runningCycle}
+            sitemapAt={data.googleSitemap?.acceptedAt} usage={data.apiUsage}
+            inspect={route => callAction(route ? { action: "inspect_google_index", route } : { action: "inspect_google_batch" })}/>
+        )}
         {activeModule === "inventory" && (
           <section className="space-y-3">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
@@ -432,7 +438,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 <div>
                   <h3 className="text-sm font-bold text-slate-950">Lập chỉ mục Google</h3>
                   <p className="mt-1 text-xs text-slate-700">
-                    {data.googleSitemap?.urlCount ?? allPages.length} URL trong sitemap · {indexedPages} đã lập chỉ mục theo lần kiểm tra · {uncheckedPages} chưa kiểm tra
+                    {data.googleSitemap?.urlCount ?? allPages.length} URL trong sitemap · {indexedPages} đã lập chỉ mục theo lần kiểm tra · {uncheckedPages} chưa có kết quả
                   </p>
                   <p className="mt-1 text-xs text-slate-700">
                     {data.googleSitemap?.acceptedAt
@@ -448,7 +454,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                     className="fpt-primary-action min-h-11 rounded-lg px-3 text-xs font-bold disabled:opacity-50">
                     Gửi sitemap
                   </button>
-                  <button type="button" disabled={runningCycle || !data.connections.gscConnected}
+                  <button type="button" disabled={runningCycle || !data.connections.inspectionReady}
                     onClick={() => callAction({ action: "inspect_google_batch" })}
                     className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-800 disabled:opacity-50">
                     Kiểm tra theo lô
@@ -507,7 +513,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                       )}
                     </td>
                     <td data-label="Google" role="cell" className="py-2 px-3 text-slate-700">
-                      <p className="font-semibold">{googleIndexLabel(item.googleIndex)}</p>
+                      <p className="font-semibold">{statusLabels[indexStatus(item.googleIndex?.verdict)]}</p>
                       {item.googleIndex && (
                         <p className="mt-1 max-w-52 break-words">
                           {seoDate(item.googleIndex.checkedAt)}{item.googleIndex.coverage ? ` · ${item.googleIndex.coverage}` : ""}
@@ -517,7 +523,7 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                       {item.googleIndex?.googleCanonical && item.googleIndex.googleCanonical.replace(/\/$/, "") !== item.url.replace(/\/$/, "") && (
                         <p className="mt-1 max-w-52 break-all text-amber-900">Canonical Google chọn {item.googleIndex.googleCanonical}</p>
                       )}
-                      {data.connections.gscConnected && (
+                      {data.connections.inspectionReady && (
                         <button type="button" disabled={runningCycle} className="mt-1 min-h-9 font-semibold text-orange-800 underline disabled:opacity-50"
                           aria-label={`Kiểm tra Google cho ${item.route}`}
                           onClick={() => callAction({ action: "inspect_google_index", route: item.route })}>

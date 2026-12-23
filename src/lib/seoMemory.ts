@@ -24,7 +24,11 @@ export interface SeoInventoryItem {
   auditIssues?: string[];
   httpStatus?: number;
   internalLinks?: string[];
-  googleIndex?: { checkedAt: string; verdict: string; coverage: string; lastCrawlAt?: string; googleCanonical?: string };
+  googleIndex?: { checkedAt: string; verdict: string; coverage: string; lastCrawlAt?: string; googleCanonical?: string;
+    userCanonical?: string; robotsTxtState?: string; indexingState?: string; pageFetchState?: string;
+    previousVerdict?: string; changedAt?: string; lastIndexedAt?: string;
+  };
+  googleIndexError?: { at: string; message: string };
   title?: string;
   description?: string;
   verifiedMetaAt?: string;

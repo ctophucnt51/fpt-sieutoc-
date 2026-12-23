@@ -1505,6 +1505,8 @@ export function getFullSeoIntelligenceState() {
     conversions: getAnonymizedConversionSummary(),
     connections: {
       gscConnected: Boolean(seo.gscSettings?.connected),
+      inspectionReady: process.env.SEO_INDEXING_DISABLED !== "1" && Boolean(seo.gscSettings?.connected &&
+        seo.gscSettings.siteUrl?.trim() && seo.gscSettings.serviceAccountEmail && seo.gscSettings.privateKey),
       serperConnected: Boolean(seo.serperSettings?.connected),
       ga4Configured: Boolean(seo.ga4PropertyId || process.env.GA4_PROPERTY_ID || process.env.NEXT_PUBLIC_GA4_ID),
       geminiConfigured: isGeminiConfigured(),

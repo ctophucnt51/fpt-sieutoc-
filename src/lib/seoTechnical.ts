@@ -133,7 +133,7 @@ export async function inspectSeoInventory(route?: string, limit = 8, warnings?: 
     return 0;
   }
   const gsc = getSeoConfig().gscSettings;
-  if (!gsc?.connected || !gsc.serviceAccountEmail || !gsc.privateKey) {
+  if (!gsc?.connected || !gsc.serviceAccountEmail || !gsc.privateKey || !gsc.siteUrl?.trim()) {
     if (route) throw new Error("Kết nối Search Console trước khi kiểm tra URL.");
     return 0;
   }
@@ -155,52 +155,84 @@ export async function inspectSeoInventory(route?: string, limit = 8, warnings?: 
   });
   if (route && !eligible.length) throw new Error("URL không có trong sitemap.");
   eligible.sort((a, b) => {
-    const checkOrder = (a.googleIndex?.checkedAt || "").localeCompare(b.googleIndex?.checkedAt || "");
+    // Give unattempted URLs a turn before repeatedly failing ones.
+    const checkOrder = (a.googleIndexError?.at || a.googleIndex?.checkedAt || "")
+      .localeCompare(b.googleIndexError?.at || b.googleIndex?.checkedAt || "");
     return checkOrder || Number(PRIORITY_ROUTES.includes(b.route)) - Number(PRIORITY_ROUTES.includes(a.route)) ||
       (modified.get(b.route) || 0) - (modified.get(a.route) || 0);
   });
-  const items: SeoInventoryItem[] = [];
-  for (const item of eligible.slice(0, route ? 1 : limit)) {
-    if (!checkAndIncrementApiUsage("gsc_inspection").allowed) break;
-    items.push(item);
-  }
-  if (eligible.length && !items.length) throw new Error("Đã đạt giới hạn kiểm tra Google hôm nay.");
+  const items = eligible.slice(0, route ? 1 : limit);
   if (!items.length) return 0;
 
-  const token = await getGoogleAccessToken(gsc.serviceAccountEmail, gsc.privateKey);
   const updates = new Map<string, Partial<SeoInventoryItem>>();
   const failures: string[] = [];
-  const retryItems: SeoInventoryItem[] = [];
-  for (let offset = 0; offset < items.length; offset += 4) {
-    const batch = items.slice(offset, offset + 4);
+  const failed = (item: SeoInventoryItem, message: string) => {
+    failures.push(item.route + " · " + message);
+    // Merge only the error so a failed request never erases the last inspection.
+    updates.set(item.route, { googleIndexError: { at: new Date().toISOString(), message } });
+  };
+  let token: string;
+  try {
+    token = await getGoogleAccessToken(gsc.serviceAccountEmail, gsc.privateKey);
+  } catch {
+    throw new Error("Không xác thực được Search Console. Kiểm tra kết nối và tài khoản dịch vụ.");
+  }
+  let succeeded = 0;
+  let stopped = false;
+  let quotaReached = false;
+  const inspectBatch = async (candidates: SeoInventoryItem[], retry: boolean) => {
+    const batch = candidates.filter(item => {
+      if (!stopped && !quotaReached) {
+        if (checkAndIncrementApiUsage("gsc_inspection").allowed) return true;
+        quotaReached = true;
+      }
+      if (retry) failed(item, "Kết nối lỗi, chưa thể thử lại trong lượt này.");
+      return false;
+    });
+    const again: SeoInventoryItem[] = [];
     const results = await Promise.allSettled(batch.map(item => inspectGoogleIndex(gsc.siteUrl, item.url, token)));
     results.forEach((result, index) => {
-      if (result.status === "fulfilled") updates.set(batch[index].route, { googleIndex: result.value });
-      else {
-        const msg = result.reason instanceof Error ? result.reason.message : "";
-        const isTransient = !/^(URL Inspection|Search Console chưa)/.test(msg) && !/HTTP (401|403|429)/.test(msg);
-        if (isTransient) retryItems.push(batch[index]);
-        else failures.push(batch[index].route + ": " + msg);
+      const item = batch[index];
+      if (result.status === "fulfilled") {
+        const current = result.value;
+        const old = item.googleIndex;
+        const changed = old && current.verdict !== old.verdict;
+        updates.set(item.route, { googleIndexError: undefined, googleIndex: {
+          ...current,
+          lastIndexedAt: current.verdict === "PASS" ? current.checkedAt
+            : old?.verdict === "PASS" ? old.checkedAt : old?.lastIndexedAt,
+          previousVerdict: changed ? old.verdict : old?.previousVerdict,
+          changedAt: changed ? current.checkedAt : old?.changedAt,
+        } });
+        succeeded++;
+        return;
       }
+      const msg = result.reason instanceof Error ? result.reason.message : "";
+      const known = /^(URL Inspection HTTP |Search Console chưa)/.test(msg);
+      if (/HTTP (401|403|429)/.test(msg)) stopped = true;
+      if (!retry && (!known || /HTTP 5\d\d/.test(msg))) again.push(item);
+      else failed(item, known ? msg : "Kết nối lỗi hoặc quá thời gian.");
     });
-    if (!updates.size && failures.some(f => /HTTP (401|403|429)/.test(f))) break;
+    return again;
+  };
+  const retryItems: SeoInventoryItem[] = [];
+  for (let offset = 0; offset < items.length && !stopped && !quotaReached; offset += 4) {
+    retryItems.push(...await inspectBatch(items.slice(offset, offset + 4), false));
   }
-  if (retryItems.length) {
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    const retryResults = await Promise.allSettled(retryItems.map(item => inspectGoogleIndex(gsc.siteUrl, item.url, token)));
-    retryResults.forEach((result, index) => {
-      if (result.status === "fulfilled") updates.set(retryItems[index].route, { googleIndex: result.value });
-      else {
-        const msg = result.reason instanceof Error ? result.reason.message : "";
-        failures.push(retryItems[index].route + ": " + (/^(URL Inspection|Search Console chưa)/.test(msg) ? msg : "Kết nối lỗi hoặc quá thời gian."));
-      }
-    });
+  if (retryItems.length && !stopped && !quotaReached) await new Promise(resolve => setTimeout(resolve, 2000));
+  for (let offset = 0; offset < retryItems.length; offset += 4) {
+    await inspectBatch(retryItems.slice(offset, offset + 4), true);
+  }
+  if (quotaReached) {
+    const notice = "Đã đạt hạn mức kiểm tra Google trong ngày.";
+    if (!updates.size) throw new Error(notice);
+    warnings?.push(notice);
   }
   if (updates.size) updateInventory(updates);
   if (failures.length) {
-    const note = "URL Inspection: " + failures.length + " lỗi. " + failures.slice(0, 2).join(" · ");
-    if (!updates.size) throw new Error(note);
+    const note = "URL Inspection gặp " + failures.length + " lỗi. " + failures.slice(0, 2).join(" · ");
+    if (!succeeded) throw new Error(note);
     warnings?.push(note);
   }
-  return updates.size;
+  return succeeded;
 }

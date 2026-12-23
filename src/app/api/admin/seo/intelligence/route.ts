@@ -395,7 +395,7 @@ export async function POST(request: NextRequest) {
         await inspectSeoInventory(body.route);
         return NextResponse.json({ success: true, message: "Đã cập nhật trạng thái Google.", intelligence: getFullSeoIntelligenceState() });
       } catch (error) {
-        return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không thể kiểm tra URL." }, { status: 422 });
+        return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không thể kiểm tra URL.", intelligence: getFullSeoIntelligenceState() }, { status: 422 });
       }
     }
 
@@ -409,18 +409,21 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === "inspect_google_batch") {
-      if (!getSeoConfig().gscSettings?.connected) {
-        return NextResponse.json({ success: false, message: "Kết nối Search Console trước khi kiểm tra." }, { status: 422 });
+      const gsc = getSeoConfig().gscSettings;
+      if (process.env.SEO_INDEXING_DISABLED === "1" || !gsc?.connected || !gsc.siteUrl?.trim() ||
+        !gsc.serviceAccountEmail || !gsc.privateKey) {
+        return NextResponse.json({ success: false, message: "Chưa thể kiểm tra. Xem lại kết nối Search Console." }, { status: 422 });
       }
       try {
-        const count = await inspectSeoInventory(undefined, 12);
+        const warnings: string[] = [];
+        const count = await inspectSeoInventory(undefined, 12, warnings);
         return NextResponse.json({
           success: true,
-          message: count ? `Đã đọc trạng thái Google cho ${count} URL.` : "Chưa có URL đến lượt kiểm tra lại.",
+          message: count ? `Đã đọc trạng thái Google cho ${count} URL. ${warnings.join(" ")}`.trim() : "Chưa có URL đến lượt kiểm tra lại.",
           intelligence: getFullSeoIntelligenceState(),
         });
       } catch (error) {
-        return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không kiểm tra được Search Console." }, { status: 422 });
+        return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không kiểm tra được Search Console.", intelligence: getFullSeoIntelligenceState() }, { status: 422 });
       }
     }
 

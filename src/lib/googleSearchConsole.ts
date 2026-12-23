@@ -224,12 +224,18 @@ export async function inspectGoogleIndex(
   const data = await response.json();
 
   const status = data.inspectionResult?.indexStatusResult;
-  if (!status) throw new Error("Search Console chưa trả về trạng thái lập chỉ mục.");
+  if (!status || typeof status.verdict !== "string" || !status.verdict) {
+    throw new Error("Search Console chưa trả về trạng thái lập chỉ mục.");
+  }
   return {
     checkedAt: new Date().toISOString(),
     verdict: status.verdict || "VERDICT_UNSPECIFIED",
     coverage: status.coverageState || "",
     lastCrawlAt: status.lastCrawlTime,
     googleCanonical: status.googleCanonical,
+    userCanonical: status.userCanonical,
+    robotsTxtState: status.robotsTxtState,
+    indexingState: status.indexingState,
+    pageFetchState: status.pageFetchState,
   };
 }
