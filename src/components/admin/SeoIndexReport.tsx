@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import type { SeoInventoryItem } from "@/lib/seoMemory";
-import { indexCsv, indexRow, indexStatus, indexTime, statusLabels } from "@/lib/seoIndexReport";
+import { detailedStatusLabels, indexCsv, indexRow, indexStatus, indexTime, statusLabels } from "@/lib/seoIndexReport";
 
 const colors = {
   indexed: "text-emerald-300", excluded: "text-amber-300", invalid: "text-red-300",
@@ -91,7 +91,7 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
         <strong className="text-base text-slate-950">{known ? "Đã lập chỉ mục · "+confirmed+"/"+known+" URL" : "Chưa có kết luận từ Google"}</strong>
         <strong className="text-lg text-emerald-300">{known ? (100*confirmed/known).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%" : "—"}</strong>
       </div>
-      <p className="mt-1 text-xs leading-5 text-slate-600">Tỷ lệ chỉ tính trên URL có kết luận gần nhất từ Google. Gửi sitemap, gửi IndexNow và kiểm tra kỹ thuật là các bước riêng.</p>
+      <p className="mt-1 text-xs leading-5 text-slate-600">Tỷ lệ chỉ tính trên URL có kết luận gần nhất từ Google (toàn sitemap, gồm cả trang pháp lý). Chế độ xuất bản, Dashboard và Telegram tính riêng trên URL SEO đủ điều kiện (đã loại trang pháp lý &amp; 301). Gửi sitemap, IndexNow và kiểm tra kỹ thuật là các bước riêng.</p>
     </div>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {Object.entries({all:"URL trong sitemap", ...statusLabels}).map(([key,label]) =>
@@ -128,7 +128,7 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
     </div>}
     <div className="divide-y divide-slate-100 border-y border-slate-200">
       {!matches.length && <p className="py-5">Không có trang phù hợp.</p>}
-      {matches.map(({item,status,tip,stale,lost})=>{
+      {matches.map(({item,status,detailedState,tip,stale,lost})=>{
         const g=item.googleIndex;
         return <article key={item.route} className="min-w-0 space-y-2 py-4 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -136,7 +136,7 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
               <h4 className="font-bold text-slate-950">{item.title || item.route}</h4>
               <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-xs text-sky-300 underline-offset-2 hover:underline">{item.route}</a>
             </div>
-            <strong className={colors[status]}>{statusLabels[status]}</strong>
+            <strong className={colors[status]}>{detailedStatusLabels[detailedState]}</strong>
           </div>
           {lost && <p className="font-semibold text-red-300">Đã từng được lập chỉ mục{g?.lastIndexedAt ? " · Xác nhận gần nhất "+indexTime(g.lastIndexedAt) : ""}</p>}
           {item.googleIndexError && <p className="text-amber-200">Lỗi kiểm tra {indexTime(item.googleIndexError.at)} · {item.googleIndexError.message}</p>}

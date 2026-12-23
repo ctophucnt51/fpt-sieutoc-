@@ -6,54 +6,168 @@ import type { WatchlistKeyword } from "@/lib/seoStorage";
 
 export type CadenceTier = "recovery" | "balanced" | "scale";
 
+export interface ArticleCohortStats {
+  days: 7 | 14 | 30;
+  total: number;
+  indexed: number;
+  unindexed: number;
+  unchecked: number;
+  indexRatePct: number | null;
+}
+
 export interface AutoPublishCadenceResult {
   allowed: boolean;
   tier: CadenceTier;
+  tierLabel: string;
   maxPer7Days: number;
   minHoursBetween: number;
   publishedLast7d: number;
   hoursSinceLast: number | null;
   indexedCount: number;
   checkedCount: number;
+  uncheckedCount: number;
+  staleCount: number;
+  apiErrorCount: number;
   totalCount: number;
+  coverageRatio: number;
+  siteIndexedRate: number | null;
+  articleTotal: number;
+  articleChecked: number;
+  articleIndexed: number;
+  articleIndexedRate: number | null;
+  dataReliable: boolean;
+  upgradeCondition: string;
+  cohorts: ArticleCohortStats[];
   nextEligibleAt: string | null;
   reason: string;
 }
 
 const HOUR_MS = 60 * 60 * 1000;
-const WEEK_MS = 7 * 24 * HOUR_MS;
+const DAY_MS = 24 * HOUR_MS;
+const WEEK_MS = 7 * DAY_MS;
+const EXCLUDED_LEGAL_ROUTES = new Set(["/chinh-sach-bao-mat", "/dieu-khoan", "/cam-on", "/tao-qr"]);
+
+export function isEligibleSeoInventoryItem(
+  item: Pick<SeoInventoryItem, "route" | "indexable">
+): boolean {
+  if (!item.route || item.indexable === false) return false;
+  if (EXCLUDED_LEGAL_ROUTES.has(item.route)) return false;
+  if (item.route.startsWith("/tin-tuc/") && REDIRECTED_ARTICLE_SLUGS.has(item.route.slice("/tin-tuc/".length))) {
+    return false;
+  }
+  return true;
+}
 
 /**
  * Tần suất tự xuất bản thích ứng theo tỷ lệ Google Index thực tế.
- * Giữ auto-publish luôn BẬT, nhưng tự giãn nhịp để tránh nghẽn index khi site còn mới.
+ * Giữ auto-publish luôn BẬT, giữ đúng ngưỡng 2/3/5 bài mỗi 7 ngày và 72/48/24 giờ.
+ * Không coi URL chưa kiểm tra hoặc lỗi API là thất bại Index; không tăng tốc khi dữ liệu thiếu/cũ.
  */
 export function evaluateAutoPublishCadence(params: {
-  articles: Pick<Article, "published" | "createdAt">[];
-  inventory: Pick<SeoInventoryItem, "googleIndex">[];
+  articles: Pick<Article, "published" | "createdAt" | "slug">[];
+  inventory: Pick<SeoInventoryItem, "route" | "indexable" | "googleIndex" | "googleIndexError">[];
   now?: number;
 }): AutoPublishCadenceResult {
   const now = params.now ?? Date.now();
-  const totalCount = params.inventory.length;
-  const checkedCount = params.inventory.filter((i) => Boolean(i.googleIndex?.verdict)).length;
-  const indexedCount = params.inventory.filter((i) => i.googleIndex?.verdict === "PASS").length;
-  const indexedRatio = totalCount > 0 ? indexedCount / totalCount : 0;
+  const eligible = params.inventory.filter(isEligibleSeoInventoryItem);
+  const totalCount = eligible.length;
+
+  const isValidVerdict = (v?: string) => v === "PASS" || v === "NEUTRAL" || v === "FAIL";
+  const checkedItems = eligible.filter((i) => isValidVerdict(i.googleIndex?.verdict));
+  const checkedCount = checkedItems.length;
+  const uncheckedCount = Math.max(0, totalCount - checkedCount);
+  const indexedCount = checkedItems.filter((i) => i.googleIndex?.verdict === "PASS").length;
+  const apiErrorCount = eligible.filter((i) => Boolean(i.googleIndexError)).length;
+  const staleCount = checkedItems.filter((i) => {
+    const ts = Date.parse(i.googleIndex?.checkedAt || "");
+    return !Number.isFinite(ts) || now - ts >= WEEK_MS;
+  }).length;
+
+  const coverageRatio = totalCount > 0 ? checkedCount / totalCount : 0;
+  const siteIndexedRate = checkedCount > 0 ? indexedCount / checkedCount : null;
+  const staleRatio = checkedCount > 0 ? staleCount / checkedCount : 1;
+
+  // Separate article-only index rate
+  const articleInv = eligible.filter((i) => i.route.startsWith("/tin-tuc/"));
+  const articleCheckedItems = articleInv.filter((i) => isValidVerdict(i.googleIndex?.verdict));
+  const articleTotal = articleInv.length;
+  const articleChecked = articleCheckedItems.length;
+  const articleIndexed = articleCheckedItems.filter((i) => i.googleIndex?.verdict === "PASS").length;
+  const articleIndexedRate = articleChecked > 0 ? articleIndexed / articleChecked : null;
+
+  // Data reliability gate: require at least 5 checked URLs, >=50% sitemap coverage, and <50% stale
+  const dataReliable = checkedCount >= 5 && coverageRatio >= 0.5 && staleRatio < 0.5;
 
   let tier: CadenceTier = "recovery";
   let maxPer7Days = 2;
   let minHoursBetween = 72;
 
-  if (checkedCount >= 5 && indexedRatio >= 0.6) {
-    tier = "scale";
-    maxPer7Days = 5;
-    minHoursBetween = 24;
-  } else if (checkedCount >= 5 && indexedRatio >= 0.3) {
-    tier = "balanced";
-    maxPer7Days = 3;
-    minHoursBetween = 48;
+  if (dataReliable && siteIndexedRate !== null) {
+    if (siteIndexedRate >= 0.6) {
+      tier = "scale";
+      maxPer7Days = 5;
+      minHoursBetween = 24;
+    } else if (siteIndexedRate >= 0.3) {
+      tier = "balanced";
+      maxPer7Days = 3;
+      minHoursBetween = 48;
+    }
   }
 
-  const publishedTimestamps = params.articles
-    .filter((a) => a.published)
+  const tierLabel =
+    tier === "recovery"
+      ? `Ưu tiên Index (${maxPer7Days} bài/7 ngày · ${minHoursBetween}h/bài)`
+      : tier === "balanced"
+      ? `Tăng trưởng cân bằng (${maxPer7Days} bài/7 ngày · ${minHoursBetween}h/bài)`
+      : `Mở rộng (${maxPer7Days} bài/7 ngày · ${minHoursBetween}h/bài)`;
+
+  let upgradeCondition: string;
+  if (!dataReliable) {
+    const missing = [];
+    if (checkedCount < 5) missing.push(`kiểm tra ≥ 5 URL (hiện ${checkedCount})`);
+    if (coverageRatio < 0.5) missing.push(`độ phủ kiểm tra ≥ 50% sitemap (hiện ${Math.round(coverageRatio * 100)}%)`);
+    if (staleRatio >= 0.5 && checkedCount > 0) missing.push(`dưới 50% dữ liệu cũ ≥ 7 ngày (hiện ${Math.round(staleRatio * 100)}%)`);
+    upgradeCondition = `Cần ${missing.join(", ")} trước khi xét tăng tốc xuất bản.`;
+  } else if (tier === "recovery") {
+    upgradeCondition = `Cần tỷ lệ Index trên URL đã có kết luận đạt ≥ 30% (hiện ${Math.round((siteIndexedRate ?? 0) * 100)}%, ${indexedCount}/${checkedCount} URL) để mở mức 3 bài/7 ngày (48h/bài).`;
+  } else if (tier === "balanced") {
+    upgradeCondition = `Cần tỷ lệ Index trên URL đã có kết luận đạt ≥ 60% (hiện ${Math.round((siteIndexedRate ?? 0) * 100)}%, ${indexedCount}/${checkedCount} URL) để mở mức 5 bài/7 ngày (24h/bài).`;
+  } else {
+    upgradeCondition = `Đang ở chế độ cao nhất (5 bài/7 ngày · 24h/bài). Duy trì tỷ lệ Index ≥ 60% và dữ liệu mới.`;
+  }
+
+  // Cohort tracking for newly published articles (7 / 14 / 30 days)
+  const invBySlug = new Map(articleInv.map((i) => [i.route.slice("/tin-tuc/".length), i]));
+  const publishedArticles = params.articles.filter(
+    (a) => a.published && !REDIRECTED_ARTICLE_SLUGS.has(a.slug || "")
+  );
+  const cohorts: ArticleCohortStats[] = ([7, 14, 30] as const).map((days) => {
+    const items = publishedArticles.filter((a) => {
+      const ts = Date.parse(a.createdAt);
+      return Number.isFinite(ts) && ts <= now + HOUR_MS && now - ts <= days * DAY_MS;
+    });
+    let indexed = 0;
+    let unindexed = 0;
+    let unchecked = 0;
+    for (const a of items) {
+      const inv = a.slug ? invBySlug.get(a.slug) : undefined;
+      const v = inv?.googleIndex?.verdict;
+      if (v === "PASS") indexed++;
+      else if (v === "NEUTRAL" || v === "FAIL") unindexed++;
+      else unchecked++;
+    }
+    const known = indexed + unindexed;
+    return {
+      days,
+      total: items.length,
+      indexed,
+      unindexed,
+      unchecked,
+      indexRatePct: known > 0 ? Math.round((indexed / known) * 1000) / 10 : null,
+    };
+  });
+
+  const publishedTimestamps = publishedArticles
     .map((a) => Date.parse(a.createdAt))
     .filter((ts) => Number.isFinite(ts) && ts <= now + HOUR_MS)
     .sort((a, b) => b - a);
@@ -63,27 +177,41 @@ export function evaluateAutoPublishCadence(params: {
   const latestTs = publishedTimestamps[0] ?? null;
   const hoursSinceLast = latestTs !== null ? (now - latestTs) / HOUR_MS : null;
 
-  const indexLabel = totalCount > 0 ? `${indexedCount}/${totalCount} URL đã index` : "chưa có dữ liệu index";
-  const tierLabel =
-    tier === "recovery"
-      ? `Ưu tiên Index (${maxPer7Days} bài/7 ngày · ${minHoursBetween}h/bài)`
-      : tier === "balanced"
-      ? `Tăng trưởng cân bằng (${maxPer7Days} bài/7 ngày · ${minHoursBetween}h/bài)`
-      : `Mở rộng (${maxPer7Days} bài/7 ngày · ${minHoursBetween}h/bài)`;
+  const rateText =
+    siteIndexedRate !== null
+      ? `${indexedCount}/${checkedCount} URL đã kiểm tra (${Math.round(siteIndexedRate * 100)}%)`
+      : "chưa có dữ liệu Index hợp lệ";
+  const reliabilityNote = dataReliable ? "" : " · dữ liệu chưa đủ độ phủ/mới, giữ mức an toàn";
+  const indexLabel = `${rateText}${uncheckedCount ? ` · ${uncheckedCount} chưa kiểm tra` : ""}${reliabilityNote}`;
 
   if (publishedLast7d >= maxPer7Days) {
     const oldestInWindow = recent7d[recent7d.length - 1];
-    const nextEligibleAt = new Date(oldestInWindow + WEEK_MS).toISOString();
+    const nextByWeek = oldestInWindow + WEEK_MS;
+    const nextByGap = latestTs !== null ? latestTs + minHoursBetween * HOUR_MS : nextByWeek;
+    const nextEligibleAt = new Date(Math.max(nextByWeek, nextByGap)).toISOString();
     return {
       allowed: false,
       tier,
+      tierLabel,
       maxPer7Days,
       minHoursBetween,
       publishedLast7d,
       hoursSinceLast,
       indexedCount,
       checkedCount,
+      uncheckedCount,
+      staleCount,
+      apiErrorCount,
       totalCount,
+      coverageRatio,
+      siteIndexedRate,
+      articleTotal,
+      articleChecked,
+      articleIndexed,
+      articleIndexedRate,
+      dataReliable,
+      upgradeCondition,
+      cohorts,
       nextEligibleAt,
       reason: `Nhịp tự xuất bản ${tierLabel} [${indexLabel}]: đã đăng ${publishedLast7d}/${maxPer7Days} bài trong 7 ngày qua, tạm nghỉ viết mới để Google lập chỉ mục.`,
     };
@@ -95,13 +223,26 @@ export function evaluateAutoPublishCadence(params: {
     return {
       allowed: false,
       tier,
+      tierLabel,
       maxPer7Days,
       minHoursBetween,
       publishedLast7d,
       hoursSinceLast,
       indexedCount,
       checkedCount,
+      uncheckedCount,
+      staleCount,
+      apiErrorCount,
       totalCount,
+      coverageRatio,
+      siteIndexedRate,
+      articleTotal,
+      articleChecked,
+      articleIndexed,
+      articleIndexedRate,
+      dataReliable,
+      upgradeCondition,
+      cohorts,
       nextEligibleAt,
       reason: `Nhịp tự xuất bản ${tierLabel} [${indexLabel}]: bài gần nhất cách đây ${Math.floor(hoursSinceLast)}h (còn ~${remainHours}h nữa tới lượt tiếp theo).`,
     };
@@ -110,48 +251,37 @@ export function evaluateAutoPublishCadence(params: {
   return {
     allowed: true,
     tier,
+    tierLabel,
     maxPer7Days,
     minHoursBetween,
     publishedLast7d,
     hoursSinceLast,
     indexedCount,
     checkedCount,
+    uncheckedCount,
+    staleCount,
+    apiErrorCount,
     totalCount,
+    coverageRatio,
+    siteIndexedRate,
+    articleTotal,
+    articleChecked,
+    articleIndexed,
+    articleIndexedRate,
+    dataReliable,
+    upgradeCondition,
+    cohorts,
     nextEligibleAt: null,
     reason: `Đủ điều kiện tự xuất bản — ${tierLabel} [${indexLabel}].`,
   };
 }
 
 const KNOWN_AREA_MARKERS = [
-  "ninh kieu",
-  "cai rang",
-  "binh thuy",
-  "o mon",
-  "thot not",
-  "phong dien",
-  "nhon ai",
-  "thoi lai",
-  "dong thuan",
-  "co do",
-  "vinh thanh",
-  "thanh loc",
-  "cai khe",
-  "tan an",
-  "an binh",
-  "hung phu",
-  "long tuyen",
-  "thoi an dong",
-  "phuoc thoi",
-  "thoi long",
-  "thuan hung",
-  "tan loc",
-  "vi thanh",
-  "nga bay",
-  "long my",
-  "phung hiep",
-  "vinh chau",
-  "nga nam",
-  "ke sach",
+  "ninh kieu", "cai rang", "binh thuy", "o mon", "thot not", "phong dien",
+  "nhon ai", "thoi lai", "dong thuan", "co do", "vinh thanh", "thanh loc",
+  "cai khe", "tan an", "an binh", "hung phu", "long tuyen", "thoi an dong",
+  "phuoc thoi", "thoi long", "thuan hung", "tan loc", "vi thanh", "nga bay",
+  "long my", "phung hiep", "vinh chau", "nga nam", "ke sach",
 ];
 
 const PROVINCE_HUBS: { phrase: string; route: string }[] = [
@@ -169,11 +299,7 @@ const MATCH_STOPWORDS = new Set([
 
 function matchTokens(text: string): Set<string> {
   const norm = normalizeViDedupText(text);
-  return new Set(
-    norm
-      .split(" ")
-      .filter((t) => t.length >= 2 && !MATCH_STOPWORDS.has(t))
-  );
+  return new Set(norm.split(" ").filter((t) => t.length >= 2 && !MATCH_STOPWORDS.has(t)));
 }
 
 function areaMarkersOf(text: string): string[] {
@@ -202,7 +328,6 @@ function bestMatchingArticle(
   let best: { article: Pick<Article, "slug" | "title">; score: number } | null = null;
   for (const art of published) {
     const artAreas = areaMarkersOf(`${art.title} ${art.slug.replace(/-/g, " ")}`);
-    // Never cross-map between different wards/communes
     if (queryAreas.length > 0) {
       if (artAreas.length === 0 || !queryAreas.every((a) => artAreas.includes(a))) continue;
     }
@@ -220,13 +345,10 @@ function bestMatchingArticle(
     const union = new Set(Array.from(targetTokens).concat(Array.from(aTokens))).size;
     const jaccard = union > 0 ? overlap / union : 0;
 
-    // Require strong containment + minimum absolute overlap to avoid wrong matches
     if (containment < 0.7 || (overlap < 3 && jaccard < 0.5)) continue;
 
     const score = containment * 0.7 + jaccard * 0.3;
-    if (!best || score > best.score) {
-      best = { article: art, score };
-    }
+    if (!best || score > best.score) best = { article: art, score };
   }
 
   return best ? best.article : null;
@@ -239,12 +361,6 @@ export interface KeywordRepairChange {
   reason: string;
 }
 
-/**
- * Pure repair planner for keyword mappings:
- * 1. Fixes province cannibalization (e.g. "lắp mạng fpt cần thơ" -> "/fpt-can-tho", not "/lap-mang-fpt" or "/").
- * 2. Fixes broken "/tin-tuc/<slug>" URLs by matching the real published article slug when confidence is high.
- * 3. Re-targets generic "/lap-mang-fpt" local ward/commune queries to their published local article when one exists.
- */
 export function computeKeywordMappingRepairs(
   items: { keyword: string; targetUrl: string }[],
   articles: Pick<Article, "slug" | "title" | "published">[]
@@ -262,7 +378,6 @@ export function computeKeywordMappingRepairs(
     const normKw = ` ${normalizeViDedupText(kw)} `;
     const areas = areaMarkersOf(kw);
 
-    // 1. Redirected or broken /tin-tuc/<slug> target
     if (current.startsWith("/tin-tuc/")) {
       const cleanPath = current.split(/[?#]/)[0];
       const redirectRule = DUPLICATE_ARTICLE_REDIRECTS.find((r) => r.source === cleanPath);
@@ -284,11 +399,8 @@ export function computeKeywordMappingRepairs(
       continue;
     }
 
-    // 2. Generic "/" or "/lap-mang-fpt" mappings that should belong to a province hub or local article
     if (current === "/" || current === "/lap-mang-fpt") {
       const subAreas = areas.filter((a) => a !== "soc trang" && a !== "hau giang" && a !== "can tho");
-
-      // Province-level keywords (no narrower ward/commune) -> authoritative Province Hub first
       if (subAreas.length === 0) {
         const isServiceSpecific = /\b(camera|ngoai hang|premier league|epl|truyen hinh|fpt play|wifi 6|bang gia|gia cuoc)\b/.test(normKw);
         if (!isServiceSpecific) {
@@ -300,8 +412,6 @@ export function computeKeywordMappingRepairs(
           }
         }
       }
-
-      // Specific ward/commune keywords -> matching local article
       if (subAreas.length > 0) {
         const matched = bestMatchingArticle(kw, "", published);
         if (matched) {
@@ -343,39 +453,31 @@ export function applyKeywordRepairsToLists(params: {
   };
 }
 
-const PRIORITY_INDEX_ORDER = [
+export const PRIORITY_INDEX_ORDER = [
+  "/",
   "/lap-mang-fpt",
-  "/bang-gia",
-  "/wifi-6",
-  "/combo-ngoai-hang-anh",
-  "/camera-fpt",
+  "/fpt-can-tho",
   "/fpt-soc-trang",
   "/fpt-hau-giang",
+  "/bang-gia",
+  "/combo-ngoai-hang-anh",
+  "/camera-fpt",
+  "/wifi-6",
   "/truyen-hinh-fpt",
   "/khuyen-mai",
   "/quy-trinh-lap-dat",
   "/hoi-dap",
   "/tin-tuc",
-  "/fpt-can-tho",
-  "/",
 ];
 
-/**
- * Returns the highest-value unindexed routes (excluding 301-redirected duplicates)
- * for daily IndexNow push and manual GSC Request Indexing checklist.
- */
 export function getPriorityUnindexedRoutes(
   inventory: Pick<SeoInventoryItem, "route" | "indexable" | "score" | "googleIndex">[],
   limit = 10
 ): string[] {
   const seen = new Set<string>();
   const eligible = inventory.filter((item) => {
-    if (!item.indexable || !item.route || seen.has(item.route)) return false;
+    if (!isEligibleSeoInventoryItem(item) || seen.has(item.route)) return false;
     if (item.googleIndex?.verdict === "PASS") return false;
-    if (item.route.startsWith("/tin-tuc/") && REDIRECTED_ARTICLE_SLUGS.has(item.route.slice("/tin-tuc/".length))) {
-      return false;
-    }
-    if (item.route === "/chinh-sach-bao-mat" || item.route === "/dieu-khoan") return false;
     seen.add(item.route);
     return true;
   });

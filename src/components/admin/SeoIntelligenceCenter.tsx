@@ -5,6 +5,10 @@ import { getAdminHeaders } from "@/lib/clientAdminAuth";
 import type { SeoInventoryItem, SeoTaskItem } from "@/lib/seoMemory";
 import type { LucideIcon } from "lucide-react";
 import SeoIndexReport from "./SeoIndexReport";
+import SeoCadenceCard from "./SeoCadenceCard";
+import SeoManualIndexQueue from "./SeoManualIndexQueue";
+import SeoRecoveryPanel from "./SeoRecoveryPanel";
+import SeoGrowthDashboard from "./SeoGrowthDashboard";
 import { indexStatus, statusLabels } from "@/lib/seoIndexReport";
 import styles from "./SeoWorkspace.module.css";
 import {
@@ -40,6 +44,9 @@ type SubModule =
   | "overview"
   | "inventory"
   | "indexing"
+  | "manual_queue"
+  | "recovery"
+  | "growth"
   | "keywords"
   | "competitors"
   | "technical"
@@ -69,6 +76,8 @@ const MODULE_GROUPS: {
   ] },
   { label: "Vận hành", modules: [
     { id: "content", label: "Nội dung", icon: FileText },
+    { id: "manual_queue", label: "Hàng đợi Index", icon: Target },
+    { id: "recovery", label: "Phục hồi bài", icon: RotateCcw },
     { id: "agents", label: "Tác nhân AI", icon: Bot },
     { id: "tasks", label: "Hàng đợi", icon: ListTodo },
     { id: "approvals", label: "Chờ duyệt", icon: CheckSquare },
@@ -76,6 +85,7 @@ const MODULE_GROUPS: {
   ] },
   { label: "Báo cáo", modules: [
     { id: "indexing", label: "Lập chỉ mục", icon: CheckCircle2 },
+    { id: "growth", label: "Tăng trưởng SEO", icon: TrendingUp },
     { id: "performance", label: "Hiệu suất", icon: TrendingUp },
     { id: "conversions", label: "Chuyển đổi", icon: Target },
     { id: "api_usage", label: "Lượt dùng API", icon: Gauge },
@@ -215,7 +225,16 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
   const pendingApprovalsCount = (data.approvals || []).filter((a: any) => a.status === "pending").length;
 
   const activeSection = MODULE_GROUPS.flatMap(({ modules }) => modules).find(({ id }) => id === activeModule);
-  const countFor = (id: SubModule) => id === "tasks" ? pendingTasksCount : id === "approvals" ? pendingApprovalsCount : 0;
+  const countFor = (id: SubModule) =>
+    id === "tasks"
+      ? pendingTasksCount
+      : id === "approvals"
+      ? pendingApprovalsCount
+      : id === "manual_queue"
+      ? (data.manualIndexQueue || []).filter((q: any) => q.priority === "P0").length
+      : id === "recovery"
+      ? (data.recoveryProposals || []).filter((p: any) => p.status === "pending").length
+      : 0;
 
   const allPages: SeoInventoryItem[] = data.inventory;
   const indexedPages = allPages.filter(item => item.googleIndex?.verdict === "PASS").length;
@@ -290,6 +309,13 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
               <span className="font-semibold text-slate-800">Google · {indexedPages} đã lập chỉ mục · {uncheckedPages} chưa có kết quả</span>
               <span className="font-bold text-fpt-orange">Báo cáo lập chỉ mục →</span>
             </button>
+            <SeoCadenceCard
+              cadence={data.cadence}
+              indexSync={data.indexSync}
+              ready={Boolean(data.connections.inspectionReady)}
+              busy={runningCycle}
+              onSyncBatch={() => callAction({ action: "run_index_sync_batch" })}
+            />
             {data.seoRunLog && (
               <section className="space-y-2 rounded-xl border border-slate-200 p-3" aria-label="Nhật ký tự động hóa">
                 <h3 className="text-sm font-bold text-slate-900">Nhật ký tự động hóa</h3>
@@ -466,6 +492,27 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
           <SeoIndexReport refreshSelection={refreshSelection} pages={allPages} ready={data.connections.inspectionReady} busy={runningCycle}
             sitemapAt={data.googleSitemap?.acceptedAt} usage={data.apiUsage}
             inspect={route => callAction(route ? { action: "inspect_google_index", route } : { action: "inspect_google_batch" })}/>
+        )}
+        {activeModule === "manual_queue" && (
+          <SeoManualIndexQueue
+            items={data.manualIndexQueue || []}
+            ready={Boolean(data.connections.inspectionReady)}
+            busy={runningCycle}
+            onMarkRequested={(route) => callAction({ action: "mark_manual_index_requested", route })}
+            onRecheck={(route) => callAction({ action: "inspect_google_index", route })}
+            onCopyToast={(msg) => showToast(msg)}
+          />
+        )}
+        {activeModule === "recovery" && (
+          <SeoRecoveryPanel
+            proposals={data.recoveryProposals || []}
+            busy={runningCycle}
+            onRefresh={() => callAction({ action: "refresh_recovery_proposals" })}
+            onDecide={(id, decision) => callAction({ action: "decide_recovery_proposal", id, decision })}
+          />
+        )}
+        {activeModule === "growth" && (
+          <SeoGrowthDashboard growth={data.growthDashboard} />
         )}
         {activeModule === "inventory" && (
           <section className="space-y-3">

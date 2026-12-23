@@ -1,11 +1,18 @@
 import { revalidatePath } from "next/cache";
-import { applyKeywordRepairsToLists, getPriorityUnindexedRoutes } from "./seoCadence";
+import { applyKeywordRepairsToLists, evaluateAutoPublishCadence, getPriorityUnindexedRoutes } from "./seoCadence";
+import { getIndexSyncState, runAutoIndexSyncBatch } from "./seoIndexScheduler";
+import {
+  buildManualIndexQueue,
+  buildTelegramSeoDigest,
+  refreshRecoveryProposals,
+} from "./seoRecovery";
+import { getGrowthDashboardData, recordGrowthSnapshotIfDue } from "./seoGrowth";
 import { relatedServices, serviceLinks, candidates, rankedPage, routeOf, suggestedRoute } from "./seoTargets";
 import { defaultCopy, validMeta } from "./seoPages";
 import { measureChanges } from "./seoMeasure";
 import { getDailySeoReportState } from "./seoDailyReport";
 import { getGoogleSitemapStatus, syncGoogleSitemap } from "./seoIndexing";
-import { auditSeoBatch, getSeoInventory, getSeoInventoryWithLinkIssues, inspectSeoInventory } from "./seoTechnical";
+import { auditSeoBatch, getSeoInventory, getSeoInventoryWithLinkIssues } from "./seoTechnical";
 import { getSeoRunLog } from "./seoRun";
 import { AUDITED_ROUTES, runQaSafetyCheck } from "./seoAuditor";
 import {
@@ -1082,7 +1089,11 @@ export async function runSeoMasterCycleAsync(options?: {
     if (audit.mismatches.length) sourceWarnings.push("HTML chưa khớp SEO đã duyệt: " + audit.mismatches.join(", "));
     if (audit.unavailable) sourceWarnings.push(`Audit không tải được ${audit.unavailable} URL.`);
     try {
-      googleInspectedCount = await inspectSeoInventory(undefined, 8, sourceWarnings);
+      const syncBatch = await runAutoIndexSyncBatch({ source: "scheduler", batchSize: 8 });
+      googleInspectedCount = syncBatch.succeededCount;
+      if (syncBatch.warnings.length && syncBatch.state.lastStatus !== "busy" && syncBatch.state.lastStatus !== "disabled") {
+        sourceWarnings.push(...syncBatch.warnings);
+      }
     } catch (err) {
       const reason = err instanceof Error && /^(URL Inspection|Đã đạt giới hạn|Search Console chưa)/.test(err.message)
         ? err.message : "Kiểm tra kết nối, quyền truy cập và xác thực Search Console.";
@@ -1456,6 +1467,12 @@ export async function runSeoMasterCycleAsync(options?: {
 
   // 6. FINAL TASK QUEUE RECONCILIATION (ensure tasks completed in Steps 3-4b don't stay pending)
   reconcileSeoTaskQueue();
+  try {
+    refreshRecoveryProposals();
+    recordGrowthSnapshotIfDue();
+  } catch {
+    // non-fatal analytics/recovery refresh
+  }
 
   return {
     ...syncRes,
@@ -1486,8 +1503,19 @@ export function getFullSeoIntelligenceState() {
   initializeSeoMemory();
   reconcileSeoTaskQueue();
   const seo = getSeoConfig();
+  const inventory = getSeoInventoryWithLinkIssues();
+  const articles = getAllArticles(false);
   return {
-    inventory: getSeoInventoryWithLinkIssues(),
+    inventory,
+    cadence: evaluateAutoPublishCadence({ articles, inventory }),
+    indexSync: getIndexSyncState(),
+    manualIndexQueue: buildManualIndexQueue({
+      inventory,
+      articles,
+      siteUrl: seo.gscSettings?.siteUrl || "https://gofpt.vn/",
+    }),
+    recoveryProposals: readMemoryFile("recovery-proposals.json", []),
+    growthDashboard: getGrowthDashboardData(),
     seoRunLog: getSeoRunLog(),
     dailySeoReport: getDailySeoReportState(),
     googleSitemap: getGoogleSitemapStatus(),
@@ -1715,23 +1743,25 @@ export function rollbackSeoChange(changeId: string): { success: boolean; message
 
 export async function dispatchTelegramSeoSummary(warnings: string[] = []): Promise<boolean> {
   const state = getFullSeoIntelligenceState();
-  const pendingTasks = state.tasks.filter((t) => t.status === "pending").slice(0, 3);
-  const priorityIndex = getPriorityUnindexedRoutes(state.inventory, 5);
   const seo = getSeoConfig();
+  const digest = buildTelegramSeoDigest({
+    inventory: state.inventory,
+    articles: getAllArticles(false),
+    gscCache: seo.gscCache || null,
+    keywordsCount: state.keywords.length,
+    organicLeads: state.conversions.organicLeads,
+    totalLeads: state.conversions.totalLeads,
+    warnings,
+    persistAlerts: true,
+  });
 
   return sendSeoReportAlert({
-    summaryTitle: "Tổng Hợp Hệ Thống AI SEO GoFPT.vn",
-    totalClicks: seo.gscCache?.totals.clicks,
-    totalImpressions: seo.gscCache?.totals.impressions,
-    avgPosition: seo.gscCache?.totals.position,
-    highlights: [
-      `Tổng URL đang theo dõi: ${state.inventory.length}`,
-      `Từ khóa trong Mapping: ${state.keywords.length}`,
-      `Lead từ Organic Search: ${state.conversions.organicLeads}/${state.conversions.totalLeads}`,
-      ...(priorityIndex.length ? [`Ưu tiên Request Index GSC: ${priorityIndex.join(", ")}`] : []),
-      ...warnings.map(warning => `Cảnh báo: ${warning}`),
-    ],
-    actionItems: pendingTasks.map((t) => `[${t.priority}] ${t.title}`),
+    summaryTitle: digest.summaryTitle,
+    totalClicks: digest.totalClicks,
+    totalImpressions: digest.totalImpressions,
+    avgPosition: digest.avgPosition,
+    highlights: digest.highlights,
+    actionItems: digest.actionItems,
   });
 }
 

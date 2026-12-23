@@ -23,6 +23,13 @@ import {
   FptProductKnowledge,
 } from "@/lib/seoMemory";
 import { inspectSeoInventory } from "@/lib/seoTechnical";
+import { runAutoIndexSyncBatch } from "@/lib/seoIndexScheduler";
+import {
+  decideRecoveryProposal,
+  markManualIndexRequested,
+  refreshRecoveryProposals,
+} from "@/lib/seoRecovery";
+import { recordGrowthSnapshotIfDue } from "@/lib/seoGrowth";
 import { runLoggedSeoJob, SeoRunBusyError } from "@/lib/seoRun";
 import { runQaSafetyCheck } from "@/lib/seoAuditor";
 import { runPageSpeedCheck } from "@/lib/pageSpeedClient";
@@ -431,6 +438,60 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không kiểm tra được Search Console.", intelligence: getFullSeoIntelligenceState() }, { status: 422 });
       }
+    }
+
+    if (action === "run_index_sync_batch") {
+      const res = await runAutoIndexSyncBatch({ source: "manual" });
+      try {
+        recordGrowthSnapshotIfDue();
+      } catch {
+        // non-fatal
+      }
+      return NextResponse.json(
+        {
+          success: res.success,
+          message:
+            res.state.stopReason ||
+            `Đã đồng bộ lô tự động: ${res.succeededCount}/${res.batchRoutes.length} URL (hôm nay ${res.state.checkedTodayCount}/${res.state.totalInSitemap}).`,
+          indexSync: res.state,
+          intelligence: getFullSeoIntelligenceState(),
+        },
+        { status: res.state.lastStatus === "busy" ? 409 : 200 }
+      );
+    }
+
+    if (action === "mark_manual_index_requested") {
+      if (typeof body.route !== "string" || !body.route.startsWith("/")) {
+        return NextResponse.json({ success: false, message: "Route không hợp lệ." }, { status: 400 });
+      }
+      markManualIndexRequested(body.route, typeof body.note === "string" ? body.note : undefined);
+      return NextResponse.json({
+        success: true,
+        message: `Đã ghi nhận yêu cầu lập chỉ mục thủ công cho ${body.route}.`,
+        intelligence: getFullSeoIntelligenceState(),
+      });
+    }
+
+    if (action === "refresh_recovery_proposals") {
+      const proposals = refreshRecoveryProposals();
+      return NextResponse.json({
+        success: true,
+        message: `Đã phân tích ${proposals.length} bài viết chưa Index (≥ 7/14/30 ngày).`,
+        intelligence: getFullSeoIntelligenceState(),
+      });
+    }
+
+    if (action === "decide_recovery_proposal") {
+      const decision = body.decision === "approved" || body.decision === "dismissed" ? body.decision : null;
+      if (typeof body.id !== "string" || !decision) {
+        return NextResponse.json({ success: false, message: "Thiếu id hoặc quyết định hợp lệ." }, { status: 400 });
+      }
+      const res = decideRecoveryProposal(body.id, decision);
+      return NextResponse.json({
+        success: res.success,
+        message: res.message,
+        intelligence: getFullSeoIntelligenceState(),
+      });
     }
 
     if (action === "toggle_autopilot") {
