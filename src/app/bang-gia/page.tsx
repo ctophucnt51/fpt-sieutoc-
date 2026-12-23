@@ -4,6 +4,7 @@ import PricingSection from "@/components/home/PricingSection";
 import PricingComparisonMatrix from "@/components/pricing/PricingComparisonMatrix";
 import Wifi6Explainer from "@/components/home/Wifi6Explainer";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
+import ContextualServiceLinks from "@/components/seo/ContextualServiceLinks";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/bang-gia");
@@ -29,6 +30,28 @@ export default function BangGiaPage() {
       <PricingComparisonMatrix />
 
       <Wifi6Explainer />
+
+      <ContextualServiceLinks
+        eyebrow="Tư vấn chi tiết theo nhu cầu"
+        heading="Xem hướng dẫn lắp đặt và dịch vụ liên quan"
+        items={[
+          {
+            href: "/lap-mang-fpt",
+            label: "Hướng dẫn đăng ký lắp mạng FPT",
+            description: "Cách chọn gói theo số thiết bị, bố trí Modem và hồ sơ cần chuẩn bị.",
+          },
+          {
+            href: "/wifi-6",
+            label: "Tìm hiểu công nghệ Wi-Fi 6 FPT",
+            description: "Khác biệt băng tần kép và khả năng kết nối nhiều thiết bị trong gia đình.",
+          },
+          {
+            href: "/truyen-hinh-fpt",
+            label: "Chi tiết Truyền hình FPT Play",
+            description: "Thiết bị tương thích Smart TV, FPT Play Box và nhóm nội dung gia đình.",
+          },
+        ]}
+      />
 
       <BottomCtaSection
         defaultPackage="SKY"

@@ -10,9 +10,9 @@ const defaults: Record<string, Metadata> = {
     },
   },
   "/lap-mang-fpt": {
-    title: "Lắp Mạng Internet FPT Cáp Quang Wi-Fi 6",
+    title: "Đăng Ký Lắp Mạng FPT Gia Đình & Phòng Trọ",
     description:
-      "Đăng ký Internet cáp quang FPT Wi-Fi 6 tốc độ 300 Mbps đến 1 Gbps, từ 195.000đ/tháng. Trang bị Modem Wi-Fi 6 theo gói, khảo sát và lắp đặt trong 24 giờ.",
+      "Hướng dẫn đăng ký lắp mạng Internet FPT Wi-Fi 6 theo số người dùng và loại nhà ở, gói từ 195.000đ/tháng (đã gồm 10% VAT). Thủ tục CCCD gọn, khảo sát hạ tầng 0đ.",
     alternates: {
       canonical: "/lap-mang-fpt",
     },
@@ -66,9 +66,9 @@ const defaults: Record<string, Metadata> = {
     },
   },
   "/truyen-hinh-fpt": {
-    title: "Combo Internet & Truyền Hình FPT Play",
+    title: "Truyền Hình FPT Play Smart TV & Play Box",
     description:
-      "Đăng ký Combo Internet & Truyền hình FPT Play. Xem gần 200 kênh trong nước, quốc tế, phim 4K và Ngoại Hạng Anh trên Smart TV không cần Box.",
+      "Dịch vụ Truyền hình FPT Play và Combo giải trí gia đình: xem nhóm kênh truyền hình, phim bộ, thiếu nhi trên Smart TV tương thích hoặc FPT Play Box theo chính sách gói.",
     alternates: {
       canonical: "/truyen-hinh-fpt",
     },

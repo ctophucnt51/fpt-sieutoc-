@@ -7,6 +7,7 @@ import PricingSection from "@/components/home/PricingSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
+import ContextualServiceLinks from "@/components/seo/ContextualServiceLinks";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/wifi-6");
@@ -43,6 +44,28 @@ export default function Wifi6Page() {
       <ProcessSection />
 
       <FaqSection />
+
+      <ContextualServiceLinks
+        eyebrow="Bước tiếp theo"
+        heading="Đăng ký đường truyền Internet Wi-Fi 6 phù hợp"
+        items={[
+          {
+            href: "/lap-mang-fpt",
+            label: "Trang hướng dẫn lắp mạng FPT",
+            description: "Tư vấn chi tiết chọn gói theo diện tích nhà, số người dùng và thủ tục lắp đặt.",
+          },
+          {
+            href: "/bang-gia",
+            label: "So sánh bảng giá Internet FPT",
+            description: "Đối chiếu tốc độ, mức giá đã gồm VAT và thiết bị đi kèm từng gói.",
+          },
+          {
+            href: "/fpt-can-tho",
+            label: "Lắp mạng FPT khu vực Cần Thơ",
+            description: "Kiểm tra tuyến cáp theo địa chỉ phường, xã và đặt lịch khảo sát 0đ.",
+          },
+        ]}
+      />
 
       <BottomCtaSection
         defaultPackage="SKY"

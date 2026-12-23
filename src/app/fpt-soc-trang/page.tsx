@@ -1,6 +1,7 @@
 import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import ProvinceLandingView from "@/components/landing/ProvinceLandingView";
+import ProvinceLocalGuide from "@/components/seo/ProvinceLocalGuide";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/fpt-soc-trang");
@@ -63,6 +64,63 @@ export default function FptSocTrangPage() {
             "Các gói cước Internet FPT mới đều đi kèm Modem Wi-Fi 6 hai băng tần theo chính sách hiện hành của từng gói cước và hình thức thanh toán.",
         },
       ]}
+      extraSection={
+        <ProvinceLocalGuide
+          heading="Gợi ý lựa chọn gói cước theo đặc thù khu vực Sóc Trăng"
+          intro="Tên gọi Sóc Trăng vẫn được giữ quen thuộc khi tìm kiếm dịch vụ tại các phường, xã trực thuộc TP. Cần Thơ sau sáp nhập 07/2025. Dưới đây là hướng dẫn thực tế giúp khách hàng chuẩn bị đúng thông tin trước khi khảo sát hạ tầng."
+          blocks={[
+            {
+              title: "Khu dân cư nội ô & cửa hàng bán lẻ",
+              body: "Hộ gia đình, tiệm tạp hóa và quán ăn tại Phường Sóc Trăng, Phú Lợi, Mỹ Xuyên thường ưu tiên gói SKY (từ 195.000đ/tháng đã gồm VAT) hoặc Combo kèm Truyền hình FPT Play.",
+            },
+            {
+              title: "Nhà trọ công nhân quanh KCN An Nghiệp & Châu Thành",
+              body: "Với dãy trọ đông người dùng vào giờ cao điểm buổi tối, nên trao đổi trước số lượng phòng để được tư vấn gói băng thông cao và vị trí đặt bộ phát hợp lý.",
+            },
+            {
+              title: "Khu vực ven biển & các xã ngoại vi",
+              body: "Tại Vĩnh Châu, Ngã Năm, Kế Sách, Long Phú, Trần Đề và Thạnh Trị, khoảng cách tới hộp cáp quang thực tế sẽ được kiểm tra trước khi chốt lịch hẹn lắp đặt.",
+            },
+          ]}
+          addressSteps={[
+            "Ghi rõ tên phường/xã hiện hành (kèm tên ấp, tuyến đường hoặc mốc gần nhà nếu ở khu vực ngoại vi).",
+            "Gửi yêu cầu kiểm tra hạ tầng trên form hoặc gọi 0878 800 400 để đối chiếu tuyến cáp thực tế.",
+            "Xác nhận gói cước, hình thức thanh toán (trả hàng tháng hay trả trước) và thiết bị đi kèm trước khi lập hợp đồng điện tử.",
+          ]}
+          links={[
+            {
+              href: "/tin-tuc/lap-mang-fpt-soc-trang-bang-gia-wifi-6-va-khu-vuc-ho-tro",
+              label: "Bài viết bảng giá Wi-Fi 6 Sóc Trăng",
+              desc: "Xem tổng hợp chi tiết các gói phổ biến và khu vực tiếp nhận khảo sát tại Sóc Trăng.",
+            },
+            {
+              href: "/lap-mang-fpt",
+              label: "Tư vấn chọn gói lắp mạng FPT",
+              desc: "Hướng dẫn chọn tốc độ theo số người dùng và đặc điểm nhà ở.",
+            },
+            {
+              href: "/fpt-can-tho",
+              label: "Lắp mạng FPT khu vực Cần Thơ",
+              desc: "Xem thông tin đăng ký cho khu vực Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn, Thốt Nốt.",
+            },
+            {
+              href: "/fpt-hau-giang",
+              label: "Lắp mạng FPT khu vực Hậu Giang",
+              desc: "Thông tin khảo sát tại Vị Thanh, Ngã Bảy, Châu Thành A, Long Mỹ, Phụng Hiệp.",
+            },
+            {
+              href: "/truyen-hinh-fpt",
+              label: "Dịch vụ Truyền hình FPT Play",
+              desc: "Tìm hiểu cách xem trên Smart TV tương thích và FPT Play Box.",
+            },
+            {
+              href: "/bang-gia",
+              label: "So sánh bảng giá Internet & Combo",
+              desc: "Đối chiếu nhanh toàn bộ gói cước hiện hành đã bao gồm 10% VAT.",
+            },
+          ]}
+        />
+      }
     />
   );
 }

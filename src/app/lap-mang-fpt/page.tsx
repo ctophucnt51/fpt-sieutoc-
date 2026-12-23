@@ -7,6 +7,7 @@ import LifestyleStrip from "@/components/home/LifestyleStrip";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
+import LapMangGuideSection from "@/components/seo/LapMangGuideSection";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/lap-mang-fpt");
@@ -35,6 +36,8 @@ export default function LapMangFptPage() {
         title="Bảng Giá Các Gói Cước Internet Cáp Quang FPT"
         subtitle="Phù hợp cho cá nhân, hộ gia đình, kinh doanh online và sinh viên"
       />
+
+      <LapMangGuideSection />
 
       <Wifi6Explainer />
 

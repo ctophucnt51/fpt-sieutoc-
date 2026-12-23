@@ -7,6 +7,7 @@ import PricingSection from "@/components/home/PricingSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
+import ContextualServiceLinks from "@/components/seo/ContextualServiceLinks";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/combo-ngoai-hang-anh");
@@ -44,6 +45,28 @@ export default function ComboNgoaiHangAnhPage() {
       <ProcessSection />
 
       <FaqSection />
+
+      <ContextualServiceLinks
+        eyebrow="Dịch vụ giải trí & Internet liên quan"
+        heading="Khám phá thêm Truyền hình FPT Play và lắp đặt gia đình"
+        items={[
+          {
+            href: "/truyen-hinh-fpt",
+            label: "Xem chi tiết Truyền hình FPT Play",
+            description: "Danh sách nhóm nội dung giải trí gia đình, Smart TV tương thích và FPT Play Box.",
+          },
+          {
+            href: "/bang-gia",
+            label: "Bảng giá toàn bộ gói Combo & Internet",
+            description: "So sánh mức cước theo tháng đã gồm VAT và chính sách thiết bị.",
+          },
+          {
+            href: "/lap-mang-fpt",
+            label: "Tư vấn đăng ký lắp mạng FPT",
+            description: "Chọn tốc độ mạng phù hợp số lượng TV và thiết bị trong nhà.",
+          },
+        ]}
+      />
 
       <BottomCtaSection
         defaultPackage="Combo GIGA"

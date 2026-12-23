@@ -10,6 +10,7 @@ import SportsEplSection from "@/components/home/SportsEplSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import RevealSection from "@/components/ui/RevealSection";
+import ContextualServiceLinks from "@/components/seo/ContextualServiceLinks";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/");
@@ -70,6 +71,44 @@ export default function HomePage() {
       <RevealSection className="cv-auto">
         <FaqSection />
       </RevealSection>
+
+      {/* 9. Contextual Internal Links to Core Service & Regional Pages */}
+      <ContextualServiceLinks
+        eyebrow="Khám phá dịch vụ & khu vực"
+        heading="Hướng dẫn chọn gói và tra cứu hạ tầng theo khu vực"
+        items={[
+          {
+            href: "/lap-mang-fpt",
+            label: "Tư vấn đăng ký lắp mạng FPT",
+            description: "Chọn gói Internet theo số người dùng, loại nhà ở và hồ sơ lắp đặt thực tế.",
+          },
+          {
+            href: "/truyen-hinh-fpt",
+            label: "Dịch vụ Truyền hình FPT Play",
+            description: "Xem kênh giải trí, phim gia đình trên Smart TV tương thích hoặc FPT Play Box.",
+          },
+          {
+            href: "/fpt-can-tho",
+            label: "Lắp mạng FPT Cần Thơ",
+            description: "Khảo sát hạ tầng khu vực Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn, Thốt Nốt.",
+          },
+          {
+            href: "/fpt-soc-trang",
+            label: "Lắp mạng FPT Sóc Trăng",
+            description: "Thông tin đăng ký tại Sóc Trăng, Phú Lợi, Vĩnh Châu, Ngã Năm, Kế Sách.",
+          },
+          {
+            href: "/fpt-hau-giang",
+            label: "Lắp mạng FPT Hậu Giang",
+            description: "Tra cứu tuyến cáp tại Vị Thanh, Ngã Bảy, Châu Thành A, Long Mỹ, Phụng Hiệp.",
+          },
+          {
+            href: "/bang-gia",
+            label: "Bảng giá Internet & Combo mới nhất",
+            description: "So sánh nhanh toàn bộ gói cước Wi-Fi 6 và Combo kèm truyền hình.",
+          },
+        ]}
+      />
     </>
   );
 }

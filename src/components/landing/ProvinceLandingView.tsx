@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { MapPin, Clock, CheckCircle2, PhoneCall } from "lucide-react";
 import HeroSection from "@/components/home/HeroSection";
 import PricingSection from "@/components/home/PricingSection";
@@ -27,6 +28,7 @@ interface ProvinceLandingViewProps {
   coverageHighlights: LocalCoverageHighlight[];
   localFaqs: LocalFaqItem[];
   serviceNote: string;
+  extraSection?: ReactNode;
 }
 
 export default function ProvinceLandingView({
@@ -37,6 +39,7 @@ export default function ProvinceLandingView({
   coverageHighlights,
   localFaqs,
   serviceNote,
+  extraSection,
 }: ProvinceLandingViewProps) {
   const serviceSchema = {
     "@context": "https://schema.org",
@@ -187,6 +190,8 @@ export default function ProvinceLandingView({
         title={`Bảng Giá Lắp Mạng FPT ${shortName} & Combo Phổ Biến`}
         subtitle={`Giá cước tham khảo áp dụng tại ${provinceName} (đã gồm 10% VAT) • Khảo sát lắp đặt trong 24h`}
       />
+
+      {extraSection}
 
       <Wifi6Explainer />
 

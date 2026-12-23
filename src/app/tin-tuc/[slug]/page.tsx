@@ -66,11 +66,26 @@ export default function ArticleDetailPage({
   const topic = (title: string) => /camera|giám sát/i.test(title) ? "camera" :
     /ngoại hạng|bóng đá|truyền hình|fpt play|premier league/i.test(title) ? "tv" : "internet";
   const subject = topic(article.title);
-  const suggestion = {
-    camera: ["/camera-fpt", "So sánh camera trong nhà và ngoài trời"],
-    tv: ["/combo-ngoai-hang-anh", "Xem gói Internet kèm FPT Play và Ngoại hạng Anh"],
-    internet: ["/lap-mang-fpt", "Xem gói Internet Wi-Fi 6 cho gia đình"],
-  }[subject];
+  const lowerTitle = article.title.toLowerCase();
+  const isSocTrang = /sóc trăng|soc trang|vĩnh châu|ngã năm|kế sách|trần đề|long phú/.test(lowerTitle);
+  const isHauGiang = /hậu giang|hau giang|vị thanh|ngã bảy|long mỹ|phụng hiệp|châu thành a/.test(lowerTitle);
+  const isCanTho = /cần thơ|can tho|ninh kiều|cái răng|bình thủy|ô môn|thốt nốt|phong điền|cờ đỏ|thới lai/.test(lowerTitle);
+  const isEpl = /ngoại hạng|premier league|bóng đá/.test(lowerTitle);
+  const isTvOnly = /truyền hình|fpt play/.test(lowerTitle) && !isEpl;
+
+  const suggestion: [string, string] = isSocTrang
+    ? ["/fpt-soc-trang", "Xem thông tin lắp mạng FPT khu vực Sóc Trăng"]
+    : isHauGiang
+    ? ["/fpt-hau-giang", "Xem thông tin lắp mạng FPT khu vực Hậu Giang"]
+    : isCanTho && subject === "internet"
+    ? ["/fpt-can-tho", "Xem thông tin lắp mạng FPT khu vực Cần Thơ"]
+    : subject === "camera"
+    ? ["/camera-fpt", "So sánh camera trong nhà và ngoài trời"]
+    : isTvOnly
+    ? ["/truyen-hinh-fpt", "Xem chi tiết dịch vụ Truyền hình FPT Play"]
+    : subject === "tv"
+    ? ["/combo-ngoai-hang-anh", "Xem gói Internet kèm FPT Play và Ngoại hạng Anh"]
+    : ["/lap-mang-fpt", "Xem hướng dẫn chọn gói Internet Wi-Fi 6 cho gia đình"];
   const relatedArticles = allArticles
     .filter((a) => a.id !== article.id && topic(a.title) === subject)
     .sort((a,b) => Number(b.category === article.category) - Number(a.category === article.category))

@@ -1,6 +1,7 @@
 import { publicMetadata } from "@/lib/seoPages";
 import type { Metadata } from "next";
 import ProvinceLandingView from "@/components/landing/ProvinceLandingView";
+import ContextualServiceLinks from "@/components/seo/ContextualServiceLinks";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/fpt-can-tho");
@@ -69,6 +70,29 @@ export default function FptCanThoPage() {
             "Sau khi xác nhận có hạ tầng tuyến cáp tại địa chỉ của bạn, kỹ thuật viên khu vực Cần Thơ sẽ liên hệ hẹn giờ và triển khai lắp đặt trong vòng 24 giờ.",
         },
       ]}
+      extraSection={
+        <ContextualServiceLinks
+          eyebrow="Khu vực lân cận & hướng dẫn"
+          heading="Xem thêm thông tin lắp mạng tại Sóc Trăng và Hậu Giang"
+          items={[
+            {
+              href: "/fpt-soc-trang",
+              label: "Lắp mạng FPT Sóc Trăng",
+              desc: "Khảo sát hạ tầng tại Sóc Trăng, Phú Lợi, Vĩnh Châu, Ngã Năm, Kế Sách.",
+            },
+            {
+              href: "/fpt-hau-giang",
+              label: "Lắp mạng FPT Hậu Giang",
+              desc: "Tra cứu tuyến cáp tại Vị Thanh, Ngã Bảy, Châu Thành A, Long Mỹ, Phụng Hiệp.",
+            },
+            {
+              href: "/lap-mang-fpt",
+              label: "Hướng dẫn chọn gói lắp mạng FPT",
+              desc: "Tư vấn chọn tốc độ theo số người dùng, thiết bị và hồ sơ đăng ký.",
+            },
+          ].map(({ href, label, desc }) => ({ href, label, description: desc }))}
+        />
+      }
     />
   );
 }
