@@ -108,6 +108,12 @@ const desktopDropdowns: Record<DropdownId, { label: string; items: SubMenuItem[]
         description: "Cập nhật bảng giá & hướng dẫn chọn gói",
         icon: Newspaper,
       },
+      {
+        href: "/tao-qr",
+        label: "Tạo QR thanh toán",
+        description: "Tạo mã QR chuyển khoản VietinBank theo số hợp đồng",
+        icon: QrCode,
+      },
     ],
   },
 };
@@ -149,7 +155,6 @@ const drawerSections = [
     title: "Khác",
     links: [
       { href: "/", label: "Trang chủ", icon: MapPin },
-      { href: "/tao-qr", label: "Tạo QR chuyển khoản", icon: QrCode },
     ],
   },
 ];
