@@ -106,16 +106,16 @@ const defaults: Record<string, Metadata> = {
     },
   },
   "/tin-tuc": {
-    title: "Tin Tức & Khuyến mãi Lắp Mạng FPT",
+    title: "Tin Tức & Khuyến Mãi Lắp Mạng FPT",
     description:
-      "Tổng hợp tin tức, bảng giá lắp mạng FPT Cần Thơ, combo Internet Wi-Fi 6 và truyền hình FPT Play mới nhất, ưu đãi Modem Wi-Fi 6 và Camera AI.",
+      "Tổng hợp tin tức Internet cáp quang FPT, công nghệ Wi-Fi 6, bảng giá gói cước, truyền hình FPT Play và giải pháp Camera FPT cập nhật mới nhất.",
     keywords: [
-      "Lắp mạng FPT Cần Thơ",
-      "FPT Cần Thơ",
-      "Lắp internet FPT Cần Thơ",
-      "Cáp quang FPT Cần Thơ",
-      "Gói cước FPT Cần Thơ",
-      "FPT Telecom Cần Thơ",
+      "Tin tức lắp mạng FPT",
+      "Internet FPT Wi-Fi 6",
+      "Bảng giá gói cước FPT",
+      "Truyền hình FPT Play",
+      "Camera FPT",
+      "Hướng dẫn Wi-Fi FPT",
     ],
     alternates: {
       canonical: "/tin-tuc",

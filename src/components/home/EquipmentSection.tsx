@@ -50,15 +50,19 @@ export default function EquipmentSection() {
               key={item.id}
               className="flex items-center gap-4 rounded-[8px] border border-[#D6DFE8] bg-white p-5 sm:gap-5 sm:p-6"
             >
-              <img
-                src={item.img}
-                alt={item.alt}
-                width={item.width}
-                height={item.height}
-                loading="lazy"
-                decoding="async"
-                className="h-[96px] w-[30%] max-w-[104px] shrink-0 object-contain sm:h-[112px]"
-              />
+              <div className="flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[6px] border border-[var(--product-border-device)] bg-[var(--product-bg-device)] p-2 sm:h-[112px] sm:w-[112px]">
+                <img
+                  src={item.img}
+                  alt={item.alt}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                  className={`h-full w-full object-contain ${
+                    item.id === "fpt-play-box" ? "mix-blend-multiply" : ""
+                  }`}
+                />
+              </div>
               <div className="min-w-0 flex-1">
                 <h3 className="text-[17px] font-bold leading-snug text-[#0F172A]">
                   {item.title}

@@ -130,10 +130,14 @@ function FeaturedPlans({
                 )}
               </div>
 
-              {/* Approved A+B+C Hybrid Device Frame: 100px mobile / 140px desktop, real images, Camera ONLY on Combo GIGA, ZERO Box */}
+              {/* Approved A+B+C Hybrid Device Frame: 100px mobile / 140px desktop, real images, tinted bg for white hardware contrast */}
               <div
-                aria-label={showCamera ? "Modem Wi-Fi 6 và Camera FPT AI" : "Modem Wi-Fi 6 FPT"}
-                className="flex size-[100px] shrink-0 items-end justify-center gap-1 rounded-[6px] border border-[#E4E8ED] bg-[#F7F8FA] p-1.5 md:size-[140px] md:p-2"
+                aria-label={showCamera ? "Modem Wi-Fi 6 và Camera FPT" : "Modem Wi-Fi 6 FPT"}
+                className={`flex size-[100px] shrink-0 items-end justify-center gap-1 rounded-[6px] border p-1.5 md:size-[140px] md:p-2 ${
+                  isCombo
+                    ? "border-[var(--product-border-combo)] bg-[var(--product-bg-combo)]"
+                    : "border-[var(--product-border-internet)] bg-[var(--product-bg-internet)]"
+                }`}
               >
                 <img
                   src="/images/products/plan-cards/locked.webp"
@@ -286,17 +290,18 @@ export default function HeroSection({
           <div className="relative z-10 mx-auto grid max-w-[1200px] md:grid-cols-2">
             <div className="px-4 py-3.5 sm:px-6 sm:py-5 md:py-12 md:pr-8 lg:py-14 min-[1240px]:px-0">
               <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] font-semibold text-[#E4F2FF] md:text-[14.5px]">
-                <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-white" />
                 {isHome ? (
                   <>
-                    <span>Cần Thơ</span>
+                    <Wifi aria-hidden="true" className="h-4 w-4 shrink-0 text-white" />
+                    <span>Đăng ký trực tuyến</span>
                     <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#E4F2FF]" />
-                    <span>Sóc Trăng</span>
-                    <span aria-hidden="true" className="h-1 w-1 rounded-full bg-[#E4F2FF]" />
-                    <span>Hậu Giang</span>
+                    <span>Khảo sát hạ tầng miễn phí</span>
                   </>
                 ) : (
-                  <span>{badge}</span>
+                  <>
+                    <MapPin aria-hidden="true" className="h-4 w-4 shrink-0 text-white" />
+                    <span>{badge}</span>
+                  </>
                 )}
               </p>
 
@@ -431,10 +436,10 @@ export default function HeroSection({
           </h1>
           <div className="text-[15px] leading-relaxed text-[#E4F2FF] sm:text-[16.5px]">
             {subheadline ??
-              "Internet đến 1 Gbps và combo Ngoại hạng Anh tại Cần Thơ, Sóc Trăng và Hậu Giang."}
+              "Internet Wi-Fi 6 đến 1 Gbps, truyền hình FPT Play và Camera FPT."}
           </div>
 
-          <div className="rounded-[8px] border border-[#244E78] bg-white p-4">
+          <div className="rounded-[8px] border border-[var(--product-border-device)] bg-[var(--product-bg-device)] p-4">
             {television ? (
               <figure className="text-center">
                 <img
@@ -442,7 +447,7 @@ export default function HeroSection({
                   alt="FPT Play Box và điều khiển"
                   width={540}
                   height={450}
-                  className="mx-auto h-32 w-full object-contain sm:h-40"
+                  className="mx-auto h-32 w-full object-contain mix-blend-multiply sm:h-40"
                 />
                 <figcaption className="mt-1 text-xs leading-5 text-[#475569]">
                   FPT Play Box · Thiết bị tùy gói cước

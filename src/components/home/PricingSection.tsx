@@ -133,8 +133,12 @@ export default function PricingSection({
                     </div>
 
                     <div
-                      aria-label={showCamera ? "Modem Wi-Fi 6 và Camera FPT AI" : "Modem Wi-Fi 6 FPT"}
-                      className="flex size-[100px] shrink-0 items-end justify-center gap-1 rounded-[6px] border border-[#E4E8ED] bg-white p-1.5 lg:size-[128px] xl:size-[140px] xl:p-2"
+                      aria-label={showCamera ? "Modem Wi-Fi 6 và Camera FPT" : "Modem Wi-Fi 6 FPT"}
+                      className={`flex size-[100px] shrink-0 items-end justify-center gap-1 rounded-[6px] border p-1.5 lg:size-[128px] xl:size-[140px] xl:p-2 ${
+                        isCombo
+                          ? "border-[var(--product-border-combo)] bg-[var(--product-bg-combo)]"
+                          : "border-[var(--product-border-internet)] bg-[var(--product-bg-internet)]"
+                      }`}
                     >
                       <img
                         src="/images/products/plan-cards/locked.webp"

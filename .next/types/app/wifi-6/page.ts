@@ -1,4 +1,4 @@
-// File: /Users/macbookairm2/.gemini/antigravity/scratch/gofpt-ui-ux-2-1/src/app/wifi-6/page.tsx
+// File: /Users/macbookairm2/.gemini/antigravity/scratch/gofpt-2-2/src/app/wifi-6/page.tsx
 import * as entry from '../../../../src/app/wifi-6/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

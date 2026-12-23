@@ -118,9 +118,29 @@ export default function RootLayout({
             __html: JSON.stringify([
               {
                 "@context": "https://schema.org",
-                "@type": "LocalBusiness",
+                "@type": "Organization",
                 name: dynamicConfig.brand.name,
                 url: siteConfig.brand.domain,
+                logo: `${siteConfig.brand.domain}/images/logo-gofpt-square.png`,
+                contactPoint: {
+                  "@type": "ContactPoint",
+                  telephone: "+84878800400",
+                  contactType: "sales",
+                  availableLanguage: "vi",
+                },
+                sameAs: ["https://zalo.me/0878800400"],
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: dynamicConfig.brand.name,
+                url: siteConfig.brand.domain,
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "LocalBusiness",
+                name: `${dynamicConfig.brand.name} — Văn phòng Cần Thơ`,
+                url: `${siteConfig.brand.domain}/fpt-can-tho`,
                 logo: `${siteConfig.brand.domain}/images/logo-gofpt-square.png`,
                 image: `${siteConfig.brand.domain}/images/banners/combo-epl-official.jpg`,
                 telephone: "+84878800400",
@@ -154,12 +174,6 @@ export default function RootLayout({
                   closes: "22:00",
                 },
                 sameAs: ["https://zalo.me/0878800400"],
-              },
-              {
-                "@context": "https://schema.org",
-                "@type": "WebSite",
-                name: dynamicConfig.brand.name,
-                url: siteConfig.brand.domain,
               },
             ]),
           }}

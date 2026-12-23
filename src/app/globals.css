@@ -39,6 +39,14 @@
   --corp-focus: #005CB8;
   --corp-radius: 6px;
   --corp-frame: 1200px;
+
+  /* GOFPT 2.2 — Product visual container tokens (cards remain #FFFFFF) */
+  --product-bg-internet: #E5EBF2;
+  --product-border-internet: #CBD5E1;
+  --product-bg-combo: #DCE9FA;
+  --product-border-combo: #B9D6EF;
+  --product-bg-device: #E5EBF2;
+  --product-border-device: #CBD5E1;
 }
 
 @layer components {

@@ -207,7 +207,7 @@ export default function Wifi6Explainer() {
 
             <article id="modem-wifi-6-spec" className="scroll-mt-20 overflow-hidden rounded-[8px] border border-[#D6DFE8] bg-white lg:scroll-mt-28">
               <div className="grid min-w-0 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                <div className="grid min-h-36 place-items-center border-b border-[#E4E8ED] bg-[#F7F8FA] px-4 py-3 sm:min-h-full sm:border-b-0 sm:border-r">
+                <div className="grid min-h-36 place-items-center border-b border-[var(--product-border-device)] bg-[var(--product-bg-device)] px-4 py-3 sm:min-h-full sm:border-b-0 sm:border-r">
                   <img
                     src="/images/opt/products/modem-fpt-wifi6-real-320.webp"
                     alt="Modem Wi-Fi 6 FPT"

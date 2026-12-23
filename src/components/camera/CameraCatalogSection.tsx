@@ -196,7 +196,7 @@ export default function CameraCatalogSection() {
               key={cam.id}
               className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col hover:border-orange-300 hover:shadow-md transition-all"
             >
-              <div className="relative aspect-[4/3] border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white">
+              <div className="relative aspect-[4/3] border-b border-[var(--product-border-device)] bg-[var(--product-bg-device)]">
                 <CameraProductImage model={cam.id} alt={cam.name} />
               </div>
 

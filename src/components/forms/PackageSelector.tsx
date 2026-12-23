@@ -232,8 +232,14 @@ export default function PackageSelector({
                       : "border border-[#D6DFE8] bg-white hover:border-[#78869B]"
                   }`}
                 >
-                  {/* 48px real device thumbnail */}
-                  <div className="flex size-12 shrink-0 items-end justify-center gap-0.5 rounded-[4px] border border-[#E4E8ED] bg-[#F7F8FA] p-1">
+                  {/* 48px real device thumbnail (tinted bg matching card category) */}
+                  <div
+                    className={`flex size-12 shrink-0 items-end justify-center gap-0.5 rounded-[4px] border p-1 ${
+                      isCombo
+                        ? "border-[var(--product-border-combo)] bg-[var(--product-bg-combo)]"
+                        : "border-[var(--product-border-internet)] bg-[var(--product-bg-internet)]"
+                    }`}
+                  >
                     <img
                       src="/images/products/plan-cards/locked.webp"
                       alt=""
