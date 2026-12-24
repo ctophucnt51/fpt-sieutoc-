@@ -51,6 +51,10 @@ export const siteConfig = {
       opens: "07:30",
       closes: "21:30",
     },
+    geo: {
+      latitude: 10.032838321274351,
+      longitude: 105.78033977296501,
+    },
     installationCommitment: "Khảo sát và lắp đặt nhanh trong 24h",
     supportEmail: "PhucNT51@fpt.com",
   },

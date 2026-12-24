@@ -156,6 +156,11 @@ export default function RootLayout({
                   addressRegion: "Cần Thơ",
                   addressCountry: "VN",
                 },
+                geo: {
+                  "@type": "GeoCoordinates",
+                  latitude: siteConfig.contact.geo.latitude,
+                  longitude: siteConfig.contact.geo.longitude,
+                },
                 areaServed: [
                   { "@type": "City", name: "Thành phố Cần Thơ" },
                   { "@type": "AdministrativeArea", name: "Sóc Trăng" },
