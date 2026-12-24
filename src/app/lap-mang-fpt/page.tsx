@@ -25,7 +25,7 @@ export default function LapMangFptPage() {
             <span>Siêu Tốc Chỉ 195K/Tháng</span>
           </>
         }
-        subheadline="Hạ tầng cáp quang GPON ổn định, trang bị Modem Wi-Fi 6 băng tần kép AX3000 theo chính sách gói cước. Gói Sky 1 Gbps từ 195.000đ/tháng (đã gồm 10% VAT), hỗ trợ ưu đãi Camera FPT AI theo gói và khu vực."
+        subheadline="Hạ tầng cáp quang GPON ổn định, trang bị Modem Wi-Fi 6 băng tần kép theo chính sách gói cước. Gói SKY 195.000đ/tháng và Combo GIGA 220.000đ/tháng (đã gồm 10% VAT) đều tặng 1 Camera FPT AI (chọn Play 4 hoặc IQ 4S), không yêu cầu trả trước, miễn phí lắp đặt và Cloud 7 ngày chuyển động."
         defaultPackage="SKY"
         formHeadline="NHẬN TƯ VẤN MIỄN PHÍ"
         campaignContext="lap-mang-fpt"

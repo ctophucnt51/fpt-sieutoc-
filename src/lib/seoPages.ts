@@ -42,9 +42,9 @@ const defaults: Record<string, Metadata> = {
     },
   },
   "/camera-fpt": {
-    title: "FPT Camera AI IQ4S, Play 4 & Cloud 35K",
+    title: "FPT Camera AI Play 4, IQ 4S & Cloud 35K",
     description:
-      "Giải pháp FPT Camera AI chính hãng: IQ 4S, Play 4, Bullet 5, Dome 5i. Gói Cloud 7 ngày từ 35K/tháng, ưu đãi tặng 1 Camera khi lắp Internet FPT.",
+      "FPT Camera AI Play 4 & IQ 4S: tặng 1 Camera kèm lắp đặt & Cloud 7 ngày cho gói SKY 195K, Combo GIGA 220K (không cần trả trước); mua thêm 400K, Cloud từ 35K/tháng.",
     alternates: {
       canonical: "/camera-fpt",
     },
@@ -82,9 +82,9 @@ const defaults: Record<string, Metadata> = {
     },
   },
   "/khuyen-mai": {
-    title: "Khuyến Mãi Lắp Mạng FPT & Camera AI 0đ",
+    title: "Khuyến Mãi Lắp Mạng FPT & Tặng Camera AI",
     description:
-      "Chương trình ưu đãi lắp mạng FPT mới nhất: Trang bị miễn phí Modem Wi-Fi 6, tặng Camera FPT AI an ninh, ưu đãi trả trước tặng tháng cước, xem Ngoại Hạng Anh 220K.",
+      "Ưu đãi lắp mạng FPT mới nhất: gói SKY 195K & Combo GIGA 220K tặng 1 Camera FPT AI (Play 4/IQ 4S) không yêu cầu trả trước, miễn phí lắp đặt & Cloud 7 ngày.",
     alternates: {
       canonical: "/khuyen-mai",
     },

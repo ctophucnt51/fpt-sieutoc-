@@ -98,10 +98,10 @@ export default function CameraFeatureSection() {
               <h3 className="text-xl font-black text-slate-900">FPT Camera Play 4</h3>
               <p className="text-xs text-slate-600 mt-1">Camera AI trong nhà xoay toàn cảnh phòng khách, cửa hàng, phòng bé</p>
               <div className="mt-3 text-2xl font-black text-fpt-dark">
-                400.000đ <span className="text-xs text-slate-600 font-normal">/ thiết bị</span>
+                400.000đ <span className="text-xs text-slate-600 font-normal">/ thiết bị (mua lẻ/mua thêm)</span>
               </div>
               <div className="my-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-fpt-dark text-xs font-extrabold border border-orange-200/80">
-                Ưu đãi: Tặng 1 Camera khi lắp Internet FPT (Miễn phí lưu trữ)
+                Tặng kèm gói SKY 195K &amp; Combo GIGA 220K (không cần trả trước, miễn phí lắp &amp; Cloud 7 ngày)
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
                 <li>&bull; Độ phân giải 3MP sắc nét, ống kính 4.0mm</li>
@@ -133,16 +133,16 @@ export default function CameraFeatureSection() {
               <h3 className="text-xl font-black text-slate-900">FPT Camera IQ 4S</h3>
               <p className="text-xs text-slate-600 mt-1">Chịu mưa nắng bền bỉ trước cổng nhà, sân vườn, kho bãi</p>
               <div className="mt-3 text-2xl font-black text-fpt-dark">
-                400.000đ <span className="text-xs text-slate-600 font-normal">/ thiết bị</span>
+                400.000đ <span className="text-xs text-slate-600 font-normal">/ thiết bị (mua lẻ/mua thêm)</span>
               </div>
               <div className="my-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-fpt-dark text-xs font-extrabold border border-orange-200/80">
-                Ưu đãi: Tặng 1 Camera khi lắp Internet FPT (Miễn phí lưu trữ)
+                Tặng kèm gói SKY 195K &amp; Combo GIGA 220K (không cần trả trước, miễn phí lắp &amp; Cloud 7 ngày)
               </div>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-700">
                 <li>&bull; Chuẩn kháng nước, chống bụi IP67, hồng ngoại 30m</li>
                 <li>&bull; Đàm thoại 2 chiều + báo động đèn rọi &amp; còi hú</li>
                 <li>&bull; AI phát hiện người, phân biệt chuyển động người &amp; vật</li>
-                <li>&bull; Lưu trữ Cloud Video Full 24/7 tại Data Center Việt Nam</li>
+                <li>&bull; Lưu trữ Cloud FPT tại Data Center Việt Nam (xem lại video chuyển động 7 ngày gần nhất)</li>
               </ul>
             </div>
             <button

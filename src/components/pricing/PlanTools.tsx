@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { House, Trophy, Gamepad2, Cctv, Laptop, Store, ChevronDown } from "lucide-react";
 import type { PackageItem } from "@/config/siteConfig";
+import { isCameraGiftEligible } from "@/config/salesPolicy";
 import { audience, download, trackUx } from "@/lib/planUx";
 
 const needs = [
   { title: "Gia đình", icon: House, ids: ["net-sky", "combo-sky"], reason: "Chọn SKY cho học tập và làm việc. Combo SKY có thêm truyền hình." },
   { title: "Bóng đá", icon: Trophy, ids: ["combo-giga", "combo-sky"], reason: "Cả hai có Ngoại hạng Anh. Chọn Combo SKY khi nhiều người dùng mạng cùng lúc." },
   { title: "Chơi game", icon: Gamepad2, ids: ["net-fgame", "net-meta"], reason: "F-GAME ưu tiên chơi game. META phù hợp khi bạn còn phát trực tiếp." },
-  { title: "Camera", icon: Cctv, ids: ["combo-giga", "combo-sky", "combo-meta"], reason: "Cả 3 gói Combo đều tặng 1 Camera FPT kèm Modem Wi-Fi 6." },
+  { title: "Camera", icon: Cctv, ids: ["net-sky", "combo-giga"], reason: "Gói SKY (195K) và Combo GIGA (220K) đều tặng 1 Camera FPT AI (chọn Play 4 hoặc IQ 4S), không yêu cầu trả trước, miễn phí lắp đặt & Cloud 7 ngày." },
   { title: "Làm việc", icon: Laptop, ids: ["net-sky", "net-meta"], reason: "SKY phù hợp họp trực tuyến. META có tốc độ tải lên cao cho tệp lớn." },
   { title: "Kinh doanh", icon: Store, ids: ["net-meta", "combo-meta"], reason: "Ưu tiên đường truyền đối xứng. Hãy xác nhận số thiết bị và điều kiện sử dụng tại cơ sở." },
 ];
@@ -44,7 +45,7 @@ export function PlanComparison({ plans, choose }: { plans: PackageItem[]; choose
     ["Tải xuống tối đa", download],
     ["Tải lên tối đa", (p: PackageItem) => p.uploadSpeed || "Liên hệ xác nhận"],
     ["Truyền hình", (p: PackageItem) => p.category === "combo" ? "FPT Play + Ngoại hạng Anh" : "Không kèm"],
-    ["Ưu đãi Camera", (p: PackageItem) => [...(p.features || []), ...(p.equipment || [])].some(t => /camera/i.test(t)) ? "Tặng 1 Camera FPT" : "Không kèm"],
+    ["Ưu đãi Camera", (p: PackageItem) => isCameraGiftEligible(p.id) ? "Tặng 1 Camera AI (Play 4/IQ 4S, không cần trả trước, miễn phí lắp & Cloud 7 ngày)" : "Chưa áp dụng tặng kèm"],
     ["Thiết bị", (p: PackageItem) => p.equipment.join(", ") || "Theo khu vực"],
   ] as const;
   return <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">

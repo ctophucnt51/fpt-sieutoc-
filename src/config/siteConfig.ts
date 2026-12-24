@@ -1,3 +1,5 @@
+import { CAMERA_GIFT_POLICY } from "./salesPolicy";
+
 export interface PackageItem {
   id: string;
   name: string;
@@ -30,9 +32,9 @@ export const siteConfig = {
     domain: process.env.NODE_ENV === "production" ? "https://gofpt.vn" : (process.env.NEXT_PUBLIC_SITE_URL || "https://gofpt.vn"),
   },
   promo: {
-    topBarAnnouncement: "Trang bị Modem Wi-Fi 6 • Ưu đãi tặng 1 Camera AI (Miễn phí lưu trữ) khi lắp Internet FPT",
+    topBarAnnouncement: "Trang bị Modem Wi-Fi 6 • Gói SKY 195K & Combo GIGA 220K tặng 1 Camera AI (không cần trả trước, miễn phí lắp đặt & Cloud 7 ngày)",
     topBarBadge: "Ưu đãi sốc",
-    heroGiftText: "Trang bị Modem Wi-Fi 6 thế hệ mới & Tặng kèm Camera FPT AI an ninh thông minh miễn phí",
+    heroGiftText: "Trang bị Modem Wi-Fi 6 thế hệ mới • Gói SKY 195K & Combo GIGA 220K tặng 1 Camera FPT AI (Play 4/IQ 4S), không yêu cầu trả trước",
     leadFormUrgentNote: "Cần lắp đặt gấp trong 2 - 4 giờ?",
   },
   contact: {
@@ -200,10 +202,14 @@ export const siteConfig = {
           "Tốc độ Download cực khủng lên đến 1 Gbps (1000 Mbps)",
           "Tốc độ Upload: 300 Mbps",
           "Trang bị miễn phí Modem Wi-Fi 6 băng tần kép thế hệ mới",
+          CAMERA_GIFT_POLICY.featureLine,
           "Khảo sát và lắp đặt nhanh trong 24 giờ",
           "Bảo hành thiết bị suốt thời gian sử dụng",
         ],
-        equipment: ["1 Modem Wi-Fi 6 hai băng tần thế hệ mới tốc độ 1 Gbps"],
+        equipment: [
+          "1 Modem Wi-Fi 6 hai băng tần thế hệ mới tốc độ 1 Gbps",
+          CAMERA_GIFT_POLICY.equipmentLine,
+        ],
       },
       {
         id: "net-fgame",
@@ -266,9 +272,12 @@ export const siteConfig = {
           "Gần 170 kênh truyền hình FPT Play giải trí đặc sắc",
           "Cài ứng dụng FPT Play xem mượt mà trên Smart TV, Điện thoại, Máy tính bảng (Không cần Box)",
           "Xem trực tiếp Cúp Châu Âu, V-League, phim ảnh 4K",
-          "Tặng 1 Camera FPT",
+          CAMERA_GIFT_POLICY.featureLine,
         ],
-        equipment: ["1 Modem Wi-Fi 6 hai băng tần thế hệ mới", "1 Camera FPT AI"],
+        equipment: [
+          "1 Modem Wi-Fi 6 hai băng tần thế hệ mới",
+          CAMERA_GIFT_POLICY.equipmentLine,
+        ],
       },
       {
         id: "combo-sky",
@@ -287,9 +296,8 @@ export const siteConfig = {
           "Xem các cúp Châu Âu, V-League, Golf, Võ thuật MMA...",
           "Tài khoản FPT Play xem đồng thời trên nhiều Smart TV & thiết bị di động (Không cần Box)",
           "Bảo hành thiết bị chính hãng từ FPT Telecom",
-          "Tặng 1 Camera FPT",
         ],
-        equipment: ["1 Modem Wi-Fi 6 hai băng tần thế hệ mới", "1 Camera FPT AI"],
+        equipment: ["1 Modem Wi-Fi 6 hai băng tần thế hệ mới"],
       },
       {
         id: "combo-meta",
@@ -307,13 +315,12 @@ export const siteConfig = {
           "Gói truyền hình V.VIP đầy đủ kênh Thể thao Ngoại Hạng Anh & Phim ảnh",
           "Xem mượt mà trên tất cả thiết bị Smart TV trong nhà qua App FPT Play (Không cần Box)",
           "Hỗ trợ ưu tiên theo chính sách doanh nghiệp FPT Telecom",
-          "Tặng 1 Camera FPT",
         ],
-        equipment: ["1 Modem Wi-Fi 6 công suất lớn chịu tải", "1 Camera FPT AI"],
+        equipment: ["1 Modem Wi-Fi 6 công suất lớn chịu tải"],
       },
     ] as PackageItem[],
 
-    // 3. Camera FPT chỉ dùng làm quà tặng kèm theo hợp đồng Internet, không bán lẻ thiết bị
+    // 3. Chính sách Camera FPT AI (quà tặng SKY 195K & Combo GIGA 220K; mua thêm thiết bị/Cloud riêng xem src/config/salesPolicy.ts)
     camera: [] as PackageItem[],
   },
 };

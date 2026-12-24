@@ -91,6 +91,12 @@ const UNDERPRICED_EPL_COMBO_RE =
   /(?:combo\s*(?:ngoại\s*hạng|epl|thể\s*thao)|ngoại\s*hạng\s*anh)[^.\n]{0,60}\b(?:1\d\d|20\d|21\d)(?:\.000|k)/i;
 const OUTDATED_ADMIN_UNIT_RE =
   /\b(?:quận\s+(?:ninh\s*kiều|cái\s*răng|bình\s*thủy|ô\s*môn|thốt\s*nốt)|huyện\s+(?:phong\s*điền|cờ\s*đỏ|thới\s*lai|vĩnh\s*thạnh)|tỉnh\s+(?:sóc\s*trăng|hậu\s*giang))\b/i;
+const CAMERA_GIFT_UNCONFIRMED_PKG_RE =
+  /(?:(?:combo\s*(?:sky|meta)|f-?game|gói\s*meta|cả\s*3\s*gói\s*combo|tất\s*cả\s*(?:các\s*)?gói\s*(?:combo|internet)?|mọi\s*gói\s*(?:combo|internet)?)[^.\n]{0,60}tặng\s*(?:kèm\s*)?(?:1\s*)?camera|tặng\s*(?:kèm\s*)?(?:1\s*)?camera[^.\n]{0,60}(?:combo\s*(?:sky|meta)|f-?game|gói\s*meta|cả\s*3\s*gói\s*combo|tất\s*cả\s*(?:các\s*)?gói))/i;
+const CAMERA_GIFT_FALSE_PREPAYMENT_RE =
+  /(?:(?:trả|đóng)\s*trước\s*(?:6|12)\s*tháng[^.\n]{0,70}(?:được\s*tặng|tặng\s*(?:kèm\s*)?1?)\s*camera|(?:tặng\s*(?:kèm\s*)?1?\s*camera|camera\s*(?:fpt\s*)?(?:ai\s*)?(?:được\s*)?tặng)[^.\n]{0,70}(?:(?<!(?:không|chưa)\s+)(?:yêu\s*cầu|cần|phải)|khi)\s*(?:trả|đóng)\s*trước)/i;
+const CAMERA_CLOUD_WRONG_PRICE_RE =
+  /(?:cloud\s*(?:7\s*ngày)?|lưu\s*trữ\s*cloud)[^.\n]{0,45}\b(?:40|44|66|99)(?:\.000|k)\s*(?:đ|vnd)?\s*\/\s*tháng/i;
 
 export function buildRejectedDraftDedupKey(params: {
   taskId?: string;
@@ -203,6 +209,36 @@ export function evaluateDraftForRecovery(input: {
       blocking: true,
       message:
         "Thông tin địa giới hành chính sai chuẩn sau 07/2025 (không thể bỏ qua): dùng tên Phường/Xã thuộc TP. Cần Thơ thay vì Quận/Huyện/Tỉnh cũ.",
+    });
+  }
+  if (CAMERA_GIFT_UNCONFIRMED_PKG_RE.test(combined)) {
+    issues.push({
+      code: "CAMERA_GIFT_UNCONFIRMED_PACKAGE",
+      category: "pricing_fact",
+      severity: "critical",
+      blocking: true,
+      message:
+        "Sai chính sách Camera (không thể bỏ qua): ưu đãi tặng 1 Camera FPT AI chỉ xác nhận áp dụng cho gói SKY (195.000đ/tháng) và Combo GIGA (220.000đ/tháng).",
+    });
+  }
+  if (CAMERA_GIFT_FALSE_PREPAYMENT_RE.test(combined)) {
+    issues.push({
+      code: "CAMERA_GIFT_FALSE_PREPAYMENT",
+      category: "pricing_fact",
+      severity: "critical",
+      blocking: true,
+      message:
+        "Sai chính sách Camera (không thể bỏ qua): ưu đãi tặng 1 Camera AI của gói SKY 195K và Combo GIGA 220K không yêu cầu trả trước.",
+    });
+  }
+  if (CAMERA_CLOUD_WRONG_PRICE_RE.test(combined)) {
+    issues.push({
+      code: "CAMERA_CLOUD_PRICING_MISMATCH",
+      category: "pricing_fact",
+      severity: "critical",
+      blocking: true,
+      message:
+        "Sai giá Cloud Camera (không thể bỏ qua): gói Cloud 7 ngày mua riêng là 35.000đ/tháng (1 thiết bị) hoặc 50.000đ/tháng (từ 2 thiết bị trở lên); riêng Camera được tặng miễn phí Cloud trọn đời 7 ngày chuyển động.",
     });
   }
 

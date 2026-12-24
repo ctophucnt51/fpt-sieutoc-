@@ -61,7 +61,7 @@ export default function PricingComparisonMatrix() {
               </div>
               <h3 className="text-base font-black text-[#0F172A]">Trả Trước 6 Tháng</h3>
               <p className="text-xs text-[#475569] leading-relaxed">
-                Hỗ trợ tối ưu chi phí hòa mạng ban đầu và hưởng các chính sách trang bị thiết bị Wi-Fi 6 / Camera theo từng chương trình khu vực.
+                Hỗ trợ tối ưu chi phí hòa mạng ban đầu và hưởng chính sách ưu đãi theo kỳ thanh toán. Riêng ưu đãi tặng 1 Camera AI của gói SKY 195K &amp; Combo GIGA 220K không yêu cầu trả trước.
               </p>
             </div>
 
@@ -82,7 +82,7 @@ export default function PricingComparisonMatrix() {
                 </li>
                 <li className="flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Ưu tiên xét duyệt trang bị thiết bị Wi-Fi 6 &amp; Camera AI.</span>
+                  <span>Tối ưu chi phí hòa mạng ban đầu theo khu vực (ưu đãi tặng Camera gói SKY &amp; Combo GIGA không cần trả trước).</span>
                 </li>
               </ul>
             </div>

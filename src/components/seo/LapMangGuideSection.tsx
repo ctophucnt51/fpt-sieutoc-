@@ -23,8 +23,8 @@ const usageRows = [
   {
     profile: "Nhà có nhu cầu an ninh cửa cổng",
     needs: "Cần Internet kết hợp quan sát Camera FPT AI lưu trữ Cloud.",
-    suggested: "Các gói Combo kèm ưu đãi Camera FPT",
-    price: "Kiểm tra điều kiện gói & khu vực khi đăng ký",
+    suggested: "Gói SKY (195K) hoặc Combo GIGA (220K)",
+    price: "Tặng 1 Camera AI (Play 4/IQ 4S), không yêu cầu trả trước, miễn phí lắp & Cloud 7 ngày",
   },
 ];
 

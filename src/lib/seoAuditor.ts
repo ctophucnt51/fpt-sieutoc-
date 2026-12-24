@@ -42,7 +42,6 @@ export const PROHIBITED_ADS_PATTERNS = [
   /đơn\s*giản\s*nhất\s*thị\s*trường/i,
   /tuyệt\s*đối/i,
   /bảo\s*hành\s*(?:thiết\s*bị\s*)?trọn\s*đời/i,
-  /trọn\s*đời/i,
   /số\s*1\b/i,
   /tốt\s*nhất/i,
   /duy\s*nhất/i,
@@ -80,6 +79,18 @@ export interface QaCheckResult {
 }
 
 /**
+ * Allows the owner-confirmed "Cloud trọn đời" phrase strictly for the gifted Camera
+ * while still blocking all other unauthorized "trọn đời" claims.
+ */
+export function hasUnauthorizedLifetimeClaim(text: string): boolean {
+  const stripped = text.replace(
+    /(?:miễn\s*phí\s+)?cloud\s+trọn\s*đời(?:\s+(?:cho\s+camera\s+được\s+tặng|xem\s+lại\s+video\s+chuyển\s+động|7\s*ngày\s+chuyển\s+động|để\s+xem\s+lại\s+video\s+chuyển\s+động))?/gi,
+    ""
+  );
+  return /trọn\s*đời/i.test(stripped);
+}
+
+/**
  * QA & Safety Gate: kiểm tra nội dung văn bản hoặc bài viết trước khi duyệt xuất bản
  */
 export function runQaSafetyCheck(input: {
@@ -96,6 +107,11 @@ export function runQaSafetyCheck(input: {
       googleAdsSafe = false;
       violations.push(`Vi phạm chính sách Google Ads: chứa cụm từ cấm (${pattern.source}).`);
     }
+  }
+
+  if (hasUnauthorizedLifetimeClaim(combined)) {
+    googleAdsSafe = false;
+    violations.push("Vi phạm chính sách Google Ads: chứa cam kết 'trọn đời' ngoài phạm vi Cloud cho Camera được tặng.");
   }
 
   if (/hotro@lapmangfpt-sieutoc\.vn|118\s*Đường\s*30\/4/i.test(combined)) {
@@ -393,6 +409,11 @@ export async function auditSingleRoute(
         score -= 15;
         issues.push(`Phát hiện cụm từ có nguy cơ vi phạm Google Ads (${pattern.source}).`);
       }
+    }
+    if (hasUnauthorizedLifetimeClaim(html)) {
+      googleAdsSafe = false;
+      score -= 15;
+      issues.push("Phát hiện cam kết 'trọn đời' ngoài phạm vi Cloud cho Camera được tặng.");
     }
 
     const internalLinks = new Set<string>();

@@ -20,7 +20,7 @@ export default function KhuyenMaiPage() {
             <span className="text-fpt-dark">Tặng Wi-Fi 6 &amp; Camera AI 0đ</span>
           </>
         }
-        subheadline="Đăng ký online để nhận tư vấn gói cước phù hợp, hỗ trợ khảo sát hạ tầng tận nơi và áp dụng ưu đãi tặng thêm tháng cước khi trả trước theo quy định."
+        subheadline="Gói SKY 195.000đ/tháng và Combo GIGA 220.000đ/tháng đều tặng 1 Camera FPT AI (chọn Play 4 hoặc IQ 4S), không yêu cầu trả trước, miễn phí lắp đặt Camera và miễn phí Cloud trọn đời xem lại video chuyển động 7 ngày gần nhất. Hỗ trợ khảo sát hạ tầng 0đ và ưu đãi trả trước theo quy định."
         defaultPackage="Combo GIGA"
         formHeadline="ĐĂNG KÝ TƯ VẤN GÓI CƯỚC & THIẾT BỊ"
       />
@@ -32,7 +32,7 @@ export default function KhuyenMaiPage() {
         </a>
         <a href="/camera-fpt" className="rounded-[8px] border border-[#D6DFE8] bg-white p-5 transition-colors hover:border-[#0068B5]">
           <h2 className="font-bold text-[#063865]">Camera kèm Internet →</h2>
-          <p className="mt-2 text-sm text-[#475569]">Xem thiết bị và chi phí lưu trữ theo gói.</p>
+          <p className="mt-2 text-sm text-[#475569]">SKY 195K &amp; Combo GIGA 220K tặng 1 Camera AI (Play 4/IQ 4S), không cần trả trước; xem rõ giá mua thêm &amp; Cloud riêng.</p>
         </a>
       </section>
       <SportsEplSection />

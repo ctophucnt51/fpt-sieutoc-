@@ -18,7 +18,7 @@ const questions = [
   ["Địa chỉ nào áp dụng giá 195.000đ/tháng?", "Ưu đãi dành cho khu vực Tây Nam Bộ. Bạn nhập địa chỉ gồm đường hoặc ấp, xã/phường và tỉnh/thành để đại lý kiểm tra hạ tầng và chính sách tại nhà bạn."],
   ["Có phát sinh phí khi lắp đặt không?", "195.000đ là cước hằng tháng. Trước khi bạn quyết định đăng ký, đại lý sẽ báo tổng chi phí ban đầu, bao gồm phí hòa mạng, thiết bị và các khoản trả trước nếu có."],
   ["Tôi cần đầu thu để xem Ngoại hạng Anh không?", "Bạn có thể xem trên ứng dụng FPT Play với tài khoản đã kích hoạt gói bản quyền trên thiết bị tương thích. Hãy cho tư vấn viên biết mẫu TV để kiểm tra có cần đầu thu hay không."],
-  ["Camera có lưu lại video không?", "Có. Camera lưu video khi phát hiện chuyển động. Bạn có thể xem lại từng đoạn video trong 7 ngày kể từ khi ghi hình."],
+  ["Camera có lưu lại video không?", "Có. Camera được tặng đi kèm miễn phí lắp đặt và miễn phí Cloud trọn đời để xem lại video chuyển động trong 7 ngày gần nhất (khách chọn Play 4 trong nhà hoặc IQ 4S ngoài trời, không yêu cầu trả trước). Nếu mua thêm thiết bị Play 4/IQ 4S giá 400.000đ/thiết bị; gói Cloud 7 ngày mua riêng 35.000đ/tháng (1 thiết bị) hoặc 50.000đ/tháng (từ 2 thiết bị trở lên)."],
 ];
 
 export default function ComboOffer() {

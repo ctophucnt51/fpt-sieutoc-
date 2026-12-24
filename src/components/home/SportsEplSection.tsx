@@ -186,7 +186,7 @@ export default function SportsEplSection() {
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle className="w-4 h-4 text-[#FFAA72] shrink-0" />
-                    <span>Tặng 1 Camera FPT an ninh thông minh theo chính sách gói cước</span>
+                    <span>Tặng 1 Camera FPT AI (chọn Play 4 hoặc IQ 4S), không cần trả trước, miễn phí lắp đặt &amp; Cloud 7 ngày</span>
                   </li>
                 </ul>
 

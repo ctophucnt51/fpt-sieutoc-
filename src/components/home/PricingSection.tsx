@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, Info, Router } from "lucide-react";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
+import { CAMERA_GIFT_POLICY, isCameraGiftEligible } from "@/config/salesPolicy";
 
 const FILTERS = [
   { id: "all", label: "Tất cả" },
@@ -93,7 +94,7 @@ export default function PricingSection({
             {filteredPackages.map((pkg, position) => {
               const [startingPrice] = pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/);
               const isCombo = pkg.category === "combo";
-              const showCamera = [...(pkg.features || []), ...(pkg.equipment || [])].some((t) => /camera/i.test(t));
+              const showCamera = isCameraGiftEligible(pkg.id);
 
               const coreFeatures = pkg.features.filter(text => !/download|upload|tải xuống|tải lên|\d+\s*[GM]bps/i.test(text)).slice(0, 2);
               const remainingFeatures = pkg.features.filter(text => !coreFeatures.includes(text));
@@ -127,7 +128,7 @@ export default function PricingSection({
                       </p>
                       {showCamera && (
                         <p className="mt-2 inline-flex items-center rounded-[4px] border border-[#B9D6EF] bg-[#EEF6FF] px-2 py-0.5 text-[11.5px] font-bold text-[#063865]">
-                          Tặng 1 Camera FPT
+                          {CAMERA_GIFT_POLICY.shortBadge}
                         </p>
                       )}
                     </div>
@@ -232,7 +233,7 @@ export default function PricingSection({
         {!compact && <Link href="/bang-gia#so-sanh-nhanh" className="mx-auto mt-3 flex min-h-[44px] w-fit items-center gap-2 text-sm font-semibold text-[#0068B5] underline underline-offset-4 hover:text-[#063865]">So sánh hai gói cước</Link>}
         <p className="mx-auto mt-5 flex max-w-3xl items-start gap-2 text-xs leading-relaxed text-slate-600 sm:mt-7">
           <Info aria-hidden="true" className="size-4 shrink-0 text-slate-600" />
-          <span>Giá và chính sách trang bị thiết bị áp dụng theo gói cước, hình thức trả trước và khu vực lắp đặt.</span>
+          <span>Giá cước đã gồm 10% VAT. Riêng ưu đãi tặng 1 Camera FPT AI (chọn Play 4 hoặc IQ 4S, miễn phí lắp đặt &amp; Cloud trọn đời 7 ngày chuyển động) áp dụng cho gói SKY 195K và Combo GIGA 220K, không yêu cầu trả trước.</span>
         </p>
       </div>
     </section>

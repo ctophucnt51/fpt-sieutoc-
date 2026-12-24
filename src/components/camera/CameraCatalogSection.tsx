@@ -13,6 +13,7 @@ import {
   Gift,
 } from "lucide-react";
 import { useLeadModal } from "@/context/LeadModalContext";
+import { CAMERA_ADDON_PRICING, CAMERA_GIFT_POLICY } from "@/config/salesPolicy";
 import CameraProductImage, { type CameraImageId } from "./CameraProductImage";
 
 interface CameraModel {
@@ -42,7 +43,7 @@ const CAMERA_MODELS: CameraModel[] = [
     lens: "4.0mm, góc quan sát rộng",
     durability: "Kháng nước, bụi IP67, chịu nhiệt ngoài trời",
     nightVision: "Hồng ngoại 30m + đèn rọi & còi hú cảnh báo",
-    storage: "Cloud Video Full 24/7, cài đặt Bluetooth nhanh",
+    storage: "Cloud FPT (xem lại video chuyển động 7 ngày), cài đặt Bluetooth nhanh",
     aiFeatures: ["Đàm thoại 2 chiều", "Báo động đèn & còi", "Phát hiện người AI"],
   },
   {
@@ -56,7 +57,7 @@ const CAMERA_MODELS: CameraModel[] = [
     lens: "4.0mm, xoay ngang 315°, dọc 75°",
     durability: "Thiết kế nhỏ gọn lắp trong nhà",
     nightVision: "Hồng ngoại 10m không chói mắt",
-    storage: "Cloud Video Full 24/7, cài đặt nhanh qua Bluetooth",
+    storage: "Cloud FPT (xem lại video chuyển động 7 ngày), cài đặt nhanh qua Bluetooth",
     aiFeatures: ["Đàm thoại 2 chiều chủ động", "Phát hiện người", "Nút gọi đa năng"],
   },
   {
@@ -206,7 +207,7 @@ export default function CameraCatalogSection() {
                 {cam.price && (
                   <div className="mt-1.5 text-lg font-black text-fpt-dark">
                     {cam.price}{" "}
-                    <span className="text-xs font-normal text-slate-600">/ thiết bị</span>
+                    <span className="text-xs font-normal text-slate-600">/ thiết bị (mua lẻ/mua thêm)</span>
                   </div>
                 )}
 
@@ -272,10 +273,10 @@ export default function CameraCatalogSection() {
               <span>Cloud Server Đặt Tại Việt Nam (Tier III)</span>
             </span>
             <h3 className="text-xl sm:text-2xl font-black text-slate-900">
-              Bảng Giá Tham Khảo Gói Lưu Trữ Cloud FPT Camera
+              Bảng Giá Gói Lưu Trữ Cloud 7 Ngày (Mua Riêng / Mua Thêm)
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 mt-1">
-              Dữ liệu mã hóa lưu trữ trên hệ thống Data Center FPT Telecom tại Việt Nam, xem lại mượt mà trên điện thoại và bảo hành chính hãng từ FPT Telecom.
+              Áp dụng khi mua riêng hoặc mua thêm thiết bị Camera. Riêng Camera được tặng theo gói SKY 195K &amp; Combo GIGA 220K được miễn phí Cloud trọn đời xem lại video chuyển động 7 ngày gần nhất.
             </p>
           </div>
 
@@ -324,24 +325,24 @@ export default function CameraCatalogSection() {
               </div>
               <div>
                 <h4 className="font-black text-sm sm:text-base text-slate-900">
-                  Ưu Đãi Đặc Biệt: Lắp Internet FPT Được Tặng 1 Camera AI (Miễn Phí Lưu Trữ)
+                  Ưu Đãi Tặng 1 Camera FPT AI: Gói SKY 195K &amp; Combo GIGA 220K
                 </h4>
                 <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                  Áp dụng cho khách hàng đăng ký mới gói Combo Internet FPT theo chương trình khuyến mãi hiện hành. Tặng 1 Camera FPT và miễn phí gói lưu trữ Cloud theo điều kiện gói cước &amp; kỳ thanh toán.
+                  {CAMERA_GIFT_POLICY.fullSummary}
                 </p>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => openLeadModal("Combo Internet FPT + Tặng 1 Camera (Miễn phí lưu trữ)")}
+              onClick={() => openLeadModal("Gói SKY 195K / Combo GIGA 220K + Tặng 1 Camera AI")}
               className="shrink-0 px-5 py-3 rounded-xl fpt-primary-action text-xs font-extrabold uppercase tracking-wide shadow-xs transition-colors cursor-pointer"
             >
-              Nhận Ưu Đãi Combo Ngay
+              Nhận Ưu Đãi Camera Ngay
             </button>
           </div>
 
           <p className="text-[11px] text-slate-600 mt-4 leading-relaxed">
-            * Lưu ý minh bạch: Gói lưu trữ Cloud 7 ngày áp dụng mức 35.000đ/tháng cho 1 thiết bị hoặc 50.000đ/tháng cho từ 2 thiết bị trở lên. Điều kiện áp dụng ưu đãi tặng 1 Camera (miễn phí lưu trữ) và chi phí lắp đặt cụ thể sẽ được nhân viên tư vấn báo chi tiết trước khi ký hợp đồng.
+            * Lưu ý minh bạch: {CAMERA_GIFT_POLICY.fullSummary} {CAMERA_ADDON_PRICING.summary}
           </p>
         </div>
       </div>

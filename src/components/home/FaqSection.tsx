@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ArrowRight } from "lucide-react";
 import { siteConfig } from "@/config/siteConfig";
+import { CAMERA_ADDON_PRICING, CAMERA_GIFT_POLICY } from "@/config/salesPolicy";
 
 interface FaqItem {
   q: string;
@@ -14,7 +15,12 @@ interface FaqItem {
 const faqs: FaqItem[] = [
   {
     q: "Chi phí đăng ký và lắp đặt ban đầu là bao nhiêu?",
-    a: "Khi lựa chọn hình thức thanh toán trả trước (6 tháng hoặc 12 tháng), khách hàng được áp dụng chính sách ưu đãi phí hòa mạng, trang bị Modem Wi-Fi 6 và hỗ trợ Camera FPT AI theo chính sách gói cước & khu vực. Với hình thức trả từng tháng, phí hòa mạng ban đầu là 299.000đ theo quy định.",
+    a: "Với hình thức trả từng tháng, phí hòa mạng ban đầu là 299.000đ theo quy định; khách hàng chọn trả trước 6 hoặc 12 tháng sẽ được áp dụng chính sách ưu đãi phí hòa mạng theo khu vực. Riêng ưu đãi tặng 1 Camera FPT AI cho gói SKY (195.000đ/tháng) và Combo GIGA (220.000đ/tháng) không yêu cầu trả trước và miễn phí lắp đặt Camera.",
+    icon: "/images/icons/svg/qua-tang.svg",
+  },
+  {
+    q: "Chính sách tặng Camera FPT AI áp dụng cho gói nào và chi phí mua thêm ra sao?",
+    a: `${CAMERA_GIFT_POLICY.fullSummary} ${CAMERA_ADDON_PRICING.summary}`,
     icon: "/images/icons/svg/qua-tang.svg",
   },
   {

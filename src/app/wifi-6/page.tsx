@@ -25,7 +25,7 @@ export default function Wifi6Page() {
             <span className="text-fpt-dark">Gói Sky 195K</span>
           </>
         }
-        subheadline="Độ trễ siêu thấp dưới 10ms, tốc độ 1 Gbps cực khủng, phủ sóng xuyên tường cực mạnh cho nhà nhiều tầng. Gói Sky 1 Gbps giá ưu đãi chỉ 195.000đ/tháng, đặc biệt tặng kèm Camera FPT AI an ninh thông minh miễn phí."
+        subheadline="Tốc độ tải xuống lên đến 1 Gbps, băng tần kép Wi-Fi 6 ổn định cho nhiều thiết bị. Gói SKY chỉ 195.000đ/tháng (đã gồm 10% VAT), tặng 1 Camera FPT AI (chọn Play 4 hoặc IQ 4S), không yêu cầu trả trước, miễn phí lắp đặt và Cloud trọn đời 7 ngày chuyển động."
         defaultPackage="SKY"
         formHeadline="NHẬN TƯ VẤN MIỄN PHÍ"
         campaignContext="wifi-6"

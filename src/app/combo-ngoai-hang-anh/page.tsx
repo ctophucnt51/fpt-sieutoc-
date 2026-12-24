@@ -26,7 +26,7 @@ export default function ComboNgoaiHangAnhPage() {
             </span>
           </>
         }
-        subheadline="Thưởng thức Bản quyền các trận cầu Ngoại Hạng Anh chuẩn Full HD mượt mà trên Smart TV và thiết bị di động (Không cần đầu thu Box). Gói Combo Giga chỉ 220.000đ/tháng (đã gồm 10% VAT), hỗ trợ trang bị Modem Wi-Fi 6 và Camera FPT AI theo chính sách gói cước & khu vực."
+        subheadline="Thưởng thức Bản quyền các trận cầu Ngoại Hạng Anh chuẩn Full HD mượt mà trên Smart TV và thiết bị di động (Không cần đầu thu Box). Gói Combo GIGA chỉ 220.000đ/tháng (đã gồm 10% VAT), trang bị Modem Wi-Fi 6 và tặng 1 Camera FPT AI (chọn Play 4 hoặc IQ 4S), không yêu cầu trả trước, miễn phí lắp đặt và Cloud trọn đời 7 ngày chuyển động."
         defaultPackage="Combo GIGA"
         formHeadline="NHẬN TƯ VẤN MIỄN PHÍ"
         campaignContext="combo-ngoai-hang-anh"

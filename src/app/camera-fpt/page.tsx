@@ -15,14 +15,14 @@ export default function CameraFptPage() {
   return (
     <>
       <HeroSection
-        badge="FPT Camera AI • Tặng 1 Camera Khi Lắp Internet FPT"
+        badge="FPT Camera AI • SKY 195K & Combo GIGA 220K Tặng 1 Camera"
         headline={
           <>
             Lắp Đặt <span className="text-fpt-dark">FPT Camera AI</span> <br />
             Giám Sát An Ninh Thông Minh 24/7
           </>
         }
-        subheadline="Nổi bật với bộ đôi Camera IQ 4S ngoài trời & Play 4 trong nhà. Gói lưu trữ Cloud 7 ngày chỉ 35.000đ/tháng (1 thiết bị) hoặc 50.000đ/tháng (từ 2 thiết bị). Đặc biệt ưu đãi tặng 1 Camera (miễn phí lưu trữ) khi đăng ký lắp Internet FPT."
+        subheadline="Khi đăng ký gói SKY (195.000đ/tháng) hoặc Combo GIGA (220.000đ/tháng), bạn được tặng 1 Camera FPT AI (chọn Play 4 hoặc IQ 4S), không yêu cầu trả trước, miễn phí lắp đặt Camera và miễn phí Cloud trọn đời xem lại video chuyển động 7 ngày gần nhất. Mua thêm thiết bị Play 4/IQ 4S giá 400.000đ/thiết bị; gói Cloud 7 ngày mua riêng 35.000đ/tháng (1 thiết bị) hoặc 50.000đ/tháng (từ 2 thiết bị trở lên)."
         defaultPackage="Camera FPT AI"
         formHeadline="NHẬN BÁO GIÁ CAMERA FPT"
         campaignContext="camera-fpt"

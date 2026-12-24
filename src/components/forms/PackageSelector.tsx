@@ -4,14 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, Tv, Wifi, X } from "lucide-react";
 import type { PackageItem } from "@/config/siteConfig";
+import { isCameraGiftEligible } from "@/config/salesPolicy";
 import { download } from "@/lib/planUx";
 
 type FilterTab = "all" | "internet" | "combo";
 
 export const GENERAL_SERVICE_OPTIONS = [
-  { id: "Internet", label: "Internet Wi-Fi 6", desc: "Tốc độ đến 1 Gbps, modem băng tần kép" },
-  { id: "Combo Ngoại Hạng Anh", label: "Combo Ngoại Hạng Anh", desc: "Internet + FPT Play + Tặng 1 Camera FPT" },
-  { id: "Combo Tặng Camera", label: "Combo Tặng 1 Camera FPT", desc: "Trọn gói an ninh, truyền hình & Wi-Fi 6" },
+  { id: "Internet", label: "Internet Wi-Fi 6", desc: "Gói SKY 195K tốc độ đến 1 Gbps, tặng 1 Camera AI" },
+  { id: "Combo Ngoại Hạng Anh", label: "Combo Ngoại Hạng Anh", desc: "Combo GIGA 220K + FPT Play + Tặng 1 Camera AI" },
+  { id: "Combo Tặng Camera", label: "Gói SKY / Combo GIGA Tặng Camera", desc: "Chọn Play 4 hoặc IQ 4S, không cần trả trước" },
 ] as const;
 
 interface PackageSelectorProps {
@@ -25,7 +26,7 @@ interface PackageSelectorProps {
 }
 
 function hasCameraBenefit(pkg: PackageItem): boolean {
-  return [...(pkg.features || []), ...(pkg.equipment || [])].some((t) => /camera/i.test(t));
+  return isCameraGiftEligible(pkg.id);
 }
 
 function lowestPrice(priceDisplay: string): string {

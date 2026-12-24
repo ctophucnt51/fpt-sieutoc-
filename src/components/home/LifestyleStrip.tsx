@@ -83,7 +83,7 @@ const ITEMS: Record<string, LifestyleItem> = {
   homeSecurity: {
     id: "home-security",
     title: "An tâm gia đình",
-    caption: "Tặng 1 Camera FPT theo chính sách các gói Combo.",
+    caption: "SKY 195K & Combo GIGA 220K tặng 1 Camera AI (Play 4/IQ 4S), không cần trả trước.",
     alt: "Phụ huynh yên tâm theo dõi nhà cửa qua điện thoại khi con chơi an toàn",
     href: "/camera-fpt",
     avif: "/images/lifestyle/home-security-480.avif 480w, /images/lifestyle/home-security-800.avif 800w",

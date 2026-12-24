@@ -5,6 +5,7 @@ import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
 import { useState, useEffect } from "react";
 import { trackUx, download } from "@/lib/planUx";
+import { CAMERA_GIFT_POLICY, isCameraGiftEligible } from "@/config/salesPolicy";
 import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
 import { ArrowDown, ArrowLeftRight, ArrowRight, Check, MapPin, Tv, Wifi } from "lucide-react";
 import Link from "next/link";
@@ -82,17 +83,17 @@ function FeaturedPlans({
         const btnBg = isCombo
           ? "bg-[#0068B5] hover:bg-[#005495] active:bg-[#00447A]"
           : "bg-[#D04400] hover:bg-[#B93800] active:bg-[#9A2D00]";
-        const showCamera = [...(pkg.features || []), ...(pkg.equipment || [])].some((t) => /camera/i.test(t));
+        const showCamera = isCameraGiftEligible(pkg.id);
         const bulletItems = isCombo
           ? [
               `Internet ${download(pkg)}, modem Wi-Fi 6`,
               "FPT Play và gần 170 kênh truyền hình",
-              showCamera ? "Ngoại hạng Anh bản quyền · Tặng 1 Camera FPT" : "Ngoại hạng Anh bản quyền",
+              showCamera ? "Ngoại hạng Anh bản quyền · Tặng 1 Camera AI (Play 4/IQ 4S)" : "Ngoại hạng Anh bản quyền",
             ]
           : [
               `Tải xuống đến ${download(pkg)}`,
-              pkg.uploadSpeed ? `Tải lên ${pkg.uploadSpeed}` : "Băng thông ổn định",
-              "Modem Wi-Fi 6 băng tần kép",
+              pkg.uploadSpeed ? `Tải lên ${pkg.uploadSpeed} · Modem Wi-Fi 6` : "Modem Wi-Fi 6 băng tần kép",
+              showCamera ? CAMERA_GIFT_POLICY.heroBullet : "Băng thông ổn định",
             ];
 
         return (
@@ -125,7 +126,7 @@ function FeaturedPlans({
                 </p>
                 {showCamera && (
                   <p className="mt-2 inline-flex items-center gap-1 rounded-[4px] border border-[#B9D6EF] bg-[#EEF6FF] px-2 py-0.5 text-[11.5px] font-bold text-[#063865]">
-                    <span>Tặng 1 Camera FPT</span>
+                    <span>{CAMERA_GIFT_POLICY.shortBadge}</span>
                   </p>
                 )}
               </div>
