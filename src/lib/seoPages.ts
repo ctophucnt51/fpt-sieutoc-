@@ -20,7 +20,7 @@ const defaults: Record<string, Metadata> = {
   "/fpt-can-tho": {
     title: "Lắp Mạng FPT Cần Thơ Wi-Fi 6 Từ 195K",
     description:
-      "Đăng ký lắp mạng FPT Cần Thơ từ 195.000đ/tháng (gồm VAT), tốc độ đến 1 Gbps, Modem Wi-Fi 6. Khảo sát 0đ, lắp đặt 24h tại Ninh Kiều, Cái Răng, Ô Môn, Thốt Nốt.",
+      "Đăng ký lắp mạng FPT Cần Thơ gói SKY 195K & Combo GIGA 220K (gồm VAT), Modem Wi-Fi 6, tặng 1 Camera AI không cần trả trước. Khảo sát 0đ Ninh Kiều, Cái Răng.",
     alternates: {
       canonical: "/fpt-can-tho",
     },
@@ -28,7 +28,7 @@ const defaults: Record<string, Metadata> = {
   "/fpt-soc-trang": {
     title: "Lắp Mạng FPT Sóc Trăng Wi-Fi 6 Từ 195K",
     description:
-      "Đăng ký lắp mạng FPT Sóc Trăng từ 195.000đ/tháng (gồm VAT), tốc độ đến 1 Gbps, Modem Wi-Fi 6. Khảo sát 0đ, lắp đặt 24h tại Sóc Trăng, Vĩnh Châu, Ngã Năm, Kế Sách.",
+      "Đăng ký lắp mạng FPT Sóc Trăng gói SKY 195K & Combo GIGA 220K (gồm VAT), Modem Wi-Fi 6, tặng 1 Camera AI không cần trả trước. Khảo sát 0đ toàn khu vực.",
     alternates: {
       canonical: "/fpt-soc-trang",
     },
@@ -36,7 +36,7 @@ const defaults: Record<string, Metadata> = {
   "/fpt-hau-giang": {
     title: "Lắp Mạng FPT Hậu Giang Wi-Fi 6 Từ 195K",
     description:
-      "Đăng ký lắp mạng FPT Hậu Giang từ 195.000đ/tháng (gồm VAT), tốc độ đến 1 Gbps, Modem Wi-Fi 6. Khảo sát 0đ, lắp đặt 24h tại Vị Thanh, Ngã Bảy, Long Mỹ, Phụng Hiệp.",
+      "Đăng ký lắp mạng FPT Hậu Giang gói SKY 195K & Combo GIGA 220K (gồm VAT), Modem Wi-Fi 6, tặng 1 Camera AI không cần trả trước. Khảo sát 0đ Vị Thanh, Ngã Bảy.",
     alternates: {
       canonical: "/fpt-hau-giang",
     },
@@ -52,7 +52,7 @@ const defaults: Record<string, Metadata> = {
   "/combo-ngoai-hang-anh": {
     title: "Combo Internet FPT & Ngoại Hạng Anh",
     description:
-      "Đăng ký Combo Internet Wi-Fi 6 và Truyền hình FPT Play gói V.VIP thể thao. Xem trực tiếp Bản quyền Ngoại hạng Anh, Cúp Châu Âu mượt mà trên Smart TV không cần Box.",
+      "Combo GIGA 220K/tháng (gồm VAT): Internet Wi-Fi 6 300 Mbps + Ngoại Hạng Anh FPT Play, tặng 1 Camera FPT AI (Play 4/IQ 4S), không trả trước, miễn phí lắp đặt.",
     alternates: {
       canonical: "/combo-ngoai-hang-anh",
     },
@@ -76,7 +76,7 @@ const defaults: Record<string, Metadata> = {
   "/wifi-6": {
     title: "Internet FPT Wi-Fi 6 Siêu Tốc Độ Trễ Thấp",
     description:
-      "Trải nghiệm công nghệ Internet Wi-Fi 6 đột phá từ FPT. Tốc độ gấp 3 lần, giảm 75% độ trễ, kết nối 30+ thiết bị mượt mà cùng lúc. Trang bị miễn phí modem chuẩn Wi-Fi 6.",
+      "Internet FPT Wi-Fi 6 băng tần kép, gói SKY 195K/tháng (gồm VAT) tốc độ đến 1 Gbps, tặng 1 Camera FPT AI (Play 4/IQ 4S), không cần trả trước, miễn phí lắp đặt.",
     alternates: {
       canonical: "/wifi-6",
     },
@@ -90,9 +90,9 @@ const defaults: Record<string, Metadata> = {
     },
   },
   "/quy-trinh-lap-dat": {
-    title: "Quy Trình & Thủ Tục Lắp Mạng FPT 24H",
+    title: "Quy Trình & Thủ Tục Lắp Mạng FPT",
     description:
-      "Hướng dẫn quy trình 4 bước đăng ký lắp đặt Internet FPT đơn giản: Chỉ cần CCCD, ký hợp đồng điện tử bảo mật, kỹ thuật viên kéo cáp bàn giao trong 24 giờ.",
+      "Hướng dẫn quy trình 4 bước đăng ký lắp mạng FPT: chỉ cần CCCD, khảo sát hạ tầng 0đ, xác nhận gói cước minh bạch (từ 195K/tháng) và hẹn lịch triển khai.",
     alternates: {
       canonical: "/quy-trinh-lap-dat",
     },

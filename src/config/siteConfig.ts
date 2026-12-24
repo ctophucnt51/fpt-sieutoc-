@@ -47,6 +47,10 @@ export const siteConfig = {
     zaloUrl: process.env.NEXT_PUBLIC_ZALO_URL || "https://zalo.me/0878800400",
     messengerUrl: process.env.NEXT_PUBLIC_MESSENGER_URL || "https://www.facebook.com/fpttelecomonline51/",
     workingHours: "7:30 - 21:30 (Thứ 2 - Chủ Nhật, kể cả ngày lễ)",
+    openingHours: {
+      opens: "07:30",
+      closes: "21:30",
+    },
     installationCommitment: "Khảo sát và lắp đặt nhanh trong 24h",
     supportEmail: "PhucNT51@fpt.com",
   },

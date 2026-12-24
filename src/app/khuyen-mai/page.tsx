@@ -4,6 +4,7 @@ import HeroSection from "@/components/home/HeroSection";
 import SportsEplSection from "@/components/home/SportsEplSection";
 import CameraFeatureSection from "@/components/home/CameraFeatureSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
+import CommercialJsonLd from "@/components/seo/CommercialJsonLd";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/khuyen-mai");
@@ -12,6 +13,7 @@ export function generateMetadata(): Metadata {
 export default function KhuyenMaiPage() {
   return (
     <>
+      <CommercialJsonLd route="/khuyen-mai" />
       <HeroSection
         badge="Chương Trình Ưu Đãi Hiện Hành • Hỗ Trợ Thiết Bị 0đ"
         headline={

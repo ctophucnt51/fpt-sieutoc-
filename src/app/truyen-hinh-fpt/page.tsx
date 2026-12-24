@@ -7,6 +7,7 @@ import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 import LifestyleStrip from "@/components/home/LifestyleStrip";
 import TruyenHinhGuideSection from "@/components/seo/TruyenHinhGuideSection";
+import CommercialJsonLd from "@/components/seo/CommercialJsonLd";
 import { Film } from "lucide-react";
 
 export function generateMetadata(): Metadata {
@@ -16,6 +17,7 @@ export function generateMetadata(): Metadata {
 export default function TruyenHinhFptPage() {
   return (
     <>
+      <CommercialJsonLd route="/truyen-hinh-fpt" />
       <HeroSection
         badge="Giải Trí Gia Đình • Truyền Hình FPT Play"
         headline={

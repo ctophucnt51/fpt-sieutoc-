@@ -5,6 +5,7 @@ import PricingComparisonMatrix from "@/components/pricing/PricingComparisonMatri
 import Wifi6Explainer from "@/components/home/Wifi6Explainer";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 import ContextualServiceLinks from "@/components/seo/ContextualServiceLinks";
+import CommercialJsonLd from "@/components/seo/CommercialJsonLd";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/bang-gia");
@@ -13,6 +14,7 @@ export function generateMetadata(): Metadata {
 export default function BangGiaPage() {
   return (
     <>
+      <CommercialJsonLd route="/bang-gia" />
       <section className="bg-slate-50 px-4 pt-5 text-center sm:pt-9">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">Bảng giá Internet &amp; Combo FPT</h1>
         <nav className="flex flex-wrap justify-center gap-x-5 text-sm font-semibold text-fpt-dark" aria-label="Thông tin giá">

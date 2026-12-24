@@ -8,6 +8,7 @@ import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 import ContextualServiceLinks from "@/components/seo/ContextualServiceLinks";
+import CommercialJsonLd from "@/components/seo/CommercialJsonLd";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/combo-ngoai-hang-anh");
@@ -16,6 +17,7 @@ export function generateMetadata(): Metadata {
 export default function ComboNgoaiHangAnhPage() {
   return (
     <>
+      <CommercialJsonLd route="/combo-ngoai-hang-anh" />
       <HeroSection
         badge="Gói Ưu Tiên • Combo Giga Chỉ 220K/Tháng"
         headline={

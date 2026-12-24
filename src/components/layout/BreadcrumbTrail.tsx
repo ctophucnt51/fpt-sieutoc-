@@ -1,11 +1,36 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { siteConfig } from "@/config/siteConfig";
 
 type BreadcrumbItem = { label: string; href?: string };
 
 export default function BreadcrumbTrail({ items }: { items: BreadcrumbItem[] }) {
+  const domain = siteConfig.brand.domain.replace(/\/$/, "");
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Trang chủ",
+        item: domain,
+      },
+      ...items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 2,
+        name: item.label,
+        ...(item.href ? { item: `${domain}${item.href}` } : {}),
+      })),
+    ],
+  };
+
   return (
     <nav aria-label="Đường dẫn trang" className="border-b border-slate-200/70 bg-[#F8FAFC]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <ol className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 text-xs leading-relaxed sm:px-6 sm:text-sm lg:px-8">
         <li>
           <Link href="/" className="font-medium text-slate-600 hover:text-fpt-dark">

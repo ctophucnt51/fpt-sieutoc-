@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Home, Users, FileCheck2 } from "lucide-react";
+import { siteConfig } from "@/config/siteConfig";
 
 const usageRows = [
   {
@@ -66,6 +67,7 @@ const lapMangFaqs = [
 ];
 
 export default function LapMangGuideSection() {
+  const skyPrice = siteConfig.packages.internet.find((p) => p.id === "net-sky")?.priceValue ?? 195000;
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -73,15 +75,16 @@ export default function LapMangGuideSection() {
     serviceType: "Internet cáp quang Wi-Fi 6",
     provider: {
       "@type": "Organization",
-      name: "FPT Siêu Tốc",
-      url: "https://gofpt.vn",
-      telephone: "+84878800400",
+      "@id": `${siteConfig.brand.domain}/#organization`,
+      name: siteConfig.brand.name,
+      url: siteConfig.brand.domain,
+      telephone: `+84${siteConfig.contact.hotlineRaw.replace(/^0/, "")}`,
     },
     offers: {
       "@type": "Offer",
       priceCurrency: "VND",
-      price: "195000",
-      url: "https://gofpt.vn/lap-mang-fpt",
+      price: String(skyPrice),
+      url: `${siteConfig.brand.domain}/lap-mang-fpt`,
       availability: "https://schema.org/InStock",
     },
   };

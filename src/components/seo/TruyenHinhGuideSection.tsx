@@ -41,32 +41,8 @@ const registerSteps = [
 ];
 
 export default function TruyenHinhGuideSection() {
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Dịch vụ Truyền hình FPT Play & Combo giải trí gia đình",
-    serviceType: "Truyền hình IPTV & OTT FPT Play",
-    provider: {
-      "@type": "Organization",
-      name: "FPT Siêu Tốc",
-      url: "https://gofpt.vn",
-      telephone: "+84878800400",
-    },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "VND",
-      price: "220000",
-      url: "https://gofpt.vn/truyen-hinh-fpt",
-      availability: "https://schema.org/InStock",
-    },
-  };
-
   return (
     <section className="border-t border-[#D6DFE8] bg-white py-10 sm:py-12">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
       <div className="mx-auto max-w-[1200px] space-y-10 px-4 min-[1240px]:px-0">
         {/* Compatible devices */}
         <div className="space-y-4">

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { MapPin, Clock, CheckCircle2, PhoneCall } from "lucide-react";
+import { siteConfig } from "@/config/siteConfig";
 import HeroSection from "@/components/home/HeroSection";
 import PricingSection from "@/components/home/PricingSection";
 import Wifi6Explainer from "@/components/home/Wifi6Explainer";
@@ -41,6 +42,7 @@ export default function ProvinceLandingView({
   serviceNote,
   extraSection,
 }: ProvinceLandingViewProps) {
+  const skyPrice = siteConfig.packages.internet.find((p) => p.id === "net-sky")?.priceValue ?? 195000;
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -48,9 +50,10 @@ export default function ProvinceLandingView({
     serviceType: "Internet cáp quang Wi-Fi 6 & Truyền hình FPT Play",
     provider: {
       "@type": "LocalBusiness",
-      name: "FPT Siêu Tốc",
-      telephone: "+84878800400",
-      url: "https://gofpt.vn",
+      "@id": `${siteConfig.brand.domain}/#local-business`,
+      name: siteConfig.brand.name,
+      telephone: `+84${siteConfig.contact.hotlineRaw.replace(/^0/, "")}`,
+      url: siteConfig.brand.domain,
     },
     areaServed: [
       { "@type": "AdministrativeArea", name: shortName },
@@ -59,8 +62,8 @@ export default function ProvinceLandingView({
     offers: {
       "@type": "Offer",
       priceCurrency: "VND",
-      price: "195000",
-      url: `https://gofpt.vn/${campaignContext}`,
+      price: String(skyPrice),
+      url: `${siteConfig.brand.domain}/${campaignContext}`,
       availability: "https://schema.org/InStock",
     },
   };

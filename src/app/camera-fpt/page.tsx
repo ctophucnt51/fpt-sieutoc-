@@ -6,6 +6,7 @@ import CameraFeatureSection from "@/components/home/CameraFeatureSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
+import CommercialJsonLd from "@/components/seo/CommercialJsonLd";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/camera-fpt");
@@ -14,6 +15,7 @@ export function generateMetadata(): Metadata {
 export default function CameraFptPage() {
   return (
     <>
+      <CommercialJsonLd route="/camera-fpt" />
       <HeroSection
         badge="FPT Camera AI • SKY 195K & Combo GIGA 220K Tặng 1 Camera"
         headline={

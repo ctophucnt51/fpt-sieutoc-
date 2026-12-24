@@ -8,6 +8,7 @@ import ProcessSection from "@/components/home/ProcessSection";
 import FaqSection from "@/components/home/FaqSection";
 import BottomCtaSection from "@/components/home/BottomCtaSection";
 import ContextualServiceLinks from "@/components/seo/ContextualServiceLinks";
+import CommercialJsonLd from "@/components/seo/CommercialJsonLd";
 
 export function generateMetadata(): Metadata {
   return publicMetadata("/wifi-6");
@@ -16,6 +17,7 @@ export function generateMetadata(): Metadata {
 export default function Wifi6Page() {
   return (
     <>
+      <CommercialJsonLd route="/wifi-6" />
       <HeroSection
         badge="Wi-Fi 6 Đột Phá • Gói Sky 1 Gbps Chỉ 195K/Tháng"
         headline={
