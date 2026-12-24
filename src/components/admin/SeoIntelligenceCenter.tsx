@@ -10,6 +10,7 @@ import SeoManualIndexQueue from "./SeoManualIndexQueue";
 import SeoRecoveryPanel from "./SeoRecoveryPanel";
 import SeoGrowthDashboard from "./SeoGrowthDashboard";
 import SeoRejectedDraftsPanel from "./SeoRejectedDraftsPanel";
+import SeoBacklinkKitPanel from "./SeoBacklinkKitPanel";
 import { indexStatus, statusLabels } from "@/lib/seoIndexReport";
 import styles from "./SeoWorkspace.module.css";
 import {
@@ -36,6 +37,7 @@ import {
   XCircle,
   AlertTriangle,
   Loader2,
+  Link2,
 } from "lucide-react";
 
 interface SeoIntelligenceCenterProps {
@@ -48,6 +50,7 @@ type SubModule =
   | "indexing"
   | "manual_queue"
   | "recovery"
+  | "backlinks"
   | "growth"
   | "keywords"
   | "competitors"
@@ -82,6 +85,7 @@ const MODULE_GROUPS: {
     { id: "rejected_drafts", label: "Bản nháp cần xử lý", icon: FileWarning },
     { id: "manual_queue", label: "Hàng đợi Index", icon: Target },
     { id: "recovery", label: "Phục hồi bài", icon: RotateCcw },
+    { id: "backlinks", label: "Entity & Backlink", icon: Link2 },
     { id: "agents", label: "Tác nhân AI", icon: Bot },
     { id: "tasks", label: "Hàng đợi", icon: ListTodo },
     { id: "approvals", label: "Chờ duyệt", icon: CheckSquare },
@@ -519,6 +523,9 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
             onRefresh={() => callAction({ action: "refresh_recovery_proposals" })}
             onDecide={(id, decision) => callAction({ action: "decide_recovery_proposal", id, decision })}
           />
+        )}
+        {activeModule === "backlinks" && (
+          <SeoBacklinkKitPanel showToast={showToast} />
         )}
         {activeModule === "growth" && (
           <SeoGrowthDashboard growth={data.growthDashboard} />
