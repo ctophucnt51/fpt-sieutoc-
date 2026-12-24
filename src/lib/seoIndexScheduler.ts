@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { readMemoryFile, SEO_MEMORY_DIR, writeMemoryFile, type SeoApiUsageStore, type SeoInventoryItem } from "./seoMemory";
+import { readMemoryFile, SEO_MEMORY_DIR, writeMemoryFile, type GscInspectionUsageSource, type SeoApiUsageStore, type SeoInventoryItem } from "./seoMemory";
 import { getSeoInventory, inspectSeoInventory } from "./seoTechnical";
 import { getSeoConfig } from "./seoStorage";
 import { isEligibleSeoInventoryItem, PRIORITY_INDEX_ORDER } from "./seoCadence";
@@ -30,7 +30,7 @@ export interface IndexSyncState {
 
 export interface IndexSyncBatchResult {
   success: boolean;
-  source: "scheduler" | "cron" | "manual";
+  source: "scheduler" | "cron" | "manual" | "daily_cycle";
   batchRoutes: string[];
   succeededCount: number;
   warnings: string[];
@@ -199,7 +199,7 @@ function releaseLock(): void {
  * - Stops gracefully on HTTP 401/403/429 or auth error without overwriting valid results.
  */
 export async function runAutoIndexSyncBatch(options?: {
-  source?: "scheduler" | "cron" | "manual";
+  source?: "scheduler" | "cron" | "manual" | "daily_cycle";
   batchSize?: number;
   reserveManual?: number;
   now?: number;
@@ -265,8 +265,20 @@ export async function runAutoIndexSyncBatch(options?: {
       return { success: true, source, batchRoutes: [], succeededCount: 0, warnings: [], state: done };
     }
 
+    const usageSource: GscInspectionUsageSource =
+      source === "cron"
+        ? "auto_index_sync_cron"
+        : source === "daily_cycle"
+        ? "daily_seo_cycle"
+        : source === "manual"
+        ? "manual_index_sync_batch"
+        : "auto_index_sync_scheduler";
+    const autoHardCap = reserveManual > 0 ? Math.max(0, quota.limit - reserveManual) : undefined;
     const runChunk = options?.inspectChunk ?? (async (chunk: string[], w: string[]) => {
-      return inspectSeoInventory(undefined, chunk.length, w, chunk);
+      return inspectSeoInventory(undefined, chunk.length, w, chunk, {
+        source: usageSource,
+        maxAllowed: autoHardCap,
+      });
     });
 
     let succeededCount = 0;

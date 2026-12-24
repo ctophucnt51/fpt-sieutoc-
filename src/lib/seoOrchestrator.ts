@@ -16,6 +16,11 @@ import { auditSeoBatch, getSeoInventory, getSeoInventoryWithLinkIssues } from ".
 import { getSeoRunLog } from "./seoRun";
 import { AUDITED_ROUTES, runQaSafetyCheck } from "./seoAuditor";
 import {
+  evaluateDraftForRecovery,
+  listRejectedAiDrafts,
+  saveRejectedAiDraft,
+} from "./seoDraftRecovery";
+import {
   getAllArticles,
   saveAllArticles,
   Article,
@@ -1099,7 +1104,7 @@ export async function runSeoMasterCycleAsync(options?: {
     if (audit.mismatches.length) sourceWarnings.push("HTML chưa khớp SEO đã duyệt: " + audit.mismatches.join(", "));
     if (audit.unavailable) sourceWarnings.push(`Audit không tải được ${audit.unavailable} URL.`);
     try {
-      const syncBatch = await runAutoIndexSyncBatch({ source: "scheduler", batchSize: 8 });
+      const syncBatch = await runAutoIndexSyncBatch({ source: "daily_cycle", batchSize: 8 });
       googleInspectedCount = syncBatch.succeededCount;
       if (syncBatch.warnings.length && syncBatch.state.lastStatus !== "busy" && syncBatch.state.lastStatus !== "disabled") {
         sourceWarnings.push(...syncBatch.warnings);
@@ -1240,7 +1245,7 @@ export async function runSeoMasterCycleAsync(options?: {
 
       const knowledge = readMemoryFile<FptProductKnowledge | null>("fpt_knowledge.json", null);
       let tasksModifiedInDrafting = false;
-      let retriedFallback = false;
+      let rejectedByQaCount = 0;
 
       const tryDraftTask = async (task: SeoTaskItem): Promise<boolean> => {
         const areaMatch = task.title.match(/khu vực\s+(.+)$/i);
@@ -1305,7 +1310,7 @@ export async function runSeoMasterCycleAsync(options?: {
             findSimilarArticle(draftRes.article.title, currentArticles, draftRes.article.slug) ||
             findSimilarArticle(draftRes.article.title, activeDrafts, draftRes.article.slug);
           if (dupAfterGen) {
-          duplicateCount++;
+            duplicateCount++;
             task.status = "completed";
             task.updatedAt = new Date().toISOString();
             tasksModifiedInDrafting = true;
@@ -1334,11 +1339,36 @@ export async function runSeoMasterCycleAsync(options?: {
           return true;
         }
 
-        // Nếu bài không đạt QA hoặc AI lỗi, đóng task này ở trạng thái rejected_by_qa để không tồn pending hoặc lặp vô hạn
+        // SEO 3.3.1: Save full rejected AI draft to private recovery store (deduplicated on retry)
+        // and never auto-regenerate or push to Auto-Pilot approval queue.
+        if (draftRes.rejectedDraft) {
+          rejectedByQaCount++;
+          const saved = saveRejectedAiDraft({
+            title: draftRes.rejectedDraft.title,
+            slug: draftRes.rejectedDraft.slug,
+            excerpt: draftRes.rejectedDraft.excerpt,
+            content: draftRes.rejectedDraft.content,
+            category: draftRes.rejectedDraft.category,
+            categoryName: draftRes.rejectedDraft.categoryName,
+            thumbnail: draftRes.rejectedDraft.thumbnail,
+            keyword,
+            areaName,
+            isTopicalContent,
+            targetUrl: task.targetUrl,
+            aiModel: draftRes.aiModel,
+            taskId: task.id,
+            taskTitle: task.title,
+            existingTitles: currentArticles.map((a) => a.title),
+          });
+          contentErrorNote = `Bản nháp bị từ chối QA đã được lưu vào "Bản nháp cần xử lý" (${saved.draft.id}).`;
+        } else if (draftRes.error) {
+          contentErrorNote = `Content Agent lỗi: ${draftRes.error}`;
+        }
+
+        // Đóng task ở trạng thái rejected_by_qa để không tồn pending hoặc lặp vô hạn
         task.status = "rejected_by_qa";
         if (draftRes.error) {
           task.evidence = `${task.evidence ? `${task.evidence} | ` : ""}QA Gate: ${draftRes.error}`.slice(0, 500);
-          contentErrorNote = `Content Agent lỗi: ${draftRes.error}`;
         }
         task.updatedAt = new Date().toISOString();
         tasksModifiedInDrafting = true;
@@ -1346,30 +1376,11 @@ export async function runSeoMasterCycleAsync(options?: {
       };
 
       for (const task of pendingContentTasks) {
-        if (draftedCount >= maxArticles) break;
+        if (draftedCount >= maxArticles || rejectedByQaCount > 0) break;
         await tryDraftTask(task);
       }
 
-      // Nếu task duy nhất bị rớt kiểm duyệt QA/lỗi AI, tự động lấy thêm 1 từ khóa dự phòng chạy bù trong cùng chu kỳ
-      if (draftedCount < maxArticles && autoPilot.enabled && !retriedFallback) {
-        retriedFallback = true;
-        // Keyword research enqueues against the on-disk queue. Persist transitions before reloading it.
-        if (tasksModifiedInDrafting) writeMemoryFile("tasks.json", tasks);
-        const fallbackKw = await runKeywordResearchNow(1);
-        if (!fallbackKw.addedCount && !contentErrorNote) contentErrorNote = fallbackKw.message;
-        if (fallbackKw.addedCount > 0) {
-          tasks = readMemoryFile<SeoTaskItem[]>("tasks.json", []);
-          const fallbackTask = tasks.find(
-            (t) =>
-              t.status === "pending" &&
-              t.ownerAgent === "Content SEO Agent" &&
-              !pendingContentTasks.some((p) => p.id === t.id)
-          );
-          if (fallbackTask) {
-            await tryDraftTask(fallbackTask);
-          }
-        }
-      }
+      // SEO 3.3.1: Do NOT auto-regenerate another AI article when QA rejected a draft.
 
       if (tasksModifiedInDrafting) {
         writeMemoryFile("tasks.json", tasks);
@@ -1386,7 +1397,7 @@ export async function runSeoMasterCycleAsync(options?: {
   let googleSitemapSubmitted = false;
   if (!options?.monitorOnly && autoPilot.enabled) {
     const pendingApprovals = readMemoryFile<SeoApprovalItem[]>("approvals.json", []).filter(
-      (a) => a.status === "pending" && a.qaPassed
+      (a) => a.status === "pending" && a.qaPassed && a.autoPilotEligible !== false
     );
     for (const item of pendingApprovals) {
       const shouldApprove =
@@ -1536,6 +1547,7 @@ export function getFullSeoIntelligenceState() {
     fptKnowledge: readMemoryFile<FptProductKnowledge | null>("fpt_knowledge.json", null),
     tasks: readMemoryFile<SeoTaskItem[]>("tasks.json", []),
     approvals: readMemoryFile<SeoApprovalItem[]>("approvals.json", []),
+    rejectedDrafts: listRejectedAiDrafts(),
     changes: readMemoryFile<SeoChangeRecord[]>("changes.json", []),
     performance: readMemoryFile<SeoPerformanceEntry[]>("performance.json", []),
     lessons: readMemoryFile<SeoLessonEntry[]>("lessons.json", []),
@@ -1632,21 +1644,24 @@ export function decideSeoApproval(
     writeMemoryFile("changes.json", changes.slice(0, 100));
   } else if (item.type === "article_draft") {
     const draft = item.afterProposal || {};
-    const qa = runQaSafetyCheck({
-      title: draft.title,
-      description: draft.excerpt,
-      contentHtml: draft.content,
+    const evaluation = evaluateDraftForRecovery({
+      title: String(draft.title || ""),
+      excerpt: String(draft.excerpt || ""),
+      content: String(draft.content || ""),
+      keyword: String(draft.keyword || draft.title || ""),
+      excludeSlug: String(draft.slug || ""),
     });
-    if (!qa.passed) {
+    if (!evaluation.passed || evaluation.hasBlockingPolicyViolation) {
+      const reasons = evaluation.issues.map((i) => i.message).join(" ");
       item.status = "rejected";
       item.qaPassed = false;
-      item.qaNotes = qa.violations.join(" ");
+      item.qaNotes = reasons;
       item.decidedAt = new Date().toISOString();
       writeMemoryFile("approvals.json", approvals);
       reconcileSeoTaskQueue();
       return {
         success: false,
-        message: `QA & Safety Agent chặn xuất bản: ${qa.violations.join(" ")}`,
+        message: `QA & Safety Agent chặn xuất bản: ${reasons}`,
       };
     }
 

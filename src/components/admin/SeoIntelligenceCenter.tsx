@@ -9,6 +9,7 @@ import SeoCadenceCard from "./SeoCadenceCard";
 import SeoManualIndexQueue from "./SeoManualIndexQueue";
 import SeoRecoveryPanel from "./SeoRecoveryPanel";
 import SeoGrowthDashboard from "./SeoGrowthDashboard";
+import SeoRejectedDraftsPanel from "./SeoRejectedDraftsPanel";
 import { indexStatus, statusLabels } from "@/lib/seoIndexReport";
 import styles from "./SeoWorkspace.module.css";
 import {
@@ -20,6 +21,7 @@ import {
   Swords,
   Wrench,
   FileText,
+  FileWarning,
   Bot,
   ListTodo,
   CheckSquare,
@@ -51,6 +53,7 @@ type SubModule =
   | "competitors"
   | "technical"
   | "content"
+  | "rejected_drafts"
   | "agents"
   | "tasks"
   | "approvals"
@@ -76,6 +79,7 @@ const MODULE_GROUPS: {
   ] },
   { label: "Vận hành", modules: [
     { id: "content", label: "Nội dung", icon: FileText },
+    { id: "rejected_drafts", label: "Bản nháp cần xử lý", icon: FileWarning },
     { id: "manual_queue", label: "Hàng đợi Index", icon: Target },
     { id: "recovery", label: "Phục hồi bài", icon: RotateCcw },
     { id: "agents", label: "Tác nhân AI", icon: Bot },
@@ -223,6 +227,9 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
   const pendingTasksCount = openTasks.length;
   const visibleTasks = doneTasks ? tasks.filter(t => t.status === "completed") : openTasks;
   const pendingApprovalsCount = (data.approvals || []).filter((a: any) => a.status === "pending").length;
+  const pendingRejectedDraftsCount = (data.rejectedDrafts || []).filter(
+    (d: any) => d.status === "needs_review" || d.status === "editing" || d.status === "qa_passed_ready"
+  ).length;
 
   const activeSection = MODULE_GROUPS.flatMap(({ modules }) => modules).find(({ id }) => id === activeModule);
   const countFor = (id: SubModule) =>
@@ -230,6 +237,8 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
       ? pendingTasksCount
       : id === "approvals"
       ? pendingApprovalsCount
+      : id === "rejected_drafts"
+      ? pendingRejectedDraftsCount
       : id === "manual_queue"
       ? (data.manualIndexQueue || []).filter((q: any) => q.priority === "P0").length
       : id === "recovery"
@@ -513,6 +522,13 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         )}
         {activeModule === "growth" && (
           <SeoGrowthDashboard growth={data.growthDashboard} />
+        )}
+        {activeModule === "rejected_drafts" && (
+          <SeoRejectedDraftsPanel
+            drafts={data.rejectedDrafts || []}
+            loading={runningCycle}
+            onAction={(action, payload) => callAction({ action, ...(payload || {}) })}
+          />
         )}
         {activeModule === "inventory" && (
           <section className="space-y-3">
@@ -1106,30 +1122,54 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         )}
 
         {activeModule === "performance" && (
-          <div role="region" aria-label="Nhật ký SEO" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
-            <table role="table" className={`${styles.table} w-full min-w-[52rem] [&_th]:whitespace-nowrap text-left`}>
-              <thead role="rowgroup">
-                <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
-                  <th role="columnheader" className="py-2 pr-3">Ngày</th>
-                  <th role="columnheader" className="py-2 px-3">GSC Clicks</th>
-                  <th role="columnheader" className="py-2 px-3">Impressions</th>
-                  <th role="columnheader" className="py-2 px-3">Organic Sessions</th>
-                  <th role="columnheader" className="py-2 pl-3">Organic Leads</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup" className="divide-y divide-slate-100">
-                {data.performance.length === 0 && <tr role="row"><td role="cell" colSpan={5} className="p-3 text-slate-600">Chưa có dữ liệu hiệu suất.</td></tr>}
-                {data.performance.map((p: any) => (
-                  <tr role="row" key={p.date}>
-                    <td data-label="Ngày" role="cell" className="py-2 pr-3 font-mono font-bold">{p.date}</td>
-                    <td data-label="Lượt nhấp GSC" role="cell" className="py-2 px-3">{p.clicks}</td>
-                    <td data-label="Hiển thị" role="cell" className="py-2 px-3">{p.impressions}</td>
-                    <td data-label="Phiên tự nhiên" role="cell" className="py-2 px-3 font-bold text-blue-700">{p.organicSessions}</td>
-                    <td data-label="Lead tự nhiên" role="cell" className="py-2 pl-3 font-bold text-emerald-700">{p.organicLeads}</td>
+          <div className="space-y-3">
+            <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">
+              <strong>Đối chiếu nguồn dữ liệu:</strong> Số liệu GSC tổng hợp chuẩn 7 / 28 / 90 ngày nằm ở tab{" "}
+              <button type="button" onClick={() => setActiveModule("growth")} className="font-bold underline">
+                Tăng trưởng SEO
+              </button>{" "}
+              (từ <code>gsc-daily.json</code>). Bảng bên dưới ghi nhận nhật ký theo ngày; các dòng gắn nhãn{" "}
+              <strong>Legacy rolling</strong> là dữ liệu cũ trước SEO 3.3 và <strong>không được cộng dồn</strong>.
+            </div>
+            <div role="region" aria-label="Nhật ký SEO" tabIndex={0} className="overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600">
+              <table role="table" className={`${styles.table} w-full min-w-[52rem] [&_th]:whitespace-nowrap text-left`}>
+                <thead role="rowgroup">
+                  <tr role="row" className="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                    <th role="columnheader" className="py-2 pr-3">Ngày</th>
+                    <th role="columnheader" className="py-2 px-3">Nguồn GSC</th>
+                    <th role="columnheader" className="py-2 px-3">GSC Clicks</th>
+                    <th role="columnheader" className="py-2 px-3">Impressions</th>
+                    <th role="columnheader" className="py-2 px-3">Organic Sessions</th>
+                    <th role="columnheader" className="py-2 pl-3">Organic Leads</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody role="rowgroup" className="divide-y divide-slate-100">
+                  {data.performance.length === 0 && <tr role="row"><td role="cell" colSpan={6} className="p-3 text-slate-600">Chưa có dữ liệu hiệu suất.</td></tr>}
+                  {data.performance.map((p: any) => {
+                    const isV2 = p.schemaVersion === 2;
+                    const badge = isV2
+                      ? p.gscSource === "gsc_daily"
+                        ? { text: "GSC từng ngày (v2)", cls: "bg-emerald-100 text-emerald-800" }
+                        : { text: "Chưa chốt ngày (v2)", cls: "bg-slate-100 text-slate-600" }
+                      : { text: "Legacy rolling", cls: "bg-amber-100 text-amber-800" };
+                    return (
+                      <tr role="row" key={p.date}>
+                        <td data-label="Ngày" role="cell" className="py-2 pr-3 font-mono font-bold">{p.date}</td>
+                        <td data-label="Nguồn GSC" role="cell" className="py-2 px-3">
+                          <span className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-bold ${badge.cls}`}>
+                            {badge.text}
+                          </span>
+                        </td>
+                        <td data-label="Lượt nhấp GSC" role="cell" className="py-2 px-3">{p.clicks ?? "—"}</td>
+                        <td data-label="Hiển thị" role="cell" className="py-2 px-3">{p.impressions ?? "—"}</td>
+                        <td data-label="Phiên tự nhiên" role="cell" className="py-2 px-3 font-bold text-blue-700">{p.organicSessions}</td>
+                        <td data-label="Lead tự nhiên" role="cell" className="py-2 pl-3 font-bold text-emerald-700">{p.organicLeads}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
@@ -1169,9 +1209,14 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
         )}
 
         {activeModule === "api_usage" && (
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="font-bold text-slate-900">
-              Hạn mức API ngày {data.apiUsage?.dayKey} (Tháng {data.apiUsage?.monthKey})
+              Hạn mức API nội bộ GOFPT ngày {data.apiUsage?.dayKey} (Tháng {data.apiUsage?.monthKey})
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-700">
+              <strong>Lưu ý phân biệt hạn mức:</strong> Hạn mức <code>gsc_inspection</code> của GOFPT khóa ở{" "}
+              <strong>120 lượt/ngày</strong> (tối đa <strong>100 lượt tự động</strong> + <strong>20 lượt dự phòng thủ công</strong>),{" "}
+              thấp hơn nhiều so với hạn mức gốc của Google URL Inspection API (<strong>2.000 lượt/ngày/property</strong>).
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {Object.entries(data.apiUsage?.dailyLimits || {}).map(([k, limit]: any) => {
@@ -1186,6 +1231,20 @@ export default function SeoIntelligenceCenter({ showToast }: SeoIntelligenceCent
                 );
               })}
             </div>
+            {data.apiUsage?.sourceCounts?.gsc_inspection &&
+              Object.keys(data.apiUsage.sourceCounts.gsc_inspection).length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                <div className="font-bold text-slate-900">Phân bổ nguồn sử dụng URL Inspection hôm nay</div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+                  {Object.entries(data.apiUsage.sourceCounts.gsc_inspection).map(([src, cnt]: any) => (
+                    <div key={src} className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+                      <span className="font-mono text-slate-700">{src}</span>
+                      <strong className="tabular-nums text-slate-900">{typeof cnt === "number" ? cnt : 0}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
         </div>

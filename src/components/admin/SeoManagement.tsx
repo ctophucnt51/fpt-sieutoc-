@@ -511,6 +511,20 @@ export default function SeoManagement({ onShowToast }: SeoManagementProps) {
             </div>
           </div>
 
+          {gscCache && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-[11px] text-slate-700">
+              <span>
+                Phạm vi GSC đang hiển thị: <strong>{gscCache.startDate}</strong> → <strong>{gscCache.endDate}</strong>{" "}
+                ({gscCache.dateRange === "7d" ? "7 ngày" : gscCache.dateRange === "90d" ? "90 ngày" : "28 ngày"} · tổng cấp property, không cộng trùng truy vấn).
+              </span>
+              {gscCache.dateRange === "90d" && (
+                <span className="font-semibold text-amber-800">
+                  Khung 90 ngày chỉ tính các ngày Google có dữ liệu thực tế ({gscCache.dailyRows?.length ?? 0}/90 ngày có ghi nhận).
+                </span>
+              )}
+            </div>
+          )}
+
           <dl className="grid grid-cols-2 gap-2.5 xl:grid-cols-4 sm:gap-3">
             {[
               { label: "Lượt nhấp", value: gscCache?.totals.clicks.toLocaleString("vi-VN"), icon: MousePointer2 },

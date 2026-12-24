@@ -7,6 +7,7 @@ import { getAllArticles } from "@/lib/articleStorage";
 import { getSeoConfig } from "@/lib/seoStorage";
 import { getAllLeads } from "@/lib/leadStorage";
 import { readTrafficStore } from "@/lib/trafficStorage";
+import { buildGscPeriodComparisons, readGscDailyRows, type GscPeriodComparison } from "@/lib/gscDailyStore";
 
 export const GROWTH_SNAPSHOTS_FILE = "growth-snapshots.json";
 const PROVINCE_ROUTES = new Set(["/fpt-can-tho", "/fpt-soc-trang", "/fpt-hau-giang"]);
@@ -155,7 +156,27 @@ export function recordGrowthSnapshotIfDue(now = Date.now()): SeoGrowthSnapshot {
   return snap;
 }
 
-export function getGrowthDashboardData(now = Date.now()) {
+export interface GscDailyCoverageSummary {
+  earliestDate: string | null;
+  latestDate: string | null;
+  totalDaysWithData: number;
+  isPartial90d: boolean;
+  missing90dDays: number;
+}
+
+export interface SeoGrowthDashboardPayload {
+  current: SeoGrowthSnapshot;
+  snapshots: SeoGrowthSnapshot[];
+  collectingHistory: boolean;
+  gscPeriods: {
+    d7: GscPeriodComparison;
+    d28: GscPeriodComparison;
+    d90: GscPeriodComparison;
+  } | null;
+  gscDailyCoverage: GscDailyCoverageSummary;
+}
+
+export function getGrowthDashboardData(now = Date.now()): SeoGrowthDashboardPayload {
   const stored = readMemoryFile<SeoGrowthSnapshot[]>(GROWTH_SNAPSHOTS_FILE, []);
   const today = vnDate(now);
   const seo = getSeoConfig();
@@ -177,10 +198,26 @@ export function getGrowthDashboardData(now = Date.now()) {
     : [current, ...stored];
 
   const sortedAsc = [...all].sort((a, b) => a.date.localeCompare(b.date));
+
+  // Reconciled GSC periods strictly from gsc-daily.json (single-day property totals; zero rolling double-count)
+  const dailyRows = readGscDailyRows();
+  const earliestDate = dailyRows.length > 0 ? dailyRows[0].date : null;
+  const latestDate = dailyRows.length > 0 ? dailyRows[dailyRows.length - 1].date : null;
+  const gscPeriods = latestDate ? buildGscPeriodComparisons(dailyRows, latestDate) : null;
+  const missing90dDays = gscPeriods ? gscPeriods.d90.missingDays : 90;
+
   return {
     current,
     snapshots: sortedAsc,
     collectingHistory: sortedAsc.length < 2,
+    gscPeriods,
+    gscDailyCoverage: {
+      earliestDate,
+      latestDate,
+      totalDaysWithData: dailyRows.length,
+      isPartial90d: missing90dDays > 0,
+      missing90dDays,
+    },
   };
 }
 
@@ -193,9 +230,10 @@ export function growthCsv(snapshots: SeoGrowthSnapshot[]): string {
   return (
     "\uFEFF" +
     [
-      ["Ngày", "Sitemap URL", "Đã kiểm tra", "Đã Index", "Độ phủ (%)", "Tỷ lệ Index (%)", "Clicks", "Impressions", "CTR (%)", "Vị trí TB", "Phiên Organic", "Lead Organic", "CVR Organic (%)", "Bài mới 7d", "Core Index", "Tỉnh Index", "Bài viết Index"],
+      ["Ngày", "Khung dữ liệu GSC", "Sitemap URL", "Đã kiểm tra", "Đã Index", "Độ phủ (%)", "Tỷ lệ Index (%)", "Clicks (GSC Window)", "Impressions (GSC Window)", "CTR (%)", "Vị trí TB", "Phiên Organic", "Lead Organic", "CVR Organic (%)", "Bài mới 7d", "Core Index", "Tỉnh Index", "Bài viết Index"],
       ...snapshots.map((s) => [
         s.date,
+        s.gscWindow || "rolling_cache",
         s.sitemapTotal,
         s.checkedCount,
         s.indexedCount,

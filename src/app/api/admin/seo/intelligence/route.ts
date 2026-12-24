@@ -36,6 +36,12 @@ import { runPageSpeedCheck } from "@/lib/pageSpeedClient";
 import { fetchGa4OrganicSummary } from "@/lib/ga4Client";
 import { getSeoConfig, saveSeoConfig } from "@/lib/seoStorage";
 import { generateSeoArticleDraft, pickThumbnail } from "@/lib/seoAiEngine";
+import {
+  discardRejectedAiDraft,
+  promoteRejectedDraftToApproval,
+  saveEditedRejectedDraft,
+  saveRejectedAiDraft,
+} from "@/lib/seoDraftRecovery";
 import { generateArticleCoverImage } from "@/lib/seoImageGenerator";
 import { syncFptVnImagePool } from "@/lib/fptImageFetcher";
 import { getAllArticles, findSimilarArticle } from "@/lib/articleStorage";
@@ -300,6 +306,32 @@ export async function POST(request: NextRequest) {
         existingTitles: existingArticles.map((a) => a.title),
       });
       if (!draftRes.success || !draftRes.article) {
+        if (draftRes.rejectedDraft) {
+          const saved = saveRejectedAiDraft({
+            title: draftRes.rejectedDraft.title,
+            slug: draftRes.rejectedDraft.slug,
+            excerpt: draftRes.rejectedDraft.excerpt,
+            content: draftRes.rejectedDraft.content,
+            category: draftRes.rejectedDraft.category,
+            categoryName: draftRes.rejectedDraft.categoryName,
+            thumbnail: draftRes.rejectedDraft.thumbnail,
+            keyword,
+            areaName,
+            aiModel: draftRes.aiModel,
+            existingTitles: existingArticles.map((a) => a.title),
+          });
+          return NextResponse.json(
+            {
+              success: false,
+              savedToDraftRecovery: true,
+              rejectedDraftId: saved.draft.id,
+              deduplicated: saved.deduplicated,
+              message: `Bài viết AI chưa đạt QA (${saved.draft.qaIssues.length} lỗi) và đã được lưu đầy đủ vào mục "Bản nháp cần xử lý" để Admin chỉnh sửa.`,
+              intelligence: getFullSeoIntelligenceState(),
+            },
+            { status: 422 }
+          );
+        }
         return NextResponse.json(
           { success: false, message: draftRes.error || "Không thể tạo bản nháp bài viết." },
           { status: 400 }
@@ -399,7 +431,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, message: "URL cần kiểm tra không hợp lệ." }, { status: 400 });
       }
       try {
-        await inspectSeoInventory(body.route);
+        await inspectSeoInventory(body.route, 1, undefined, undefined, { source: "manual_single_inspection" });
         return NextResponse.json({ success: true, message: "Đã cập nhật trạng thái Google.", intelligence: getFullSeoIntelligenceState() });
       } catch (error) {
         return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không thể kiểm tra URL.", intelligence: getFullSeoIntelligenceState() }, { status: 422 });
@@ -428,7 +460,7 @@ export async function POST(request: NextRequest) {
       }
       try {
         const warnings: string[] = [];
-        const count = await inspectSeoInventory(undefined, 12, warnings, routes);
+        const count = await inspectSeoInventory(undefined, 12, warnings, routes, { source: "manual_batch_inspection" });
         return NextResponse.json({
           success: true,
           count,
@@ -438,6 +470,67 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         return NextResponse.json({ success: false, message: error instanceof Error ? error.message : "Không kiểm tra được Search Console.", intelligence: getFullSeoIntelligenceState() }, { status: 422 });
       }
+    }
+
+    if (action === "save_rejected_draft" || action === "recheck_rejected_draft") {
+      const id = String(body.id || "").trim();
+      if (!id) {
+        return NextResponse.json({ success: false, message: "Thiếu mã bản nháp." }, { status: 400 });
+      }
+      const res = saveEditedRejectedDraft(
+        id,
+        {
+          title: typeof body.title === "string" ? body.title : undefined,
+          slug: typeof body.slug === "string" ? body.slug : undefined,
+          excerpt: typeof body.excerpt === "string" ? body.excerpt : undefined,
+          content: typeof body.content === "string" ? body.content : undefined,
+          keyword: typeof body.keyword === "string" ? body.keyword : undefined,
+          category: body.category,
+          categoryName: typeof body.categoryName === "string" ? body.categoryName : undefined,
+          thumbnail: typeof body.thumbnail === "string" ? body.thumbnail : undefined,
+        },
+        { runQa: action === "recheck_rejected_draft" }
+      );
+      return NextResponse.json(
+        {
+          ...res,
+          intelligence: getFullSeoIntelligenceState(),
+        },
+        { status: res.success ? 200 : 400 }
+      );
+    }
+
+    if (action === "promote_rejected_draft") {
+      const id = String(body.id || "").trim();
+      if (!id) {
+        return NextResponse.json({ success: false, message: "Thiếu mã bản nháp." }, { status: 400 });
+      }
+      const res = promoteRejectedDraftToApproval(id);
+      return NextResponse.json(
+        {
+          ...res,
+          intelligence: getFullSeoIntelligenceState(),
+        },
+        { status: res.success ? 200 : 422 }
+      );
+    }
+
+    if (action === "discard_rejected_draft") {
+      const id = String(body.id || "").trim();
+      if (!id || body.confirmed !== true) {
+        return NextResponse.json(
+          { success: false, message: "Cần xác nhận trước khi loại bỏ bản nháp." },
+          { status: 400 }
+        );
+      }
+      const res = discardRejectedAiDraft(id);
+      return NextResponse.json(
+        {
+          ...res,
+          intelligence: getFullSeoIntelligenceState(),
+        },
+        { status: res.success ? 200 : 400 }
+      );
     }
 
     if (action === "run_index_sync_batch") {

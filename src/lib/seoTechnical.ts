@@ -2,7 +2,7 @@ import sitemap from "@/app/sitemap";
 import { getAllArticles } from "./articleStorage";
 import { getGoogleAccessToken, inspectGoogleIndex } from "./googleSearchConsole";
 import { AUDITED_ROUTES, auditSingleRoute, type PageAuditResult } from "./seoAuditor";
-import { checkAndIncrementApiUsage, enqueueSeoTask, readMemoryFile, writeMemoryFile, type SeoInventoryItem } from "./seoMemory";
+import { checkAndIncrementApiUsage, enqueueSeoTask, readMemoryFile, writeMemoryFile, type GscInspectionUsageSource, type SeoInventoryItem } from "./seoMemory";
 import { getSeoConfig } from "./seoStorage";
 
 export const SEO_AUDIT_BATCH_SIZE = 8;
@@ -127,7 +127,15 @@ export async function auditSeoBatch(origin: string) {
   return { mismatches, audited: results.length, unavailable: results.filter(result => !result.status || result.status >= 500).length };
 }
 
-export async function inspectSeoInventory(route?: string, limit = 8, warnings?: string[], selected?: string[]): Promise<number> {
+const inFlightInspectionRoutes = new Set<string>();
+
+export async function inspectSeoInventory(
+  route?: string,
+  limit = 8,
+  warnings?: string[],
+  selected?: string[],
+  options?: { source?: GscInspectionUsageSource; maxAllowed?: number }
+): Promise<number> {
   if (process.env.SEO_INDEXING_DISABLED === "1") {
     if (route) throw new Error("Kiểm tra Google đang tắt ở môi trường này.");
     return 0;
@@ -187,39 +195,59 @@ export async function inspectSeoInventory(route?: string, limit = 8, warnings?: 
   let succeeded = 0;
   let stopped = false;
   let quotaReached = false;
+  const usageSource: GscInspectionUsageSource =
+    options?.source ?? (route ? "manual_single_inspection" : "manual_batch_inspection");
   const inspectBatch = async (candidates: SeoInventoryItem[], retry: boolean) => {
     const batch = candidates.filter(item => {
+      if (inFlightInspectionRoutes.has(item.route)) {
+        warnings?.push(`Bỏ qua kiểm tra trùng đồng thời cho ${item.route}.`);
+        return false;
+      }
       if (!stopped && !quotaReached) {
-        if (checkAndIncrementApiUsage("gsc_inspection").allowed) return true;
+        if (
+          checkAndIncrementApiUsage("gsc_inspection", {
+            source: usageSource,
+            route: item.route,
+            isRetry: retry,
+            maxAllowed: options?.maxAllowed,
+          }).allowed
+        ) {
+          inFlightInspectionRoutes.add(item.route);
+          return true;
+        }
         quotaReached = true;
       }
       if (retry) failed(item, "Kết nối lỗi, chưa thể thử lại trong lượt này.");
       return false;
     });
     const again: SeoInventoryItem[] = [];
-    const results = await Promise.allSettled(batch.map(item => inspectGoogleIndex(gsc.siteUrl, item.url, token)));
-    results.forEach((result, index) => {
-      const item = batch[index];
-      if (result.status === "fulfilled") {
-        const current = result.value;
-        const old = item.googleIndex;
-        const changed = old && current.verdict !== old.verdict;
-        updates.set(item.route, { googleIndexError: undefined, googleIndex: {
-          ...current,
-          lastIndexedAt: current.verdict === "PASS" ? current.checkedAt
-            : old?.verdict === "PASS" ? old.checkedAt : old?.lastIndexedAt,
-          previousVerdict: changed ? old.verdict : old?.previousVerdict,
-          changedAt: changed ? current.checkedAt : old?.changedAt,
-        } });
-        succeeded++;
-        return;
-      }
-      const msg = result.reason instanceof Error ? result.reason.message : "";
-      const known = /^(URL Inspection HTTP |Search Console chưa)/.test(msg);
-      if (/HTTP (401|403|429)/.test(msg)) stopped = true;
-      if (!retry && (!known || /HTTP 5\d\d/.test(msg))) again.push(item);
-      else failed(item, known ? msg : "Kết nối lỗi hoặc quá thời gian.");
-    });
+    try {
+      const results = await Promise.allSettled(batch.map(item => inspectGoogleIndex(gsc.siteUrl, item.url, token)));
+      results.forEach((result, index) => {
+        const item = batch[index];
+        if (result.status === "fulfilled") {
+          const current = result.value;
+          const old = item.googleIndex;
+          const changed = old && current.verdict !== old.verdict;
+          updates.set(item.route, { googleIndexError: undefined, googleIndex: {
+            ...current,
+            lastIndexedAt: current.verdict === "PASS" ? current.checkedAt
+              : old?.verdict === "PASS" ? old.checkedAt : old?.lastIndexedAt,
+            previousVerdict: changed ? old.verdict : old?.previousVerdict,
+            changedAt: changed ? current.checkedAt : old?.changedAt,
+          } });
+          succeeded++;
+          return;
+        }
+        const msg = result.reason instanceof Error ? result.reason.message : "";
+        const known = /^(URL Inspection HTTP |Search Console chưa)/.test(msg);
+        if (/HTTP (401|403|429)/.test(msg)) stopped = true;
+        if (!retry && (!known || /HTTP 5\d\d/.test(msg))) again.push(item);
+        else failed(item, known ? msg : "Kết nối lỗi hoặc quá thời gian.");
+      });
+    } finally {
+      batch.forEach(item => inFlightInspectionRoutes.delete(item.route));
+    }
     return again;
   };
   const retryItems: SeoInventoryItem[] = [];

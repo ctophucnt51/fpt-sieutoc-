@@ -14,6 +14,7 @@ import {
 import type { GscCacheData } from "@/lib/seoStorage";
 import { getSeoInventory } from "@/lib/seoTechnical";
 import { getAllArticles } from "@/lib/articleStorage";
+import { buildGscPeriodComparisons, readGscDailyRows } from "@/lib/gscDailyStore";
 
 export const MANUAL_QUEUE_FILE = "manual-index-queue.json";
 export const RECOVERY_PROPOSALS_FILE = "recovery-proposals.json";
@@ -443,6 +444,17 @@ export function buildTelegramSeoDigest(params: {
     ? new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(cadence.nextEligibleAt))
     : "Chờ đủ chu kỳ";
 
+  // Reconcile Telegram GSC numbers from gsc-daily.json (exact property-level totals) with fallback to gscCache
+  const gscDailyRows = readGscDailyRows();
+  const latestGscDate = gscDailyRows.length > 0 ? gscDailyRows[gscDailyRows.length - 1].date : null;
+  const gscPeriods = latestGscDate ? buildGscPeriodComparisons(gscDailyRows, latestGscDate) : null;
+
+  const resolvedClicks = gscPeriods ? gscPeriods.d28.clicks : params.gscCache?.totals.clicks;
+  const resolvedImpressions = gscPeriods ? gscPeriods.d28.impressions : params.gscCache?.totals.impressions;
+  const resolvedAvgPosition = gscPeriods
+    ? (gscPeriods.d28.avgPosition ?? undefined)
+    : params.gscCache?.totals.position;
+
   const highlights: string[] = [
     `Sitemap SEO: ${cadence.totalCount} URL · Đã Index: ${cadence.indexedCount} (${indexRatePct !== null ? `${indexRatePct}%` : "chưa đủ dữ liệu"})`,
     `Độ phủ kiểm tra: ${cadence.checkedCount}/${cadence.totalCount} (${coveragePct}%)${cadence.apiErrorCount ? ` · Lỗi API: ${cadence.apiErrorCount}` : ""}`,
@@ -452,6 +464,12 @@ export function buildTelegramSeoDigest(params: {
     `Lượt đăng tiếp theo: ${nextPublishText}`,
     `Từ khóa Mapping: ${params.keywordsCount} · Lead Organic: ${params.organicLeads}/${params.totalLeads}`,
   ];
+
+  if (gscPeriods) {
+    highlights.push(
+      `GSC 7 ngày (${gscPeriods.d7.startDate}..${gscPeriods.d7.endDate}): ${gscPeriods.d7.impressions} imp, TB ${gscPeriods.d7.avgPosition ?? "-"} (7 ngày trước: ${gscPeriods.d7.previous.impressions} imp, TB ${gscPeriods.d7.previous.avgPosition ?? "-"})`
+    );
+  }
 
   if (deltas.newlyIndexed.length > 0) {
     highlights.push(`Mới Index: ${deltas.newlyIndexed.slice(0, 5).join(", ")}`);
@@ -482,9 +500,9 @@ export function buildTelegramSeoDigest(params: {
 
   return {
     summaryTitle: "Báo Cáo SEO 3.0 — GoFPT.vn",
-    totalClicks: params.gscCache?.totals.clicks,
-    totalImpressions: params.gscCache?.totals.impressions,
-    avgPosition: params.gscCache?.totals.position,
+    totalClicks: resolvedClicks,
+    totalImpressions: resolvedImpressions,
+    avgPosition: resolvedAvgPosition,
     highlights,
     actionItems,
     deltas,

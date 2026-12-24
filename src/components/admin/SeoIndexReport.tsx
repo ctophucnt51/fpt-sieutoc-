@@ -84,7 +84,11 @@ export default function SeoIndexReport({ pages, ready, busy, inspect, sitemapAt,
         <button type="button" className={control+" flex items-center gap-2"} disabled={!matches.length} onClick={download}><Download size={15}/> Xuất CSV ({matches.length})</button>
       </div>
     </div>
-    {ready && <p className="text-xs text-slate-600">Hạn mức nội bộ hôm nay · {used}/{limit} lượt. Lô định kỳ chỉ đọc tối đa 12 URL đến hạn. Để lấy kết quả mới ngay, dùng “Cập nhật từ Google” bên dưới.</p>}
+    {ready && (
+      <p className="text-xs text-slate-600">
+        Hạn mức nội bộ GOFPT hôm nay · <strong>{used}/{limit}</strong> lượt (tự động tối đa 100 lượt, dự phòng thủ công 20 lượt · hạn mức Google API gốc là 2.000 lượt/ngày/property). Lô định kỳ chỉ đọc tối đa 12 URL đến hạn.
+      </p>
+    )}
     {!ready && <p className="rounded-lg border border-amber-500/40 p-3 text-amber-200">Chưa thể kiểm tra trực tiếp. Kiểm tra kết nối Search Console, quyền truy cập và cấu hình URL Inspection. Bên dưới là dữ liệu đã lưu.</p>}
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
 import { siteConfig } from "@/config/siteConfig";
+import { exclusive } from "./fileTransaction";
 
 export const SEO_MEMORY_DIR = path.join(process.cwd(), "data", "seo-memory");
 
@@ -94,6 +95,8 @@ export interface SeoTaskItem {
 export interface SeoApprovalItem {
   id: string;
   taskId?: string;
+  sourceDraftId?: string;
+  autoPilotEligible?: boolean;
   type: "meta_override" | "article_draft" | "technical_fix";
   target: string;
   proposedBy: AgentName;
@@ -143,12 +146,35 @@ export interface SeoLessonEntry {
   createdAt: string;
 }
 
+export type GscInspectionUsageSource =
+  | "auto_index_sync_cron"
+  | "auto_index_sync_scheduler"
+  | "daily_seo_cycle"
+  | "manual_index_sync_batch"
+  | "manual_single_inspection"
+  | "manual_batch_inspection"
+  | "retry_inspection"
+  | "other";
+
+export interface SeoApiUsageEvent {
+  at: string;
+  provider: string;
+  source: string;
+  route?: string;
+  isRetry?: boolean;
+  usedAfter: number;
+  limitToday: number;
+  allowed: boolean;
+}
+
 export interface SeoApiUsageStore {
   monthKey: string;
   dayKey: string;
   dailyCounts: Record<string, number>;
   monthlyCounts: Record<string, number>;
   dailyLimits: Record<string, number>;
+  sourceCounts?: Record<string, Record<string, number>>;
+  recentEvents?: SeoApiUsageEvent[];
 }
 
 function ensureSeoMemoryDir(): void {
@@ -407,45 +433,122 @@ export function enqueueSeoTask(
   return { added: true, task: newTask };
 }
 
-export function checkAndIncrementApiUsage(provider: string): {
+const SYNC_SLEEP_BUF = new Int32Array(new SharedArrayBuffer(4));
+
+function withSyncWriterLock<T>(filePath: string, work: () => T): T {
+  for (let i = 0; ; i++) {
+    let entered = false;
+    try {
+      return exclusive(filePath, () => {
+        entered = true;
+        return work();
+      });
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (entered || code !== "EEXIST" || i >= 80) throw e;
+      Atomics.wait(SYNC_SLEEP_BUF, 0, 0, 10 + Math.floor(Math.random() * 15));
+    }
+  }
+}
+
+export function checkAndIncrementApiUsage(
+  provider: string,
+  options?: {
+    source?: string;
+    route?: string;
+    isRetry?: boolean;
+    maxAllowed?: number;
+  }
+): {
   allowed: boolean;
   usedToday: number;
   limitToday: number;
 } {
-  const now = new Date();
-  const vnTime = new Date(now.getTime() + 7 * 60 * 60 * 1000);
-  const dayKey = vnTime.toISOString().slice(0, 10);
-  const monthKey = dayKey.slice(0, 7);
+  ensureSeoMemoryDir();
+  const usageFilePath = path.join(SEO_MEMORY_DIR, "api_usage.json");
+  return withSyncWriterLock(usageFilePath, () => {
+    const now = new Date();
+    const vnTime = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+    const dayKey = vnTime.toISOString().slice(0, 10);
+    const monthKey = dayKey.slice(0, 7);
 
-  const usage = readMemoryFile<SeoApiUsageStore>("api_usage.json", {
-    monthKey,
-    dayKey,
-    dailyCounts: {},
-    monthlyCounts: {},
-    dailyLimits: { serper: 30, pagespeed: 20, gsc: 50, ga4: 50, ai_llm: 60, ai_image: 20 },
+    const usage = readMemoryFile<SeoApiUsageStore>("api_usage.json", {
+      monthKey,
+      dayKey,
+      dailyCounts: {},
+      monthlyCounts: {},
+      dailyLimits: { serper: 30, pagespeed: 20, gsc: 50, ga4: 50, ai_llm: 60, ai_image: 20 },
+      sourceCounts: {},
+      recentEvents: [],
+    });
+
+    if (usage.dayKey !== dayKey) {
+      usage.dayKey = dayKey;
+      usage.dailyCounts = {};
+      usage.sourceCounts = {};
+      usage.recentEvents = [];
+    }
+    if (usage.monthKey !== monthKey) {
+      usage.monthKey = monthKey;
+      usage.monthlyCounts = {};
+    }
+
+    if ((usage.dailyLimits.ai_llm ?? 0) < 60) usage.dailyLimits.ai_llm = 60;
+    if ((usage.dailyLimits.ai_image ?? 0) < 20) usage.dailyLimits.ai_image = 20;
+    if (usage.dailyLimits.gsc_inspection === undefined) {
+      usage.dailyLimits.gsc_inspection = 120;
+    }
+
+    const limitToday = usage.dailyLimits[provider] ?? (provider === "gsc_inspection" ? 120 : 50);
+    const effectiveLimit =
+      typeof options?.maxAllowed === "number" && Number.isFinite(options.maxAllowed)
+        ? Math.max(0, Math.min(limitToday, Math.floor(options.maxAllowed)))
+        : limitToday;
+    const usedToday = usage.dailyCounts[provider] ?? 0;
+    const sourceKey = options?.isRetry ? "retry_inspection" : (options?.source || "other");
+
+    if (usedToday >= effectiveLimit) {
+      if (provider === "gsc_inspection") {
+        usage.recentEvents = [
+          {
+            at: now.toISOString(),
+            provider,
+            source: sourceKey,
+            route: options?.route,
+            isRetry: Boolean(options?.isRetry),
+            usedAfter: usedToday,
+            limitToday: effectiveLimit,
+            allowed: false,
+          },
+          ...(usage.recentEvents || []),
+        ].slice(0, 100);
+        writeMemoryFile("api_usage.json", usage);
+      }
+      return { allowed: false, usedToday, limitToday: effectiveLimit };
+    }
+
+    const nextUsed = usedToday + 1;
+    usage.dailyCounts[provider] = nextUsed;
+    usage.monthlyCounts[provider] = (usage.monthlyCounts[provider] ?? 0) + 1;
+    if (!usage.sourceCounts) usage.sourceCounts = {};
+    if (!usage.sourceCounts[provider]) usage.sourceCounts[provider] = {};
+    usage.sourceCounts[provider][sourceKey] = (usage.sourceCounts[provider][sourceKey] ?? 0) + 1;
+    if (provider === "gsc_inspection") {
+      usage.recentEvents = [
+        {
+          at: now.toISOString(),
+          provider,
+          source: sourceKey,
+          route: options?.route,
+          isRetry: Boolean(options?.isRetry),
+          usedAfter: nextUsed,
+          limitToday: effectiveLimit,
+          allowed: true,
+        },
+        ...(usage.recentEvents || []),
+      ].slice(0, 100);
+    }
+    writeMemoryFile("api_usage.json", usage);
+    return { allowed: true, usedToday: nextUsed, limitToday: effectiveLimit };
   });
-
-  if (usage.dayKey !== dayKey) {
-    usage.dayKey = dayKey;
-    usage.dailyCounts = {};
-  }
-  if (usage.monthKey !== monthKey) {
-    usage.monthKey = monthKey;
-    usage.monthlyCounts = {};
-  }
-
-  if ((usage.dailyLimits.ai_llm ?? 0) < 60) usage.dailyLimits.ai_llm = 60;
-  if ((usage.dailyLimits.ai_image ?? 0) < 20) usage.dailyLimits.ai_image = 20;
-
-  const limitToday = usage.dailyLimits[provider] ?? (provider === "gsc_inspection" ? 120 : 50);
-  const usedToday = usage.dailyCounts[provider] ?? 0;
-
-  if (usedToday >= limitToday) {
-    return { allowed: false, usedToday, limitToday };
-  }
-
-  usage.dailyCounts[provider] = usedToday + 1;
-  usage.monthlyCounts[provider] = (usage.monthlyCounts[provider] ?? 0) + 1;
-  writeMemoryFile("api_usage.json", usage);
-  return { allowed: true, usedToday: usedToday + 1, limitToday };
 }

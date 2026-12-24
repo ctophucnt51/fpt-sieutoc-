@@ -1,5 +1,6 @@
 import { checkAndIncrementApiUsage, FptProductKnowledge } from "./seoMemory";
-import { runPrePublishContentGate, runQaSafetyCheck } from "./seoAuditor";
+import { runQaSafetyCheck } from "./seoAuditor";
+import { evaluateDraftForRecovery, type DraftQaIssue } from "./seoDraftRecovery";
 import { generateArticleCoverImage } from "./seoImageGenerator";
 import { getAllArticles, isSimilarArticleTopic, slugifyVietnamese } from "./articleStorage";
 import { fetchFptReferenceContext } from "./seoFptSources";
@@ -27,8 +28,21 @@ export interface AiMetaProposalResult {
   error?: string;
 }
 
+export interface AiRejectedDraftPayload {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  thumbnail: string;
+  category: "tin-tuc" | "khuyen-mai" | "huong-dan";
+  categoryName: string;
+  qaIssues: DraftQaIssue[];
+  hasBlockingPolicyViolation: boolean;
+}
+
 export interface AiArticleDraftResult {
   success: boolean;
+  aiModel?: string;
   article?: {
     title: string;
     slug: string;
@@ -39,6 +53,7 @@ export interface AiArticleDraftResult {
     category: "tin-tuc" | "khuyen-mai" | "huong-dan";
     categoryName: string;
   };
+  rejectedDraft?: AiRejectedDraftPayload;
   error?: string;
 }
 
@@ -138,7 +153,7 @@ function parseGeminiOutput(raw: string, kind: SeoOutput) {
   return value;
 }
 
-async function callGeminiJson(prompt: string, kind: SeoOutput): Promise<{ ok: boolean; data?: any; error?: string }> {
+async function callGeminiJson(prompt: string, kind: SeoOutput): Promise<{ ok: boolean; data?: any; error?: string; usedModel?: string }> {
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
     return { ok: false, error: "Chưa cấu hình GEMINI_API_KEY trong .env.local trên máy chủ." };
@@ -197,7 +212,7 @@ async function callGeminiJson(prompt: string, kind: SeoOutput): Promise<{ ok: bo
         continue;
       }
       const parsed = parseGeminiOutput(raw, kind);
-      return { ok: true, data: parsed };
+      return { ok: true, data: parsed, usedModel: model };
     } catch (err) {
       if (err instanceof SyntaxError) retryModel = model;
       const reason = err instanceof SyntaxError
@@ -211,7 +226,7 @@ async function callGeminiJson(prompt: string, kind: SeoOutput): Promise<{ ok: bo
 
 // ─── OpenAI / ChatGPT caller ──────────────────────────────────────────────────
 
-async function callOpenAiJson(prompt: string): Promise<{ ok: boolean; data?: any; error?: string }> {
+async function callOpenAiJson(prompt: string): Promise<{ ok: boolean; data?: any; error?: string; usedModel?: string }> {
   const apiKey = getOpenAiApiKey();
   if (!apiKey) {
     return { ok: false, error: "Chưa cấu hình OPENAI_API_KEY trong .env.local trên máy chủ." };
@@ -255,7 +270,7 @@ async function callOpenAiJson(prompt: string): Promise<{ ok: boolean; data?: any
 
     const rawText = json?.choices?.[0]?.message?.content || "";
     const parsed = JSON.parse(rawText);
-    return { ok: true, data: parsed };
+    return { ok: true, data: parsed, usedModel: model };
   } catch (err: any) {
     return { ok: false, error: err?.message || "Lỗi khi gọi OpenAI API." };
   }
@@ -263,7 +278,7 @@ async function callOpenAiJson(prompt: string): Promise<{ ok: boolean; data?: any
 
 // ─── Unified AI caller (auto-fallback) ───────────────────────────────────────
 
-async function callAiJson(prompt: string, kind: SeoOutput): Promise<{ ok: boolean; data?: any; error?: string; usedProvider?: string }> {
+async function callAiJson(prompt: string, kind: SeoOutput): Promise<{ ok: boolean; data?: any; error?: string; usedProvider?: string; usedModel?: string }> {
   const provider = getAiProvider();
 
   if (provider === "openai") {
@@ -460,65 +475,58 @@ Trả về JSON đúng schema:
   "content": "string (HTML đầy đủ của bài viết)"
 }`;
 
-  let res = await callAiJson(prompt, "article");
+  const res = await callAiJson(prompt, "article");
+  const aiModel = res.usedModel
+    ? `${res.usedProvider || "ai"}/${res.usedModel}`
+    : res.usedProvider || undefined;
   if (!res.ok || !res.data?.title || !res.data?.content) {
-    return { success: false, error: res.error || "AI không trả về bản nháp bài viết hợp lệ." };
-  }
-
-  let qa = runQaSafetyCheck({
-    title: String(res.data.title),
-    description: String(res.data.excerpt || ""),
-    contentHtml: String(res.data.content),
-  });
-
-  // Self-rewrite once if QA rejects due to AI-slop clichés or unsafe phrases
-  if (!qa.passed) {
-    const rewritePrompt = `${prompt}
-
-LƯU Ý SỬA LỖI BẢN NHÁP TRƯỚC (BẮT BUỘC KHẮC PHỤC):
-Bản nháp trước bị từ chối vì: ${qa.violations.join(" ")}
-Hãy viết lại hoàn toàn tự nhiên như nhân viên tư vấn người thật, KHÔNG chứa bất kỳ cụm từ bị từ chối nào ở trên.`;
-    const retryRes = await callAiJson(rewritePrompt, "article");
-    if (retryRes.ok && retryRes.data?.title && retryRes.data?.content) {
-      res = retryRes;
-      qa = runQaSafetyCheck({
-        title: String(res.data.title),
-        description: String(res.data.excerpt || ""),
-        contentHtml: String(res.data.content),
-      });
-    }
-  }
-
-  if (!qa.passed) {
-    return { success: false, error: `QA Gate từ chối bản nháp AI: ${qa.violations.join(" ")}` };
-  }
-
-  const gate = runPrePublishContentGate({
-    title: String(res.data.title),
-    excerpt: String(res.data.excerpt || ""),
-    contentHtml: String(res.data.content),
-    keyword: safeKw,
-    existingTitles: params.existingTitles || [],
-  });
-  if (!gate.passed) {
-    return {
-      success: false,
-      error: `Pre-Publish Gate lưu nháp/từ chối tự xuất bản: ${gate.violations.join(" ")}`,
-    };
+    return { success: false, aiModel, error: res.error || "AI không trả về bản nháp bài viết hợp lệ." };
   }
 
   const category =
     res.data.category === "khuyen-mai" || res.data.category === "tin-tuc"
       ? res.data.category
       : "huong-dan";
-
+  const categoryName = String(res.data.categoryName || "Hướng Dẫn Kỹ Thuật").trim();
+  const draftTitle = String(res.data.title).trim();
+  const draftExcerpt = String(res.data.excerpt || "").trim();
+  const draftContent = String(res.data.content).trim();
   const cleanSlug =
     slugifyVietnamese(String(res.data.slug || "")) ||
-    slugifyVietnamese(String(res.data.title || "")) ||
+    slugifyVietnamese(draftTitle) ||
     slugifyVietnamese(safeKw);
+  const fallbackThumb = pickThumbnail(safeKw, category);
+
+  // SEO 3.3.1: Do NOT auto-regenerate with AI on QA rejection.
+  // Evaluate full 6-layer gate + non-bypassable policy/pricing/factual checks and return the full draft for recovery.
+  const evaluation = evaluateDraftForRecovery({
+    title: draftTitle,
+    excerpt: draftExcerpt,
+    content: draftContent,
+    keyword: safeKw,
+    existingTitles: params.existingTitles || [],
+  });
+
+  if (!evaluation.passed) {
+    return {
+      success: false,
+      aiModel,
+      rejectedDraft: {
+        title: draftTitle,
+        slug: cleanSlug,
+        excerpt: draftExcerpt,
+        content: draftContent,
+        thumbnail: fallbackThumb,
+        category,
+        categoryName,
+        qaIssues: evaluation.issues,
+        hasBlockingPolicyViolation: evaluation.hasBlockingPolicyViolation,
+      },
+      error: `QA/Pre-Publish Gate từ chối tự xuất bản (${evaluation.issues.length} lỗi): ${evaluation.issues.map((i) => i.message).join(" ")}`,
+    };
+  }
 
   // Tự động lấy ảnh chưa từng dùng trên fpt.vn hoặc dùng công cụ tự tạo ảnh dự phòng
-  const fallbackThumb = pickThumbnail(safeKw, category);
   let thumbnail = fallbackThumb;
   let imageGeneratedBy: string = "fallback";
   if (params.generateImage !== false) {
@@ -527,7 +535,7 @@ Hãy viết lại hoàn toàn tự nhiên như nhân viên tư vấn người th
       .filter(Boolean);
     const imgRes = await generateArticleCoverImage({
       keyword: safeKw,
-      title: String(res.data.title),
+      title: draftTitle,
       category,
       areaName: safeArea,
       slugHint: cleanSlug || safeKw,
@@ -540,15 +548,16 @@ Hãy viết lại hoàn toàn tự nhiên như nhân viên tư vấn người th
 
   return {
     success: true,
+    aiModel,
     article: {
-      title: String(res.data.title).trim(),
+      title: draftTitle,
       slug: cleanSlug,
-      excerpt: String(res.data.excerpt || "").trim(),
-      content: String(res.data.content).trim(),
+      excerpt: draftExcerpt,
+      content: draftContent,
       thumbnail,
       imageGeneratedBy,
       category,
-      categoryName: String(res.data.categoryName || "Hướng Dẫn Kỹ Thuật").trim(),
+      categoryName,
     },
   };
 }
