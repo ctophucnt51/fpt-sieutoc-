@@ -93,8 +93,13 @@ export function trackGoogleConversion(params?: {
 
   const eventType = params?.eventType || "form_submit";
 
-  // Strictly record Google Ads conversions only upon completed form submission (or admin test)
-  if (eventType !== "form_submit" && !(eventType === "test" && params?.forceTest)) {
+  // Allow form_submit, zalo_click, hotline_click, or admin forceTest
+  if (
+    eventType !== "form_submit" &&
+    eventType !== "zalo_click" &&
+    eventType !== "hotline_click" &&
+    !(eventType === "test" && params?.forceTest)
+  ) {
     return false;
   }
 
@@ -103,12 +108,18 @@ export function trackGoogleConversion(params?: {
   // Suppress conversion firing for blocked IPs/devices according to active fraud policy
   if (!params?.forceTest && typeof window !== "undefined") {
     const fb = (window as any).__fptFraudBlock;
-    if (fb?.blocked && fb.policy?.blockForm) {
-      return false;
+    if (fb?.blocked) {
+      if (eventType === "form_submit" && fb.policy?.blockForm) return false;
+      if (eventType === "zalo_click" && fb.policy?.blockZalo) return false;
+      if (eventType === "hotline_click" && fb.policy?.blockCall) return false;
     }
   }
 
-  const label = params?.conversionLabel || googleAdsConversionLabel || "";
+  const defaultLabel =
+    eventType === "zalo_click" || eventType === "hotline_click"
+      ? googleAdsCallConversionLabel || googleAdsConversionLabel || ""
+      : googleAdsConversionLabel || "";
+  const label = params?.conversionLabel || defaultLabel;
 
   const value = params?.value ?? (googleAdsConversionValue || 1);
   const transactionId = params?.transactionId || `lead_${Date.now()}`;

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useLeadModal } from "@/context/LeadModalContext";
 import { useSiteConfig } from "@/context/ConfigContext";
 import { fbTracker } from "@/components/tracking/MetaPixel";
-import { googleTracker } from "@/components/tracking/GoogleAds";
+import { googleTracker, trackGoogleConversion } from "@/components/tracking/GoogleAds";
 import { ClipboardPenLine, Home, PhoneCall, Tag } from "lucide-react";
 
 const baseItemClass =
@@ -40,6 +40,7 @@ export default function StickyMobileBar(_props: StickyMobileBarProps) {
 
   const handleZaloClick = () => {
     fbTracker.contact("zalo", "Mobile Bottom Bar - Zalo");
+    trackGoogleConversion({ eventType: "zalo_click", packageName: "Mobile Bottom Bar - Zalo" });
   };
 
   return (

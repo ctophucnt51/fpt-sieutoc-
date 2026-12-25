@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUp, ChevronDown, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { useSiteConfig } from "@/context/ConfigContext";
+import { trackGoogleConversion } from "@/components/tracking/GoogleAds";
 
 const linkGroups = [
   {
@@ -165,6 +166,7 @@ export default function Footer() {
                     href={contact.zaloUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackGoogleConversion({ eventType: "zalo_click", packageName: "Footer - Zalo" })}
                     className="inline-flex min-h-[44px] items-center gap-2.5 rounded-[6px] border border-[#44546B] bg-[#162C4A] px-3 text-[14px] font-semibold text-white transition-colors hover:border-[#78A9D8] hover:bg-[#1E3A5F]"
                   >
                     <img

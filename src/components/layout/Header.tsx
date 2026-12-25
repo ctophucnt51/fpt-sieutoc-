@@ -7,6 +7,7 @@ import { useSiteConfig } from "@/context/ConfigContext";
 import { useLeadModal } from "@/context/LeadModalContext";
 import StickyMobileBar from "@/components/layout/StickyMobileBar";
 import { fbTracker } from "@/components/tracking/MetaPixel";
+import { trackGoogleConversion } from "@/components/tracking/GoogleAds";
 import {
   ArrowRight,
   Camera,
@@ -365,6 +366,7 @@ export default function Header() {
       href={siteConfig.contact.zaloUrl}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => trackGoogleConversion({ eventType: "zalo_click", packageName: "Header Mobile - Zalo" })}
       aria-label="Chat với tư vấn viên qua Zalo"
       className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-[6px] transition-colors hover:bg-[#EEF6FF] md:inline-flex"
     >
@@ -619,6 +621,7 @@ export default function Header() {
                 href={siteConfig.contact.zaloUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackGoogleConversion({ eventType: "zalo_click", packageName: "Header Desktop - Zalo" })}
                 aria-label="Chat với tư vấn viên qua Zalo"
                 className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[6px] transition-colors hover:bg-[#EEF6FF]"
               >
@@ -770,6 +773,7 @@ export default function Header() {
                 rel="noopener noreferrer"
                 onClick={() => {
                   fbTracker.contact("zalo", "Mobile Drawer - Zalo");
+                  trackGoogleConversion({ eventType: "zalo_click", packageName: "Mobile Drawer - Zalo" });
                   closeMobileMenu();
                 }}
                 className="flex min-h-[46px] items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[#B9D6EF] bg-[#EEF6FF] px-2 text-[13px] font-bold text-[#0068B5] transition-colors hover:bg-[#DCEEFF]"
