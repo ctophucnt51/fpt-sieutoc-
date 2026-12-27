@@ -5,6 +5,7 @@ import { generateArticleCoverImage } from "./seoImageGenerator";
 import { getAllArticles, isSimilarArticleTopic, slugifyVietnamese } from "./articleStorage";
 import { fetchFptReferenceContext } from "./seoFptSources";
 import { CAMERA_SALES_POLICY_PROMPT_BLOCK } from "@/config/salesPolicy";
+import { isTechnicalGscQuery } from "./gscQueryClassifier";
 
 export interface AiKeywordSuggestion {
   keyword: string;
@@ -352,6 +353,9 @@ export async function generateMetaOptimizationProposal(params: {
   competitorTitles?: string[];
   lessons?: string[];
 }): Promise<AiMetaProposalResult> {
+  if (isTechnicalGscQuery(params.query)) {
+    return { success: false, error: "Bỏ qua truy vấn kỹ thuật (chứa toán tử tìm kiếm hoặc chuỗi lọc domain)." };
+  }
   const safeCompetitors = (params.competitorTitles || [])
     .slice(0, 3)
     .map((t) => t.replace(/[<>{}`]/g, "").slice(0, 120));
@@ -419,6 +423,12 @@ export async function generateSeoArticleDraft(params: {
   const isTopical = Boolean(params.isTopicalContent) || !params.areaName || params.areaName === "Toàn quốc";
   const safeArea = isTopical ? "Toàn quốc" : params.areaName.trim() || "Cần Thơ";
   const safeKw = params.keyword.trim();
+  if (isTechnicalGscQuery(safeKw)) {
+    return {
+      success: false,
+      error: "Không tạo bài viết AI cho truy vấn kỹ thuật (chứa toán tử tìm kiếm hoặc chuỗi lọc domain).",
+    };
+  }
   const knowledgeSummary = params.knowledge
     ? `Địa chỉ: ${params.knowledge.address} | Hotline: ${params.knowledge.hotline} | Email: ${params.knowledge.supportEmail}`
     : "Địa chỉ: Số 10 Phan Văn Trị, Phường Ninh Kiều, Thành phố Cần Thơ | Hotline: 0878 800 400 | Email: PhucNT51@fpt.com";
@@ -576,7 +586,10 @@ export async function researchSeoKeywords(params: {
   existingTitles: string[];
   competitorSnippets?: string[];
 }): Promise<AiKeywordResearchResult> {
-  const existingSample = params.existingKeywords.slice(0, 150).join(", ");
+  const existingSample = params.existingKeywords
+    .filter((k) => !isTechnicalGscQuery(k))
+    .slice(0, 150)
+    .join(", ");
   const titlesSample = params.existingTitles.slice(0, 80).join(" | ");
   const compSample = (params.competitorSnippets || []).slice(0, 8).join(" | ");
   const normalizedExisting = new Set(params.existingKeywords.map((k) => k.toLowerCase().trim()));
@@ -619,7 +632,7 @@ Trả về JSON đúng schema:
     const rejected: string[] = [];
     for (const s of list) {
       const kw = String(s?.keyword || "").trim();
-      if (!kw) continue;
+      if (!kw || isTechnicalGscQuery(kw)) continue;
       const isDup =
         normalizedExisting.has(kw.toLowerCase()) ||
         params.existingTitles.some((t) => isSimilarArticleTopic(kw, t)) ||

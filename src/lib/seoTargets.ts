@@ -1,5 +1,6 @@
 import type { GscCacheData, SeoConfigData } from "./seoStorage";
 import { supportedRoute } from "./seoPages";
+import { isTechnicalGscQuery } from "./gscQueryClassifier";
 
 const day = 86400000;
 export const observedDays = [7, 14, 28] as const;
@@ -42,6 +43,7 @@ export function candidates(seo: SeoConfigData, now = Date.now()) {
   const cache = seo.gscCache;
   if (!cache || !(Math.abs(now - Date.parse(cache.fetchedAt)) < 2 * day)) return [];
   return cache.topQueries.flatMap(({query}) => {
+    if (isTechnicalGscQuery(query)) return [];
     const row = rankedPage(cache, query);
     if (!row || row.impressions < 30 || row.position < 4 || row.position > 15) return [];
     const route = routeOf(row.page);

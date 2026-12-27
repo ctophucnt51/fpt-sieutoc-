@@ -9,6 +9,7 @@ import {
 import { fetchGscAnalytics } from "@/lib/googleSearchConsole";
 import { upsertGscDailyRows } from "@/lib/gscDailyStore";
 import { checkKeywordSerp } from "@/lib/serpChecker";
+import { isTechnicalGscQuery } from "@/lib/gscQueryClassifier";
 
 export async function GET(request: NextRequest) {
   if (!verifyAdminAuth(request)) {
@@ -112,12 +113,14 @@ export async function POST(request: NextRequest) {
         });
 
         // Tự động đối chiếu từ khóa mục tiêu (Watchlist) với dữ liệu thực từ Google Search Console
+        // Loại trừ truy vấn kỹ thuật khi đối chiếu watchlist nhưng vẫn giữ nguyên gscData gốc.
+        const businessTopQueries = gscData.topQueries.filter((q) => !isTechnicalGscQuery(q.query));
         const updatedWatchlist: WatchlistKeyword[] = config.watchlistKeywords.map((kw) => {
           const normKw = kw.keyword.toLowerCase().trim();
-          const exactMatch = gscData.topQueries.find((q) => q.query.toLowerCase().trim() === normKw);
+          const exactMatch = businessTopQueries.find((q) => q.query.toLowerCase().trim() === normKw);
           const partialMatch =
             exactMatch ||
-            gscData.topQueries.find(
+            businessTopQueries.find(
               (q) =>
                 q.query.toLowerCase().includes(normKw) || normKw.includes(q.query.toLowerCase())
             );
@@ -193,12 +196,13 @@ export async function POST(request: NextRequest) {
         ctr: 0,
       };
 
-      // Nếu đã có sẵn gscCache thì khớp ngay lập tức
+      // Nếu đã có sẵn gscCache thì khớp ngay lập tức (loại trừ truy vấn kỹ thuật)
       if (config.gscCache?.topQueries?.length) {
+        const businessQueries = config.gscCache.topQueries.filter((q) => !isTechnicalGscQuery(q.query));
         const normKw = keyword.toLowerCase();
         const match =
-          config.gscCache.topQueries.find((q) => q.query.toLowerCase() === normKw) ||
-          config.gscCache.topQueries.find(
+          businessQueries.find((q) => q.query.toLowerCase() === normKw) ||
+          businessQueries.find(
             (q) => q.query.toLowerCase().includes(normKw) || normKw.includes(q.query.toLowerCase())
           );
         if (match) {

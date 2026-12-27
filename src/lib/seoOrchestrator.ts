@@ -8,6 +8,7 @@ import {
 } from "./seoRecovery";
 import { getGrowthDashboardData, recordGrowthSnapshotIfDue } from "./seoGrowth";
 import { relatedServices, serviceLinks, candidates, rankedPage, routeOf, suggestedRoute } from "./seoTargets";
+import { isTechnicalGscQuery } from "./gscQueryClassifier";
 import { defaultCopy, validMeta } from "./seoPages";
 import { measureChanges } from "./seoMeasure";
 import { getDailySeoReportState } from "./seoDailyReport";
@@ -309,7 +310,9 @@ export function reconcileSeoTaskQueue(extraResolvedKeys?: Set<string>): number {
       );
     } else if (!shouldComplete && t.dedupKey.startsWith("ai-kw-")) {
       const kw = t.dedupKey.slice("ai-kw-".length).trim().toLowerCase();
-      shouldComplete = publishedArticles.some((a) => isSimilarArticleTopic(kw, a.title, a.slug));
+      shouldComplete =
+        isTechnicalGscQuery(kw) ||
+        publishedArticles.some((a) => isSimilarArticleTopic(kw, a.title, a.slug));
     } else if (!shouldComplete && t.dedupKey.startsWith("tech-audit-")) {
       const route = t.dedupKey.slice("tech-audit-".length);
       const invItem = invByRoute.get(route);
@@ -338,6 +341,7 @@ export function reconcileSeoTaskQueue(extraResolvedKeys?: Set<string>): number {
       const gscRow = topQueryByName.get(kw);
       const ageMs = nowMs - new Date(t.createdAt).getTime();
       if (
+        isTechnicalGscQuery(kw) ||
         verifiedKeywords.has(t.targetUrl + ":" + kw) ||
         (gscRow && gscRow.position < 4) ||
         (!gscRow && ageMs > 24 * 60 * 60 * 1000) ||
@@ -775,6 +779,7 @@ export async function runKeywordResearchNow(maxToEnqueue = 3): Promise<{
 
   for (const s of res.suggestions) {
     if (addedKeywords.length >= maxToEnqueue) break;
+    if (isTechnicalGscQuery(s.keyword)) continue;
     if (kwList.some((k) => k.keyword.toLowerCase() === s.keyword.toLowerCase())) continue;
     if (findSimilarArticle(s.keyword, articles) || findSimilarArticle(s.keyword, activeDrafts)) {
       continue;
@@ -1038,6 +1043,7 @@ export async function runSeoMasterCycleAsync(options?: {
       let addedKw = 0;
       let changed = false;
       for (const q of seo.gscCache.topQueries) {
+        if (isTechnicalGscQuery(q.query)) continue;
         if (q.impressions < 30) continue;
         const row = rankedPage(seo.gscCache, q.query);
         const targetUrl = row ? routeOf(row.page) : suggestedRoute(q.query);
@@ -1261,6 +1267,13 @@ export async function runSeoMasterCycleAsync(options?: {
           ? kwMatch[1].trim()
           : `lắp mạng fpt ${areaName.split(",")[0].replace(/^(Phường|Xã|Quận|Huyện|Thành phố|TP\.|Tỉnh)\s+/i, "").trim().toLowerCase()}`;
 
+        if (isTechnicalGscQuery(keyword)) {
+          task.status = "completed";
+          task.updatedAt = new Date().toISOString();
+          tasksModifiedInDrafting = true;
+          return false;
+        }
+
         const alreadyDrafted = approvals.some(
           (a) =>
             a.type === "article_draft" &&
@@ -1404,6 +1417,8 @@ export async function runSeoMasterCycleAsync(options?: {
         (item.type === "meta_override" && autoPilot.autoApproveMeta) ||
         (item.type === "article_draft" && autoPilot.autoApproveArticles);
       if (!shouldApprove) continue;
+      const candidateKeyword = String(item.afterProposal?.keywords || item.afterProposal?.keyword || "");
+      if (candidateKeyword && isTechnicalGscQuery(candidateKeyword)) continue;
       if (item.type === "meta_override") {
         const evidence = candidates(getSeoConfig()).find(row => row.route === item.target &&
           row.page === item.afterProposal?.evidencePage && row.query === item.afterProposal?.keywords);

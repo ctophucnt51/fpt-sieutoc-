@@ -45,6 +45,7 @@ import {
 import { generateArticleCoverImage } from "@/lib/seoImageGenerator";
 import { syncFptVnImagePool } from "@/lib/fptImageFetcher";
 import { getAllArticles, findSimilarArticle } from "@/lib/articleStorage";
+import { isTechnicalGscQuery } from "@/lib/gscQueryClassifier";
 
 export async function GET(request: NextRequest) {
   if (!verifyAdminAuth(request)) {
@@ -285,6 +286,15 @@ export async function POST(request: NextRequest) {
       const generateImage = body.generateImage !== false;
       if (!keyword) {
         return NextResponse.json({ success: false, message: "Vui lòng nhập từ khóa mục tiêu." }, { status: 400 });
+      }
+      if (isTechnicalGscQuery(keyword)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Truy vấn kỹ thuật (chứa toán tử tìm kiếm hoặc chuỗi lọc domain) không được đưa vào đề xuất viết bài AI.",
+          },
+          { status: 400 }
+        );
       }
       const existingArticles = getAllArticles(true);
       const dup = findSimilarArticle(keyword, existingArticles);
