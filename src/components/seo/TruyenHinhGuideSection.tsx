@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, MonitorPlay, Tv, Smartphone } from "lucide-react";
+import { ArrowRight, CheckCircle2, MonitorPlay, Smartphone, Tv } from "lucide-react";
 
 const deviceOptions = [
   {
@@ -42,102 +42,126 @@ const registerSteps = [
 
 export default function TruyenHinhGuideSection() {
   return (
-    <section className="border-t border-[#D6DFE8] bg-white py-10 sm:py-12">
-      <div className="mx-auto max-w-[1200px] space-y-10 px-4 min-[1240px]:px-0">
+    <section className="border-t border-[#D6DFE8] bg-white py-10 sm:py-14">
+      <div className="mx-auto max-w-[1200px] space-y-12 px-3.5 sm:px-4 min-[1240px]:px-0">
         {/* Compatible devices */}
-        <div className="space-y-4">
-          <div className="max-w-3xl space-y-1.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#0068B5]">
+        <div className="space-y-5">
+          <div className="max-w-3xl space-y-2">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#C4DDF7] bg-[#EEF6FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#005BAC]">
+              <Tv aria-hidden="true" className="h-3.5 w-3.5" />
               Thiết bị tương thích FPT Play
             </p>
-            <h2 className="text-xl font-extrabold tracking-tight text-[#063865] sm:text-2xl">
+            <h2 className="text-[22px] font-extrabold leading-tight tracking-tight text-[#063865] sm:text-[28px]">
               Xem Truyền hình FPT Play trên Smart TV hay FPT Play Box?
             </h2>
-            <p className="text-xs sm:text-sm leading-relaxed text-[#475569]">
+            <p className="text-[13.5px] leading-relaxed text-[#5F6F85] sm:text-[14.5px]">
               Tùy vào dòng TV sẵn có trong nhà, bạn có thể chọn cài ứng dụng trực tiếp hoặc dùng kèm đầu thu theo chính sách hiện hành.
             </p>
           </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
             {deviceOptions.map(({ title, detail, icon: Icon }) => (
-              <div key={title} className="rounded-[8px] border border-[#D6DFE8] bg-[#F7F8FA] p-4 space-y-2">
-                <span className="grid h-9 w-9 place-items-center rounded-[6px] border border-[#D6DFE8] bg-white text-[#0068B5]">
+              <article
+                key={title}
+                className="relative overflow-hidden rounded-[18px] border border-[#E4EAF2] bg-white p-5 shadow-[0_10px_28px_-14px_rgba(18,38,63,0.12)] transition-[transform,box-shadow,border-color] duration-300 sm:p-6 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[#D0DBE9] [@media(hover:hover)]:hover:shadow-[0_18px_38px_-16px_rgba(18,38,63,0.2)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0070D2] to-[#7CC0F8]"
+                />
+                <span className="mb-3 grid h-10 w-10 place-items-center rounded-[12px] border border-[#C4DDF7] bg-[#EEF6FF] text-[#0068B5]">
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
-                <h3 className="text-sm font-bold text-[#063865]">{title}</h3>
-                <p className="text-xs leading-relaxed text-[#475569]">{detail}</p>
-              </div>
+                <h3 className="text-[15.5px] font-extrabold text-[#0F1E33]">{title}</h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#5F6F85]">{detail}</p>
+              </article>
             ))}
           </div>
         </div>
 
         {/* Family entertainment content */}
-        <div className="space-y-4">
-          <h2 className="text-xl font-extrabold tracking-tight text-[#063865] sm:text-2xl">
+        <div className="space-y-5">
+          <h2 className="text-[22px] font-extrabold leading-tight tracking-tight text-[#063865] sm:text-[26px]">
             Nhóm nội dung giải trí dành cho gia đình trên FPT Play
           </h2>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
             {familyContent.map((item) => (
-              <div key={item.title} className="rounded-[8px] border border-[#D6DFE8] bg-white p-4 space-y-1.5">
-                <h3 className="text-sm font-bold text-[#063865]">{item.title}</h3>
-                <p className="text-xs leading-relaxed text-[#475569]">{item.desc}</p>
-              </div>
+              <article
+                key={item.title}
+                className="rounded-[18px] border border-[#E4EAF2] bg-[#F6F9FD] p-5 shadow-[0_6px_20px_-12px_rgba(18,38,63,0.1)]"
+              >
+                <h3 className="text-[15.5px] font-extrabold text-[#0F1E33]">{item.title}</h3>
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[#475569]">{item.desc}</p>
+              </article>
             ))}
           </div>
         </div>
 
         {/* Registration & activation steps */}
-        <div className="rounded-[8px] border border-[#D6DFE8] bg-[#F7F8FA] p-5 sm:p-6 space-y-3">
-          <h2 className="text-lg font-extrabold text-[#063865] sm:text-xl">
+        <div className="relative overflow-hidden rounded-[20px] border border-[#E4EAF2] bg-[#F5F8FC] p-5 shadow-[0_10px_28px_-14px_rgba(18,38,63,0.1)] sm:p-7 space-y-4">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[4px] bg-gradient-to-r from-[#0070D2] to-[#7CC0F8]"
+          />
+          <h2 className="text-[18px] font-extrabold text-[#063865] sm:text-[21px]">
             Hướng dẫn đăng ký &amp; kích hoạt Truyền hình FPT Play
           </h2>
-          <ul className="space-y-2">
+          <ul className="space-y-2.5">
             {registerSteps.map((step) => (
-              <li key={step} className="flex items-start gap-2 text-xs sm:text-sm leading-relaxed text-[#334155]">
-                <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#0068B5]" />
+              <li
+                key={step}
+                className="flex items-start gap-2.5 rounded-[12px] border border-[#E4EAF2] bg-white p-3.5 text-[13px] leading-relaxed text-[#2C3E55] sm:text-[13.5px]"
+              >
+                <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#0070D2]" />
                 <span>{step}</span>
               </li>
             ))}
           </ul>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs leading-relaxed text-[#64748B]">
             Lưu ý: danh sách kênh, độ phân giải (HD/Full HD/4K tùy nội dung và thiết bị), cũng như số thiết bị đăng nhập đồng thời áp dụng theo chính sách hiện hành của FPT Play tại thời điểm đăng ký.
           </p>
         </div>
 
         {/* Clean cross-link separating sports intent */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Link
             href="/combo-ngoai-hang-anh"
-            className="group rounded-[8px] border border-[#B9D6EF] bg-[#EEF6FF] p-4 transition-colors hover:border-[#0068B5]"
+            className="group rounded-[16px] border border-[#C4DDF7] bg-[#EEF6FF] p-5 shadow-[0_6px_18px_-12px_rgba(0,104,181,0.2)] transition-[transform,box-shadow,border-color] duration-200 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[#0070D2] [@media(hover:hover)]:hover:shadow-md"
           >
-            <span className="flex items-center justify-between gap-2 text-sm font-bold text-[#063865]">
+            <span className="flex items-center justify-between gap-2 text-[15px] font-extrabold text-[#063865]">
               <span>Quan tâm thể thao &amp; Ngoại Hạng Anh?</span>
-              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[#0068B5]" />
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white text-[#0068B5] transition-transform duration-200 group-hover:translate-x-0.5">
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </span>
             </span>
-            <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+            <p className="mt-2 text-[13px] leading-relaxed text-[#475569]">
               Xem chi tiết gói Combo Internet kết hợp thể thao bản quyền.
             </p>
           </Link>
           <Link
             href="/bang-gia"
-            className="group rounded-[8px] border border-[#D6DFE8] bg-white p-4 transition-colors hover:border-[#0068B5]"
+            className="group rounded-[16px] border border-[#E4EAF2] bg-white p-5 shadow-[0_6px_18px_-12px_rgba(18,38,63,0.1)] transition-[transform,box-shadow,border-color] duration-200 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[#0070D2] [@media(hover:hover)]:hover:shadow-md"
           >
-            <span className="flex items-center justify-between gap-2 text-sm font-bold text-[#063865]">
+            <span className="flex items-center justify-between gap-2 text-[15px] font-extrabold text-[#063865] group-hover:text-[#0068B5]">
               <span>So sánh bảng giá Internet &amp; Combo</span>
-              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[#0068B5]" />
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#F6F9FD] border border-[#D9E6F7] text-[#0068B5] transition-transform duration-200 group-hover:translate-x-0.5">
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </span>
             </span>
-            <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+            <p className="mt-2 text-[13px] leading-relaxed text-[#5F6F85]">
               Đối chiếu gói chỉ Internet và các gói Combo kèm truyền hình.
             </p>
           </Link>
           <Link
             href="/lap-mang-fpt"
-            className="group rounded-[8px] border border-[#D6DFE8] bg-white p-4 transition-colors hover:border-[#0068B5]"
+            className="group rounded-[16px] border border-[#E4EAF2] bg-white p-5 shadow-[0_6px_18px_-12px_rgba(18,38,63,0.1)] transition-[transform,box-shadow,border-color] duration-200 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[#0070D2] [@media(hover:hover)]:hover:shadow-md"
           >
-            <span className="flex items-center justify-between gap-2 text-sm font-bold text-[#063865]">
+            <span className="flex items-center justify-between gap-2 text-[15px] font-extrabold text-[#063865] group-hover:text-[#0068B5]">
               <span>Tư vấn lắp đặt Internet gia đình</span>
-              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[#0068B5]" />
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#F6F9FD] border border-[#D9E6F7] text-[#0068B5] transition-transform duration-200 group-hover:translate-x-0.5">
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </span>
             </span>
-            <p className="mt-1 text-xs leading-relaxed text-[#475569]">
+            <p className="mt-2 text-[13px] leading-relaxed text-[#5F6F85]">
               Chọn băng thông và vị trí đặt Modem Wi-Fi 6 theo loại nhà.
             </p>
           </Link>
