@@ -13,8 +13,8 @@ interface StickyMobileBarProps {
 }
 
 const tabBase =
-  "group relative flex h-[54px] w-[56px] shrink-0 flex-col items-center justify-center gap-[3px] rounded-[14px] select-none touch-manipulation transition-[color,background-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F37021] max-[360px]:h-[50px] max-[360px]:w-[52px] max-[330px]:h-[48px] max-[330px]:w-[48px]";
-const tabActive = "bg-[#FFF2E8] text-[#A83E00]";
+  "group relative flex h-[54px] w-[56px] shrink-0 flex-col items-center justify-center gap-[3px] rounded-[14px] select-none touch-manipulation transition-[color,background-color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D04400] max-[360px]:h-[50px] max-[360px]:w-[52px] max-[330px]:h-[48px] max-[330px]:w-[48px]";
+const tabActive = "bg-[#FFF3EB] text-[#B93800]";
 const tabIdle = "text-[#55647C] hover:text-[#0F1E33]";
 
 const HomeIcon = (
@@ -145,7 +145,7 @@ export default function StickyMobileBar(_props: StickyMobileBarProps) {
             {isHome && (
               <span
                 aria-hidden="true"
-                className="absolute bottom-[3px] h-1 w-1 rounded-full bg-[#A83E00] max-[360px]:hidden"
+                className="absolute bottom-[3px] h-1 w-1 rounded-full bg-[#D04400] max-[360px]:hidden"
               />
             )}
           </Link>
@@ -162,7 +162,7 @@ export default function StickyMobileBar(_props: StickyMobileBarProps) {
             {isPricing && (
               <span
                 aria-hidden="true"
-                className="absolute bottom-[3px] h-1 w-1 rounded-full bg-[#A83E00] max-[360px]:hidden"
+                className="absolute bottom-[3px] h-1 w-1 rounded-full bg-[#D04400] max-[360px]:hidden"
               />
             )}
           </Link>
@@ -180,7 +180,7 @@ export default function StickyMobileBar(_props: StickyMobileBarProps) {
           data-mobile-cta="true"
           aria-label="Đăng ký gói cước"
           onClick={handleOpenRegister}
-          className="inline-flex h-12 min-w-0 flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#FF822E_0%,#F37021_52%,#D9540A_100%)] px-3.5 text-[15px] font-extrabold tracking-[0.1px] text-white whitespace-nowrap shadow-[0_7px_16px_-6px_rgba(243,112,33,0.72),inset_0_1px_0_rgba(255,255,255,0.28)] [text-shadow:0_1px_2px_rgba(120,42,0,0.22)] select-none transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F37021] max-[360px]:h-[46px] max-[360px]:gap-1 max-[360px]:px-2.5 max-[360px]:text-[14px] max-[330px]:h-11 max-[330px]:px-2 max-[330px]:text-[13.5px]"
+          className="inline-flex h-12 min-w-0 flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#EA580C] to-[#C23E00] px-3.5 text-[15px] font-extrabold tracking-[0.1px] text-white whitespace-nowrap shadow-[0_7px_16px_-6px_rgba(208,68,0,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] [text-shadow:0_1px_2px_rgba(120,42,0,0.2)] select-none transition-[transform,filter] duration-150 hover:brightness-105 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D04400] max-[360px]:h-[46px] max-[360px]:gap-1 max-[360px]:px-2.5 max-[360px]:text-[14px] max-[330px]:h-11 max-[330px]:px-2 max-[330px]:text-[13.5px]"
         >
           {RegisterIcon}
           <span>Đăng ký</span>
@@ -193,7 +193,7 @@ export default function StickyMobileBar(_props: StickyMobileBarProps) {
             onClick={handleContactClick}
             title={`Gọi ngay ${siteConfig.contact.hotlineDisplay}`}
             aria-label={`Gọi hotline ${siteConfig.contact.hotlineDisplay}`}
-            className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full border border-[#15803D]/28 bg-[#EEFDF3] text-[#15803D] select-none transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-[#DCFCE7] active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F37021] max-[360px]:h-[42px] max-[360px]:w-[42px] max-[330px]:h-10 max-[330px]:w-10"
+            className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full border border-[#15803D]/28 bg-[#EEFDF3] text-[#15803D] select-none transition-[transform,background-color] duration-150 hover:-translate-y-px hover:bg-[#DCFCE7] active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D04400] max-[360px]:h-[42px] max-[360px]:w-[42px] max-[330px]:h-10 max-[330px]:w-10"
           >
             {PhoneIcon}
           </a>
@@ -205,7 +205,7 @@ export default function StickyMobileBar(_props: StickyMobileBarProps) {
             onClick={handleZaloClick}
             title="Chat Zalo tư vấn"
             aria-label="Chat Zalo"
-            className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full border border-[#0072E0]/28 bg-[linear-gradient(180deg,#1494FF_0%,#0088FF_55%,#0072E0_100%)] shadow-[0_6px_14px_-6px_rgba(0,136,255,0.65),inset_0_1px_0_rgba(255,255,255,0.34)] select-none transition-[transform,filter,box-shadow] duration-150 hover:-translate-y-px hover:brightness-108 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F37021] max-[360px]:h-[42px] max-[360px]:w-[42px] max-[330px]:h-10 max-[330px]:w-10"
+            className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full border border-[#0072E0]/28 bg-[linear-gradient(180deg,#1494FF_0%,#0088FF_55%,#0072E0_100%)] shadow-[0_6px_14px_-6px_rgba(0,136,255,0.65),inset_0_1px_0_rgba(255,255,255,0.34)] select-none transition-[transform,filter,box-shadow] duration-150 hover:-translate-y-px hover:brightness-108 active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D04400] max-[360px]:h-[42px] max-[360px]:w-[42px] max-[330px]:h-10 max-[330px]:w-10"
           >
             {ZaloVectorIcon}
           </a>
