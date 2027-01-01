@@ -6,10 +6,10 @@ const devices = [
     id: "modem-wifi-6",
     title: "Modem Wi-Fi 6",
     desc: "Kết nối hai băng tần cho gia đình.",
-    img: "/images/opt/products/modem-fpt-wifi6-real-320.webp",
+    img: "/images/products/plan-cards/modem-hd.webp",
     alt: "Modem FPT Wi-Fi 6",
-    width: 399,
-    height: 408,
+    width: 760,
+    height: 738,
     href: "/wifi-6",
   },
   {
@@ -26,10 +26,10 @@ const devices = [
     id: "camera-fpt-ai",
     title: "Camera FPT AI",
     desc: "Quan sát ngôi nhà từ điện thoại.",
-    img: "/images/products/camera-ai-clean.png",
+    img: "/images/products/plan-cards/camera-hd.webp",
     alt: "Camera FPT AI",
-    width: 103,
-    height: 160,
+    width: 316,
+    height: 495,
     href: "/camera-fpt",
   },
 ];
@@ -38,7 +38,7 @@ export default function EquipmentSection() {
   return (
     <section
       id="thiet-bi-fpt"
-      className="border-b border-[#D6DFE8] bg-[#F7F8FA] py-10 sm:py-12"
+      className="border-b border-[#D6DFE8] bg-[#F5F8FC] py-10 sm:py-12"
     >
       <div className="mx-auto max-w-[1200px] px-4 min-[1240px]:px-0">
         <h2 className="mb-5 text-[24px] font-extrabold tracking-tight text-[#063865] sm:mb-6 sm:text-[28px]">
@@ -48,9 +48,9 @@ export default function EquipmentSection() {
           {devices.map((item) => (
             <article
               key={item.id}
-              className="flex items-center gap-4 rounded-[8px] border border-[#D6DFE8] bg-white p-5 sm:gap-5 sm:p-6"
+              className="group flex items-center gap-4 rounded-[18px] border border-[#E4EAF2] bg-white p-5 shadow-[0_10px_30px_-12px_rgba(18,38,63,0.1)] transition-[transform,box-shadow,border-color] duration-300 sm:gap-5 sm:p-6 [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:border-[#D0DBE9] [@media(hover:hover)]:hover:shadow-[0_18px_38px_-14px_rgba(18,38,63,0.18)]"
             >
-              <div className="flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[6px] border border-[var(--product-border-device)] bg-[var(--product-bg-device)] p-2 sm:h-[112px] sm:w-[112px]">
+              <div className="flex h-[96px] w-[96px] shrink-0 items-center justify-center rounded-[14px] border border-[#D9E6F7] bg-gradient-to-br from-[#F5F9FF] to-[#E4EEFB] p-2.5 transition-transform duration-300 sm:h-[112px] sm:w-[112px] [@media(hover:hover)]:group-hover:-translate-y-0.5">
                 <img
                   src={item.img}
                   alt={item.alt}
@@ -58,16 +58,16 @@ export default function EquipmentSection() {
                   height={item.height}
                   loading="lazy"
                   decoding="async"
-                  className={`h-full w-full object-contain ${
+                  className={`h-full w-full object-contain drop-shadow-[0_4px_6px_rgba(15,23,42,0.14)] ${
                     item.id === "fpt-play-box" ? "mix-blend-multiply" : ""
                   }`}
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-[17px] font-bold leading-snug text-[#0F172A]">
+                <h3 className="text-[17px] font-bold leading-snug text-[#0F1E33]">
                   {item.title}
                 </h3>
-                <p className="mt-1 text-[14px] leading-relaxed text-[#475569]">
+                <p className="mt-1 text-[14px] leading-relaxed text-[#5F6F85]">
                   {item.desc}
                 </p>
                 <Link

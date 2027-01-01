@@ -147,8 +147,8 @@ export default function CameraCatalogSection() {
   });
 
   return (
-    <section id="san-pham-camera" className="py-10 sm:py-14 bg-white border-b border-slate-200">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="san-pham-camera" className="py-10 sm:py-14 bg-[#F5F8FC] border-b border-[#D6DFE8]">
+      <div className="max-w-[1200px] mx-auto px-3.5 sm:px-4 min-[1240px]:px-0">
         {/* Heading + Filter */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
           <div>
@@ -190,131 +190,183 @@ export default function CameraCatalogSection() {
           </div>
         </div>
 
-        {/* Product Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
-          {filteredModels.map((cam) => (
-            <div
-              key={cam.id}
-              className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col hover:border-orange-300 hover:shadow-md transition-all"
-            >
-              <div className="relative aspect-[4/3] border-b border-[var(--product-border-device)] bg-[var(--product-bg-device)]">
-                <CameraProductImage model={cam.id} alt={cam.name} />
-              </div>
+        {/* Product Grid — v3 Mobile-Optimized style */}
+        <div className="grid grid-cols-1 items-stretch gap-5 pt-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 mb-14">
+          {filteredModels.map((cam) => {
+            const isFlagship = Boolean(cam.price);
+            const priceDigits = cam.price ? cam.price.replace(/đ$/i, "") : "";
+            return (
+              <article
+                key={cam.id}
+                className="group relative flex min-w-0 flex-col rounded-[18px] border border-[#E4EAF2] bg-white px-4 pb-5 pt-5 shadow-[0_10px_30px_-12px_rgba(18,38,63,0.12)] transition-[transform,box-shadow,border-color] duration-300 sm:rounded-[22px] sm:px-6 sm:pb-6 sm:pt-6 [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:border-[#D0DBE9] [@media(hover:hover)]:hover:shadow-[0_20px_44px_-16px_rgba(18,38,63,0.22)]"
+              >
+                {/* Top 5px accent bar */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 top-0 h-[5px] rounded-t-[18px] sm:rounded-t-[22px] ${
+                    isFlagship
+                      ? "bg-gradient-to-r from-[#D04400] to-[#F7A36E]"
+                      : "bg-gradient-to-r from-[#0070D2] to-[#7CC0F8]"
+                  }`}
+                />
 
-              <div className="p-5 flex-1 flex flex-col">
-                <h3 className="text-lg font-black text-slate-900">{cam.name}</h3>
-                <p className="mt-1 text-xs font-semibold text-slate-600">{cam.tag}</p>
-                {cam.price && (
-                  <div className="mt-1.5 text-lg font-black text-fpt-dark">
-                    {cam.price}{" "}
-                    <span className="text-xs font-normal text-slate-600">/ thiết bị (mua lẻ/mua thêm)</span>
-                  </div>
+                {isFlagship && (
+                  <span className="absolute -top-[10px] right-4 z-10 rounded-full bg-gradient-to-br from-[#EA580C] to-[#B93800] px-3 py-[3px] text-[10.5px] font-bold tracking-[0.2px] text-white shadow-md shadow-[#D04400]/30 sm:-top-[11px] sm:right-5 sm:py-1 sm:text-[11px]">
+                    Chủ lực
+                  </span>
                 )}
 
-                <div className="mt-3 space-y-1.5 text-xs text-slate-600">
-                  <div className="flex items-start gap-2">
-                    <Cpu className="w-3.5 h-3.5 text-fpt-dark shrink-0 mt-0.5" />
-                    <span>
-                      <strong className="text-slate-800">Độ phân giải:</strong> {cam.resolution} • {cam.lens}
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Droplets className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
-                    <span>
-                      <strong className="text-slate-800">Độ bền &amp; Đêm:</strong> {cam.durability}; {cam.nightVision}
-                    </span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Cloud className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>
-                      <strong className="text-slate-800">Lưu trữ:</strong> {cam.storage}
-                    </span>
-                  </div>
-                  {cam.twoWayAudio && (
-                    <div className="flex items-center gap-2 text-emerald-700 font-semibold">
-                      <Mic className="w-3.5 h-3.5 shrink-0" />
-                      <span>Hỗ trợ đàm thoại 2 chiều trực tiếp</span>
+                {/* Product visual frame */}
+                <div
+                  className={`relative mb-4 aspect-[4/3] overflow-hidden rounded-[14px] border ${
+                    isFlagship
+                      ? "border-[#F6DEC9] bg-gradient-to-br from-[#FFF9F4] to-[#FFEDE0]"
+                      : "border-[#D9E6F7] bg-gradient-to-br from-[#F5F9FF] to-[#E4EEFB]"
+                  }`}
+                >
+                  <CameraProductImage model={cam.id} alt={cam.name} />
+                </div>
+
+                <div className="flex flex-1 flex-col">
+                  <p className="text-[12px] font-semibold text-[#5F6F85]">{cam.tag}</p>
+                  <h3 className="mt-0.5 text-[20px] font-extrabold leading-tight tracking-[-0.3px] text-[#0F1E33]">
+                    {cam.name}
+                  </h3>
+
+                  {cam.price && (
+                    <div className="mt-2.5">
+                      <p className="leading-none">
+                        <strong className="text-[26px] font-extrabold tracking-[-0.6px] text-[#D04400] tabular-nums">
+                          {priceDigits}
+                          <sup className="ml-0.5 align-super text-[0.55em] font-bold">đ</sup>
+                        </strong>
+                        <span className="ml-1.5 text-[11.5px] font-medium text-[#64748B]">
+                          / thiết bị (mua lẻ/thêm)
+                        </span>
+                      </p>
                     </div>
                   )}
-                </div>
 
-                <div className="flex flex-wrap gap-1.5 mt-4 mb-5">
-                  {cam.aiFeatures.map((feat) => (
-                    <span
-                      key={feat}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-50 text-[#B84505] border border-orange-200/70 text-[11px] font-semibold"
+                  {/* Specs Box */}
+                  <div className="mt-3.5 space-y-2 rounded-[12px] border border-[#E4EAF2] bg-[#F6F9FD] p-3 text-xs leading-relaxed text-[#2C3E55]">
+                    <div className="flex items-start gap-2">
+                      <Cpu className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D04400]" />
+                      <span>
+                        <strong className="text-[#0F1E33]">Độ phân giải:</strong> {cam.resolution} • {cam.lens}
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Droplets className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0070D2]" />
+                      <span>
+                        <strong className="text-[#0F1E33]">Độ bền &amp; Đêm:</strong> {cam.durability}; {cam.nightVision}
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Cloud className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                      <span>
+                        <strong className="text-[#0F1E33]">Lưu trữ:</strong> {cam.storage}
+                      </span>
+                    </div>
+                    {cam.twoWayAudio && (
+                      <div className="flex items-center gap-2 font-semibold text-emerald-700">
+                        <Mic className="h-3.5 w-3.5 shrink-0" />
+                        <span>Hỗ trợ đàm thoại 2 chiều trực tiếp</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* AI Feature Chips */}
+                  <div className="mt-3.5 mb-5 flex flex-wrap gap-1.5">
+                    {cam.aiFeatures.map((feat) => (
+                      <span
+                        key={feat}
+                        className={`inline-flex items-center gap-1 rounded-[8px] border px-2 py-1 text-[11px] font-semibold ${
+                          isFlagship
+                            ? "border-[#F7CDB0] bg-[#FFF3EB] text-[#B93800]"
+                            : "border-[#C4DDF7] bg-[#EEF6FF] text-[#005BAC]"
+                        }`}
+                      >
+                        <Check className="h-3 w-3 shrink-0" />
+                        {feat}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* CTA Button — preserves 100% existing openLeadModal behavior */}
+                  <div className="mt-auto">
+                    <button
+                      type="button"
+                      onClick={() => openLeadModal(`Camera AI - ${cam.name}`)}
+                      className={`flex min-h-[46px] w-full touch-manipulation items-center justify-center gap-2 rounded-[12px] px-4 py-2.5 text-[13.5px] font-bold text-white shadow-md transition-[transform,filter,box-shadow] duration-200 active:translate-y-0 cursor-pointer [@media(hover:hover)]:hover:-translate-y-px [@media(hover:hover)]:hover:brightness-105 ${
+                        isFlagship
+                          ? "bg-gradient-to-br from-[#EA580C] to-[#C23E00] shadow-[#D04400]/30"
+                          : "bg-gradient-to-br from-[#0070D2] to-[#00529B] shadow-[#0070D2]/30"
+                      }`}
                     >
-                      <Check className="w-3 h-3" />
-                      {feat}
-                    </span>
-                  ))}
+                      <PhoneCall className="h-4 w-4 shrink-0" />
+                      <span>Nhận Báo Giá &amp; Tư Vấn Lắp Đặt</span>
+                    </button>
+                  </div>
                 </div>
-
-                <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => openLeadModal(`Camera AI - ${cam.name}`)}
-                    className="w-full py-2.5 px-4 rounded-xl fpt-primary-action text-xs font-extrabold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <PhoneCall className="w-3.5 h-3.5" />
-                    <span>Nhận Báo Giá &amp; Tư Vấn Lắp Đặt</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+              </article>
+            );
+          })}
         </div>
 
         {/* Cloud Storage Pricing Section */}
-        <div className="rounded-3xl bg-[#F4F6FB] border border-slate-200 p-6 sm:p-8">
-          <div className="max-w-3xl mx-auto text-center mb-6">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-bold text-xs uppercase tracking-wider mb-2">
+        <div className="rounded-[22px] bg-white border border-[#E4EAF2] p-5 sm:p-8 shadow-[0_10px_30px_-12px_rgba(18,38,63,0.1)]">
+          <div className="max-w-3xl mx-auto text-center mb-7">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF6FF] text-[#005BAC] border border-[#C4DDF7] font-bold text-xs uppercase tracking-wider mb-2">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Cloud Server Đặt Tại Việt Nam (Tier III)</span>
             </span>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-[#0F1E33]">
               Bảng Giá Gói Lưu Trữ Cloud 7 Ngày (Mua Riêng / Mua Thêm)
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1">
+            <p className="text-xs sm:text-sm text-[#5F6F85] mt-1.5">
               Áp dụng khi mua riêng hoặc mua thêm thiết bị Camera. Riêng Camera được tặng theo gói SKY 195K &amp; Combo GIGA 220K được miễn phí Cloud trọn đời xem lại video chuyển động 7 ngày gần nhất.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
-            {CLOUD_PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                className={`rounded-2xl p-5 flex flex-col border transition-all ${
-                  plan.highlight
-                    ? "bg-white border-fpt-orange shadow-md ring-1 ring-fpt-orange/30"
-                    : "bg-white border-slate-200"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="font-black text-sm text-slate-900">{plan.name}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-3xl mx-auto pt-2">
+            {CLOUD_PLANS.map((plan) => {
+              const digits = plan.price.replace(/đ$/i, "");
+              return (
+                <div
+                  key={plan.name}
+                  className="relative flex flex-col rounded-[18px] border border-[#E4EAF2] bg-white p-5 sm:p-6 shadow-[0_10px_28px_-12px_rgba(18,38,63,0.12)] transition-[transform,box-shadow] duration-300 [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-[0_18px_36px_-14px_rgba(18,38,63,0.2)]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[5px] rounded-t-[18px] bg-gradient-to-r from-[#D04400] to-[#F7A36E]"
+                  />
                   {plan.highlight && (
-                    <span className="px-2 py-0.5 rounded-full bg-orange-100 text-fpt-dark text-[10px] font-bold">
+                    <span className="absolute -top-[10px] right-4 rounded-full bg-gradient-to-br from-[#EA580C] to-[#B93800] px-2.5 py-[3px] text-[10.5px] font-bold text-white shadow-sm">
                       Ưu đãi
                     </span>
                   )}
+                  <span className="text-base font-extrabold text-[#0F1E33]">{plan.name}</span>
+                  <div className="mt-1 text-xs font-semibold text-[#0068B5]">{plan.retention}</div>
+                  <div className="my-3.5 leading-none">
+                    <strong className="text-[28px] font-extrabold tracking-[-0.6px] text-[#D04400] tabular-nums">
+                      {digits}
+                      <sup className="ml-0.5 align-super text-[0.55em] font-bold">đ</sup>
+                    </strong>
+                    <span className="ml-1 text-xs font-medium text-[#64748B]">{plan.unit}</span>
+                  </div>
+                  <p className="mb-5 flex-1 rounded-[10px] border border-[#E4EAF2] bg-[#F6F9FD] p-3 text-xs leading-relaxed text-[#475569]">
+                    {plan.note}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openLeadModal(`Gói ${plan.name} (${plan.retention})`)}
+                    className="min-h-[46px] w-full rounded-[12px] bg-gradient-to-br from-[#0070D2] to-[#00529B] px-4 py-2.5 text-[13.5px] font-bold text-white shadow-md shadow-[#0070D2]/25 transition-[transform,filter] duration-200 cursor-pointer [@media(hover:hover)]:hover:-translate-y-px [@media(hover:hover)]:hover:brightness-105"
+                  >
+                    Đăng Ký Gói Này
+                  </button>
                 </div>
-                <div className="text-xs font-semibold text-blue-700 mb-3">{plan.retention}</div>
-                <div className="mb-3">
-                  <span className="text-2xl font-black text-fpt-dark">{plan.price}</span>
-                  <span className="text-xs text-slate-600 font-medium"> {plan.unit}</span>
-                </div>
-                <p className="text-[11.5px] text-slate-600 leading-relaxed mb-4 flex-1">
-                  {plan.note}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => openLeadModal(`Gói ${plan.name} (${plan.retention})`)}
-                  className="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors cursor-pointer"
-                >
-                  Đăng Ký Gói Này
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Combo Internet FPT + Gift 1 Camera Promo */}

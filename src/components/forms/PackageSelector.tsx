@@ -233,32 +233,32 @@ export default function PackageSelector({
                       : "border border-[#D6DFE8] bg-white hover:border-[#78869B]"
                   }`}
                 >
-                  {/* 48px real device thumbnail (tinted bg matching card category) */}
+                  {/* 48px real HD device thumbnail */}
                   <div
-                    className={`flex size-12 shrink-0 items-end justify-center gap-0.5 rounded-[4px] border p-1 ${
+                    className={`flex size-12 shrink-0 items-end justify-center rounded-[10px] border p-1 ${
                       isCombo
-                        ? "border-[var(--product-border-combo)] bg-[var(--product-bg-combo)]"
-                        : "border-[var(--product-border-internet)] bg-[var(--product-bg-internet)]"
+                        ? "border-[#D9E6F7] bg-gradient-to-br from-[#F5F9FF] to-[#E4EEFB]"
+                        : "border-[#F6DEC9] bg-gradient-to-br from-[#FFF9F4] to-[#FFEDE0]"
                     }`}
                   >
                     <img
-                      src="/images/products/plan-cards/locked.webp"
+                      src="/images/products/plan-cards/modem-hd.webp"
                       alt=""
                       width={48}
                       height={48}
                       loading="lazy"
                       decoding="async"
-                      className={showCamera ? "h-[82%] w-[64%] object-contain object-bottom" : "h-full w-full object-contain"}
+                      className={showCamera ? "h-[86%] w-[68%] -mr-1 object-contain object-bottom" : "h-full w-full object-contain"}
                     />
                     {showCamera && (
                       <img
-                        src="/images/products/plan-cards/camera.webp"
+                        src="/images/products/plan-cards/camera-hd.webp"
                         alt=""
                         width={24}
                         height={36}
                         loading="lazy"
                         decoding="async"
-                        className="h-[68%] w-[32%] object-contain object-bottom"
+                        className="h-[72%] w-[36%] object-contain object-bottom"
                       />
                     )}
                   </div>

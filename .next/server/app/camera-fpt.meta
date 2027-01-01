@@ -1,1 +1,5 @@
-{"headers":{"x-next-cache-tags":"_N_T_/layout,_N_T_/camera-fpt/layout,_N_T_/camera-fpt/page,_N_T_/camera-fpt"},"status":200}
+{
+  "headers": {
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/camera-fpt/layout,_N_T_/camera-fpt/page,_N_T_/camera-fpt"
+  }
+}

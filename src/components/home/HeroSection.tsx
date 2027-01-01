@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import { trackUx, download } from "@/lib/planUx";
 import { CAMERA_GIFT_POLICY, isCameraGiftEligible } from "@/config/salesPolicy";
 import CoverageCheckForm from "@/components/forms/CoverageCheckForm";
-import { ArrowDown, ArrowLeftRight, ArrowRight, Check, MapPin, Tv, Wifi } from "lucide-react";
+import { ArrowDown, ArrowLeftRight, ArrowRight, Check, Gift, MapPin, Tv, Wifi } from "lucide-react";
 import Link from "next/link";
 
 interface HeroSectionProps {
@@ -23,7 +23,7 @@ interface HeroSectionProps {
 function Equipment({ camera, showBox }: { camera: boolean; showBox: boolean }) {
   const products = camera
     ? ["/images/camera-ai/camera-iq-4s-product.webp", "/images/camera-ai/camera-play-4-product.webp"]
-    : ["/images/products/modem-fpt-wifi6-real.png", "/images/products/camera-ai-clean.png"];
+    : ["/images/products/plan-cards/modem-hd.webp", "/images/products/plan-cards/camera-hd.webp"];
 
   return (
     <div className="isolate flex h-28 items-end justify-center sm:h-36 lg:h-40">
@@ -71,7 +71,7 @@ function FeaturedPlans({
     <div
       role="group"
       aria-label="Chọn gói cước nổi bật"
-      className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6"
+      className="grid grid-cols-1 items-stretch gap-5 pt-3 md:grid-cols-2 md:gap-6"
     >
       {plans.map((pkg) => {
         if (!pkg) return null;
@@ -79,11 +79,11 @@ function FeaturedPlans({
         const active = selected === pkg.id;
         const Icon = isCombo ? Tv : Wifi;
         const accentColor = isCombo ? "text-[#0068B5]" : "text-[#D04400]";
-        const topBorder = isCombo ? "border-t-[#0068B5]" : "border-t-[#D04400]";
-        const btnBg = isCombo
-          ? "bg-[#0068B5] hover:bg-[#005495] active:bg-[#00447A]"
-          : "bg-[#D04400] hover:bg-[#B93800] active:bg-[#9A2D00]";
         const showCamera = isCameraGiftEligible(pkg.id);
+        const rawPrice = pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/)[0] || pkg.priceDisplay;
+        const priceMatch = rawPrice.trim().match(/^([\d.,]+)\s*(đ)?/i);
+        const priceAmount = priceMatch?.[1] || rawPrice;
+        const priceUnit = priceMatch?.[2] || (rawPrice.includes("đ") ? "đ" : "");
         const bulletItems = isCombo
           ? [
               `Internet ${download(pkg)}, modem Wi-Fi 6`,
@@ -100,75 +100,117 @@ function FeaturedPlans({
           <article
             key={pkg.id}
             data-featured-plan={pkg.id}
-            className={`flex min-w-0 flex-col rounded-[4px] border border-[#D6DFE8] border-t-[4px] bg-white p-4 md:p-7 ${topBorder} ${
+            className={`group relative flex min-w-0 flex-col rounded-[18px] border border-[#E4EAF2] bg-white px-4 pb-5 pt-5 shadow-[0_10px_30px_-12px_rgba(18,38,63,0.12)] transition-[transform,box-shadow,border-color] duration-300 sm:rounded-[22px] sm:px-7 sm:pb-6 sm:pt-7 [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:border-[#D0DBE9] [@media(hover:hover)]:hover:shadow-[0_20px_44px_-16px_rgba(18,38,63,0.22)] ${
               active ? "ring-1 ring-[#063865]/20" : ""
             }`}
           >
-            <div className="flex min-h-[112px] items-center justify-between gap-3 md:min-h-[140px] md:gap-4">
+            {/* Top 5px accent bar */}
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 top-0 h-[5px] rounded-t-[18px] sm:rounded-t-[22px] ${
+                isCombo
+                  ? "bg-gradient-to-r from-[#0070D2] to-[#7CC0F8]"
+                  : "bg-gradient-to-r from-[#D04400] to-[#F7A36E]"
+              }`}
+            />
+
+            {/* Highlight Ribbon */}
+            <span
+              className={`absolute -top-[10px] right-4 z-10 rounded-full px-3 py-[3px] text-[10.5px] font-bold tracking-[0.2px] text-white shadow-md sm:-top-[11px] sm:right-6 sm:py-1 sm:text-[11px] ${
+                isCombo
+                  ? "bg-gradient-to-br from-[#0070D2] to-[#004A8F] shadow-[#0070D2]/30"
+                  : "bg-gradient-to-br from-[#EA580C] to-[#B93800] shadow-[#D04400]/30"
+              }`}
+            >
+              Nổi bật
+            </span>
+
+            <div className="flex items-start justify-between gap-3 md:gap-4">
               <div className="min-w-0 flex-1">
-                <h3 className="flex items-center gap-2 text-[19px] font-bold tracking-[-0.025em] text-[#0F172A] lg:text-[22px]">
+                <h3 className="flex items-center gap-2 text-[20px] font-extrabold tracking-[-0.025em] text-[#0F1E33] lg:text-[24px]">
                   <Icon
                     aria-hidden="true"
-                    strokeWidth={2}
+                    strokeWidth={2.2}
                     className={`h-5 w-5 shrink-0 lg:h-6 lg:w-6 ${accentColor}`}
                   />
                   <span>{isCombo ? pkg.name : `Internet ${pkg.name}`}</span>
                 </h3>
-                <p className="mt-2.5 text-[12.5px] font-medium text-[#475569]">
+                <p className="mt-2.5 text-[12px] font-medium text-[#5F6F85]">
                   Cước tháng
                 </p>
                 <p className="mt-0.5 leading-none">
                   <strong
-                    className={`text-[28px] font-extrabold tracking-[-0.04em] tabular-nums md:text-[32px] lg:text-[38px] ${accentColor}`}
+                    className={`text-[28px] font-extrabold tracking-[-0.8px] tabular-nums md:text-[32px] lg:text-[36px] ${accentColor}`}
                   >
-                    {pkg.priceDisplay.split(/\s+(?:-|–|—)\s+/)[0]}
+                    {priceAmount}
+                    {priceUnit && (
+                      <sup className="ml-0.5 align-super text-[0.55em] font-bold">
+                        {priceUnit}
+                      </sup>
+                    )}
                   </strong>
                 </p>
+                <p className="mt-1 text-[11.5px] font-medium text-[#64748B]">
+                  Đã gồm VAT
+                </p>
                 {showCamera && (
-                  <p className="mt-2 inline-flex items-center gap-1 rounded-[4px] border border-[#B9D6EF] bg-[#EEF6FF] px-2 py-0.5 text-[11.5px] font-bold text-[#063865]">
-                    <span>{CAMERA_GIFT_POLICY.shortBadge}</span>
+                  <p className="mt-2.5">
+                    <span
+                      className={`inline-flex max-w-full items-center gap-1.5 rounded-[8px] border px-2.5 py-[5px] text-[12px] font-semibold ${
+                        isCombo
+                          ? "border-[#C4DDF7] bg-[#EEF6FF] text-[#005BAC]"
+                          : "border-[#F7CDB0] bg-[#FFF3EB] text-[#B93800]"
+                      }`}
+                    >
+                      <Gift aria-hidden="true" className="size-3.5 shrink-0" />
+                      <span>{CAMERA_GIFT_POLICY.shortBadge}</span>
+                    </span>
                   </p>
                 )}
               </div>
 
-              {/* Approved A+B+C Hybrid Device Frame: 100px mobile / 140px desktop, real images, tinted bg for white hardware contrast */}
+              {/* Crisp HD transparent hardware inside soft v3 device-box */}
               <div
-                aria-label={showCamera ? "Modem Wi-Fi 6 và Camera FPT" : "Modem Wi-Fi 6 FPT"}
-                className={`flex size-[100px] shrink-0 items-end justify-center gap-1 rounded-[6px] border p-1.5 md:size-[140px] md:p-2 ${
+                aria-label={showCamera ? "Modem Wi-Fi 6 và Camera FPT AI" : "Modem Wi-Fi 6 FPT"}
+                className={`flex size-[96px] shrink-0 items-end justify-center rounded-[14px] border p-2 transition-transform duration-300 sm:size-[120px] md:size-[132px] sm:rounded-[16px] [@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:-rotate-1 ${
                   isCombo
-                    ? "border-[var(--product-border-combo)] bg-[var(--product-bg-combo)]"
-                    : "border-[var(--product-border-internet)] bg-[var(--product-bg-internet)]"
+                    ? "border-[#D9E6F7] bg-gradient-to-br from-[#F5F9FF] to-[#E4EEFB]"
+                    : "border-[#F6DEC9] bg-gradient-to-br from-[#FFF9F4] to-[#FFEDE0]"
                 }`}
               >
                 <img
-                  src="/images/products/plan-cards/locked.webp"
+                  src="/images/products/plan-cards/modem-hd.webp"
                   alt="Modem FPT Wi-Fi 6"
-                  width={387}
-                  height={396}
+                  width={760}
+                  height={738}
                   loading="lazy"
                   decoding="async"
-                  className={showCamera ? "h-[82%] w-[64%] object-contain object-bottom" : "h-full w-full object-contain"}
+                  className={
+                    showCamera
+                      ? "h-[86%] w-[68%] -mr-1.5 object-contain object-bottom drop-shadow-[0_4px_6px_rgba(15,23,42,0.14)]"
+                      : "h-full w-full object-contain drop-shadow-[0_4px_6px_rgba(15,23,42,0.14)]"
+                  }
                 />
                 {showCamera && (
                   <img
-                    src="/images/products/plan-cards/camera.webp"
+                    src="/images/products/plan-cards/camera-hd.webp"
                     alt="Camera FPT AI"
-                    width={101}
-                    height={158}
+                    width={316}
+                    height={495}
                     loading="lazy"
                     decoding="async"
-                    className="h-[68%] w-[32%] object-contain object-bottom"
+                    className="h-[72%] w-[36%] object-contain object-bottom drop-shadow-[0_4px_8px_rgba(15,23,42,0.18)]"
                   />
                 )}
               </div>
             </div>
 
-            <ul className="mt-4 flex-1 space-y-2.5 border-t border-[#D6DFE8] pt-4 text-[14.5px] leading-snug text-[#334155] sm:text-[15px]">
+            <ul className="mt-4 flex-1 space-y-2.5 border-t border-dashed border-[#E4EAF2] pt-4 text-[14px] leading-snug text-[#2C3E55] sm:text-[14.5px]">
               {bulletItems.map((text) => (
                 <li key={text} className="flex items-start gap-2.5">
                   <Check
                     aria-hidden="true"
-                    strokeWidth={2.4}
+                    strokeWidth={2.5}
                     className={`mt-0.5 h-4 w-4 shrink-0 ${accentColor}`}
                   />
                   <span>{text}</span>
@@ -180,10 +222,17 @@ function FeaturedPlans({
               type="button"
               aria-pressed={active}
               onClick={() => choose(pkg.id)}
-              className={`mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[6px] px-4 text-[15px] font-semibold text-white transition-colors ${btnBg}`}
+              className={`group/cta mt-5 flex min-h-[48px] w-full touch-manipulation items-center justify-center gap-2 rounded-[12px] px-4 text-[15px] font-bold text-white shadow-md transition-[transform,filter,box-shadow] duration-200 active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 [@media(hover:hover)]:hover:-translate-y-px [@media(hover:hover)]:hover:brightness-105 ${
+                isCombo
+                  ? "bg-gradient-to-br from-[#0070D2] to-[#00529B] shadow-[#0070D2]/30 focus-visible:ring-[#0070D2]"
+                  : "bg-gradient-to-br from-[#EA580C] to-[#C23E00] shadow-[#D04400]/30 focus-visible:ring-[#D04400]"
+              }`}
             >
               <span>{isCombo ? "Chọn Combo" : `Chọn ${pkg.name}`}</span>
-              <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              <ArrowRight
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 transition-transform duration-200 [@media(hover:hover)]:group-hover/cta:translate-x-1"
+              />
             </button>
           </article>
         );
@@ -361,7 +410,7 @@ export default function HeroSection({
         {/* Concept A Featured Plans + Preserved Inline CoverageCheckForm (#lead-form) */}
         <section
           id="goi-noi-bat"
-          className="border-b border-[#D6DFE8] bg-white py-5 md:py-10 lg:py-12"
+          className="border-b border-[#D6DFE8] bg-[#F5F8FC] py-6 md:py-10 lg:py-12"
         >
           <div className="mx-auto max-w-[1200px] px-4 min-[1240px]:px-0">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 md:mb-5">
